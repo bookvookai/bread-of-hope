@@ -205,6 +205,14 @@
   animation: 260ms var(--ease-out-expo) 80ms both vt-fade-up;
 }
 
+/* Home hero: slide text rising in when a slide becomes active. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
 /* Shared-element morph (programme card → programme hero). */
 ::view-transition-group(.morph) {
   animation-duration: 420ms;

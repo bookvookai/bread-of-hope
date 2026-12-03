@@ -10,7 +10,7 @@ import { Marquee } from "@/components/motion/marquee";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Reveal } from "@/components/motion/reveal";
 import { FocusAreas } from "@/components/sections/focus-areas";
-import { HomeHero } from "@/components/sections/home-hero";
+import { HeroSlider } from "@/components/sections/hero-slider";
 import { QuickDonate } from "@/components/sections/quick-donate";
 import { StatsBand } from "@/components/sections/stats-band";
 import { TestimonialsSection } from "@/components/sections/testimonials-section";
@@ -79,21 +79,24 @@ export default async function HomePage() {
     givingCampaign ? getCampaignStats(givingCampaign.slug) : null,
     ...activeCampaigns.map((c) => getCampaignStats(c.slug)),
   ]);
-  const childrenServed = allStats.find((s) => s.key === "childrenServed");
   const years = allStats.find((s) => s.key === "yearsServing");
   const label = (slug: string) =>
     categories.find((c) => c.slug === slug)?.title ?? slug;
   const postLabel = (slug: string) =>
     postCategories.find((c) => c.slug === slug)?.title;
-  // Stats band: home stats minus the two already shown (hero card, "years" badge).
-  const bandStats = stats.filter(
-    (s) => s.key !== "childrenServed" && s.key !== "yearsServing",
-  );
+  // Stats band: like the original's stat row (campaigns, funds, children, volunteers);
+  // "years of serving" is shown on the Who we serve badge instead.
+  const order = ["campaigns", "fundsRaised", "childrenServed", "volunteers"];
+  const rank = (key: string) =>
+    order.includes(key) ? order.indexOf(key) : order.length;
+  const bandStats = stats
+    .filter((s) => s.key !== "yearsServing")
+    .sort((a, b) => rank(a.key) - rank(b.key));
 
   return (
     <PageTransition>
       <main>
-        <HomeHero hero={page.hero} stat={childrenServed} />
+        <HeroSlider hero={page.hero} />
 
         <StatsBand
           stats={bandStats}

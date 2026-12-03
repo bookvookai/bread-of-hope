@@ -18,9 +18,9 @@
 | ✓ | Slot | Shape | Min width | What it should show | Used in |
 |---|---|---|---|---|---|
 | ⬜ | `home.giving` | 4/5 | 1200px | A child smiling while holding new school supplies | page:home |
-| ⬜ | `home.hero.1` | 16/9 | 2000px | A smiling child holding a Bread of Hope meal<br>_Close, joyful portrait of a child the programmes serve (consent required)._ | page:home |
-| ⬜ | `home.hero.2` | 4/3 | 1200px | Volunteers and children together at a Hope Tour outreach | page:home |
-| ⬜ | `home.hero.3` | 4/3 | 1200px | Pupils in a classroom supported by Bread of Hope | page:home |
+| ⬜ | `home.hero.1` | 16/9 | 2000px | Children smiling together at a Bread of Hope outreach<br>_Slide 1 background (full-width, shown with a teal tint). Wide, joyful scene of children; subject on the right half so the headline on the left stays readable._ | page:home |
+| ⬜ | `home.hero.2` | 16/9 | 2000px | A child reaching out to hold a volunteer's hand<br>_Slide 2 background (full-width, teal tint). Hands or a child with a volunteer; subject on the right half._ | page:home |
+| ⬜ | `home.hero.3` | 16/9 | 2000px | A child laughing while splashing water<br>_Slide 3 background (full-width, teal tint). The live site uses a child splashing water; centred composition, text sits in the middle._ | page:home |
 | ⬜ | `home.hopefull.video-poster` | 16/9 | 2000px | Still from the HopeFull programme video | page:home |
 | ⬜ | `home.who-we-serve` | 4/3 | 1200px | Children walking to school in uniform with new school bags | page:home |
 

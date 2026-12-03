@@ -258,12 +258,19 @@ Ref: `screenshots/home.jpg`, `screenshots-mobile/home.jpg`. Built last among the
 
 **Status (3 Dec 2026): done.** Home copy lives in `pages.ts` → `home` (validated by `homePage`).
 
-- [x] **P4.1 Hero**:
-  - the headline is the LCP, never animated in
-  - the old slider's statements appear as supporting lines
-  - a **3-photo collage** (one tile with subtle parallax) replaces Slider Revolution. There's no autoplay, so no pause control is needed
-  - a floating "18,356 children served" card from `impactStats`; Donate + Discover more buttons
-- [x] **P4.2 Stats band**: home stats from `impactStats`, minus the two already shown elsewhere on the page
+- [x] **P4.1 Hero**: **rebuilt to match the original Slider Revolution carousel** (client decision, 3 Dec 2026: "keep it as close to the original as possible"):
+  - the 3 original slides with their real copy:
+    - "Feeding the body, soul, and spirit." + Discover more
+    - "Give them a helping hand" + Watch Video
+    - "Every kind act towards a child sparks **HOPE**", with the gold heart in the O + Watch Video
+  - full-width photos with the teal duotone, amber heart doodle, cross-fade + slow zoom, text rising in on later slides
+  - **modernised underneath:**
+    - slide 1 is server-rendered (it's the LCP) with a single stable `<h1>`
+    - pause/play button (WCAG 2.2.2); pauses on hover/focus; no autoplay with reduced motion
+    - inactive slides are `inert`; dot buttons; live region only for user-initiated changes
+  - slide copy, images and videos are in `pages.ts` → `home.hero.slides` (Sanity-ready)
+  - The first build used a photo collage for speed; replaced at the client's request
+- [x] **P4.2 Stats band**: like the original row (campaigns, funds raised, children served, volunteers), from `impactStats`
 - [x] **P4.3 What we do**: 5 focus areas as a bento grid (large first tile, icon, link to the matching programme)
 - [x] **P4.4 Who we serve**: image + "2+ years of serving" badge + the two giving prompts
 - [x] **P4.5 Become a Hope Giver**:
@@ -276,7 +283,7 @@ Ref: `screenshots/home.jpg`, `screenshots-mobile/home.jpg`. Built last among the
 - [x] **P4.10 Programs carousel + latest 3 news** (the newsletter is the global footer band)
 - **Performance fix:** **zod was shipping to every page** (about 100 KB) via the footer newsletter's email check. Replaced with a tiny client check (P5's Server Action validates properly). The content check also now **fails on unknown icon names**; 4 content icons had been silently falling back
 - **Done when:** met.
-  - **Mobile, throttled 4G + 4× CPU, cold cache: LCP 0.9 s, CLS 0.00** (perf test in `e2e/home.spec.ts`)
+  - **Mobile, throttled 4G + 4× CPU, cold cache: LCP 0.8 s (best of 3) to 1.8 s (single run) with the slider, CLS 0** (`e2e/perf.spec.ts`, run in its own Playwright project after everything else so CPU contention can't skew it)
   - no hard-coded copy; no ended campaigns visible; one entrance animation per section at most
   - axe WCAG 2.2 AA passes (the HopeFull eyebrow moved from amber to sun yellow for contrast on violet)
 

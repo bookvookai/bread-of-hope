@@ -26,12 +26,21 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
       },
+      testIgnore: /perf\.spec/,
     },
     // HTTP-only redirect checks run once (desktop).
     {
       name: "mobile",
       use: { ...devices["Pixel 7"] },
-      testIgnore: /redirects.spec/,
+      testIgnore: [/redirects\.spec/, /perf\.spec/],
+    },
+    // Performance budgets run last, alone (see e2e/perf.spec.ts).
+    {
+      name: "perf",
+      use: { ...devices["Pixel 7"] },
+      testMatch: /perf\.spec/,
+      dependencies: ["desktop", "mobile"],
+      fullyParallel: false,
     },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL

@@ -612,14 +612,28 @@ export const eventsPage = z.object({
 
 export const homePage = z.object({
   ...pageBase,
+  /** The rotating hero (mirrors the original Slider Revolution slides). */
   hero: z.object({
-    eyebrow: z.string(),
-    title: z.string(),
-    /** Short rotating-free supporting lines (the old slider's three statements). */
-    lines: z.array(z.string()).min(1).max(3),
-    images: z.array(mediaRef).min(1).max(3),
-    primary: link,
-    secondary: link,
+    /** Accessible name for the carousel. */
+    label: z.string(),
+    /** Seconds each slide shows before advancing. */
+    interval: z.number().min(4).max(15).default(7),
+    slides: z
+      .array(
+        z.object({
+          /** "standard": big left-aligned headline. "spark": centred kicker lines + one giant word. */
+          layout: z.enum(["standard", "spark"]),
+          heading: z.string(),
+          lead: z.string().optional(),
+          /** Small uppercase lines above the giant word ("spark" layout). */
+          kicker: z.array(z.string()).optional(),
+          image: mediaRef,
+          cta: link,
+          video: z.object({ youtubeId, title: z.string() }).optional(),
+        }),
+      )
+      .min(1)
+      .max(5),
   }),
   stats: sectionCopy,
   whatWeDo: sectionCopy,

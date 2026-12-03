@@ -25,13 +25,71 @@ test.describe("Home", () => {
     expect(await seriousViolations(page)).toEqual([]);
   });
 
-  test("hero shows the headline stat and primary actions", async ({ page }) => {
+  test("hero slider: slide 1 first, dots switch slides, Discover more links", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // no auto-rotation during this test
     await gotoReady(page, "/");
-    const hero = page.locator("main > section").first();
-    await expect(hero.getByText("18,356")).toBeVisible();
+    const hero = page.getByRole("region", { name: "Bread of Hope highlights" });
+    const slides = hero.locator('[aria-roledescription="slide"]');
+    await expect(slides).toHaveCount(3);
+    await expect(slides.nth(0)).toBeVisible();
     await expect(
-      hero.getByRole("link", { name: "Donate now" }),
-    ).toHaveAttribute("href", "/donate");
+      slides.nth(0).getByRole("link", { name: "Discover more" }),
+    ).toHaveAttribute("href", "/about");
+    // Inactive slides are hidden from assistive tech and not focusable.
+    await expect(slides.nth(1)).toHaveAttribute("aria-hidden", "true");
+    await expect(
+      page.getByRole("button", { name: /Pause slideshow/ }),
+    ).toHaveCount(0); // reduced motion: no autoplay
+
+    await hero.getByRole("button", { name: /Show slide 3/ }).click();
+    await expect(slides.nth(2)).not.toHaveAttribute("aria-hidden", "true");
+    await expect(
+      slides.nth(2).getByRole("heading", { level: 2 }),
+    ).toContainText(/Every kind act towards\s*a child sparks\s*Hope/i);
+    await expect(
+      slides.nth(2).getByRole("button", { name: /Watch Video/ }),
+    ).toBeVisible();
+  });
+
+  test("hero slider auto-advances and the pause button stops it", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await gotoReady(page, "/");
+    const hero = page.getByRole("region", { name: "Bread of Hope highlights" });
+    const dot = (n: number) =>
+      hero.getByRole("button", { name: new RegExp(`Show slide ${n}`) });
+    await page.mouse.move(5, 5); // keep the pointer off the hero (hover pauses it)
+    await expect(dot(1)).toHaveAttribute("aria-current", "true");
+    await expect(dot(2)).toHaveAttribute("aria-current", "true", {
+      timeout: 12_000,
+    });
+
+    await hero.getByRole("button", { name: "Pause slideshow" }).click();
+    await page.mouse.move(5, 5);
+    await page.locator("body").focus();
+    await expect(
+      hero.getByRole("button", { name: "Play slideshow" }),
+    ).toBeVisible();
+    const current = () =>
+      hero
+        .locator('[aria-label^="Show slide"][aria-current="true"]')
+        .getAttribute("aria-label");
+    const pausedOn = await current();
+    await page.waitForTimeout(8_500); // longer than one interval
+    expect(await current()).toBe(pausedOn);
+  });
+
+  test("stats row matches the original (campaigns, funds, children, volunteers)", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/");
+    await expect(page.getByText("Children served").first()).toBeVisible();
+    await expect(
+      page.locator("main").getByText("18,356").first(),
+    ).toBeAttached();
   });
 
   test("urgent causes lists only active campaigns", async ({ page }) => {
@@ -80,61 +138,5 @@ test.describe("Home", () => {
     test.skip(!isMobile, "mobile only");
     await gotoReady(page, "/");
     expect(await offscreenText(page)).toEqual([]);
-  });
-
-  test("mobile 4G: LCP under 2.5s and no layout shift", async ({
-    page,
-    browserName,
-    isMobile,
-  }) => {
-    test.skip(
-      browserName !== "chromium" || !isMobile,
-      "CDP throttling, mobile profile",
-    );
-    test.setTimeout(90_000);
-    const cdp = await page.context().newCDPSession(page);
-    // Roughly "fast 4G" + a mid-range phone CPU.
-    await cdp.send("Network.emulateNetworkConditions", {
-      offline: false,
-      latency: 150,
-      downloadThroughput: (9 * 1024 * 1024) / 8,
-      uploadThroughput: (1.5 * 1024 * 1024) / 8,
-    });
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    // First-visit conditions: nothing cached between the 3 runs.
-    await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-    await page.addInitScript(() => {
-      const w = window as unknown as { __lcp: number; __cls: number };
-      w.__lcp = 0;
-      w.__cls = 0;
-      new PerformanceObserver((list) => {
-        for (const e of list.getEntries()) w.__lcp = e.startTime;
-      }).observe({ type: "largest-contentful-paint", buffered: true });
-      new PerformanceObserver((list) => {
-        for (const e of list.getEntries() as (PerformanceEntry & {
-          value: number;
-          hadRecentInput: boolean;
-        })[])
-          if (!e.hadRecentInput) w.__cls += e.value;
-      }).observe({ type: "layout-shift", buffered: true });
-    });
-    // Best of 3 loads: measures the page, not a busy test machine.
-    let lcp = Infinity;
-    let cls = 0;
-    for (let run = 0; run < 3; run++) {
-      await page.goto("/", { waitUntil: "load" });
-      await page.waitForTimeout(1500);
-      const m = await page.evaluate(() => {
-        const w = window as unknown as { __lcp: number; __cls: number };
-        return { lcp: w.__lcp, cls: w.__cls };
-      });
-      lcp = Math.min(lcp, m.lcp);
-      cls = Math.max(cls, m.cls);
-    }
-    console.log(
-      `home mobile-4G best LCP ${Math.round(lcp)}ms, worst CLS ${cls.toFixed(3)}`,
-    );
-    expect(lcp).toBeLessThan(2500);
-    expect(cls).toBeLessThan(0.1);
   });
 });

@@ -76,3 +76,52 @@ export function VideoModal({
     </Dialog>
   );
 }
+
+/** Round play button + label (the original hero's "Watch Video"), opening the same modal. */
+export function VideoButton({
+  youtubeId,
+  title,
+  label = "Watch video",
+  className,
+}: Omit<VideoModalProps, "poster">) {
+  return (
+    <Dialog
+      size="video"
+      tone="dark"
+      title={title}
+      hideTitle
+      trigger={
+        <button
+          type="button"
+          className={cn(
+            "group/video inline-flex items-center gap-3 text-white",
+            className,
+          )}
+        >
+          <span className="relative grid size-14 place-items-center rounded-pill bg-white text-red-strong transition-transform duration-300 ease-spring group-hover/video:scale-110">
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 animate-ping rounded-pill bg-white/40 motion-reduce:hidden"
+            />
+            <Play
+              aria-hidden="true"
+              className="relative size-5 translate-x-0.5 fill-current"
+            />
+          </span>
+          <span className="font-display text-lg font-bold italic">{label}</span>
+          <span className="sr-only">: {title}</span>
+        </button>
+      }
+    >
+      <div className="aspect-video w-full overflow-hidden rounded-2xl bg-ink">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1`}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="h-full w-full"
+        />
+      </div>
+    </Dialog>
+  );
+}

@@ -578,33 +578,51 @@ export const pages: z.input<typeof pagesSchema> = {
         "Bread of Hope is a 501(c)(3) nonprofit feeding, educating and caring for children in underserved communities across Africa and the US. Give hope today.",
     },
     hero: {
-      eyebrow: "We are Hope Dealers",
-      title: "Feeding the body, soul, and spirit.",
-      lines: [
-        "We are brightening futures, one child at a time.",
-        "Every kind act towards a child sparks hope.",
+      label: "Bread of Hope highlights",
+      interval: 7,
+      slides: [
+        {
+          layout: "standard",
+          heading: "Feeding the body, soul, and spirit.",
+          lead: "We are brightening futures, one child at a time.",
+          image: heroImg(
+            "home.hero.1",
+            "Children smiling together at a Bread of Hope outreach",
+            "Slide 1 background (full-width, shown with a teal tint). Wide, joyful scene of children; subject on the right half so the headline on the left stays readable.",
+          ),
+          cta: { label: "Discover more", href: "/about" },
+        },
+        {
+          layout: "standard",
+          heading: "Give them a helping hand",
+          lead: "Every child deserves an education, good health, nutritious meals, and safe shelter.",
+          image: heroImg(
+            "home.hero.2",
+            "A child reaching out to hold a volunteer's hand",
+            "Slide 2 background (full-width, teal tint). Hands or a child with a volunteer; subject on the right half.",
+          ),
+          cta: { label: "Discover more", href: "/about" },
+          video: {
+            youtubeId: "5z853rsmRa0",
+            title: "Bread of Hope: give them a helping hand",
+          },
+        },
+        {
+          layout: "spark",
+          kicker: ["Every kind act towards", "a child sparks"],
+          heading: "Hope",
+          image: heroImg(
+            "home.hero.3",
+            "A child laughing while splashing water",
+            "Slide 3 background (full-width, teal tint). The live site uses a child splashing water; centred composition, text sits in the middle.",
+          ),
+          cta: { label: "Discover more", href: "/about" },
+          video: {
+            youtubeId: "0UU6GR1JHks",
+            title: "Bread of Hope: every kind act sparks hope",
+          },
+        },
       ],
-      images: [
-        heroImg(
-          "home.hero.1",
-          "A smiling child holding a Bread of Hope meal",
-          "Close, joyful portrait of a child the programmes serve (consent required).",
-        ),
-        cardImg(
-          "home.hero.2",
-          "Volunteers and children together at a Hope Tour outreach",
-          undefined,
-          "4/3",
-        ),
-        cardImg(
-          "home.hero.3",
-          "Pupils in a classroom supported by Bread of Hope",
-          undefined,
-          "4/3",
-        ),
-      ],
-      primary: { label: "Donate now", href: "/donate" },
-      secondary: { label: "Discover more", href: "/about" },
     },
     stats: {
       eyebrow: "Our impact",
@@ -697,10 +715,6 @@ export const pages: z.input<typeof pagesSchema> = {
       {
         field: "hopefull.video",
         note: "Home links two videos (0UU6GR1JHks, odNWvZ4TdA0) near the HopeFull block. Confirm which one is the HopeFull video.",
-      },
-      {
-        field: "hero.lines",
-        note: 'Slider line 3 was cut off on the live site ("Every kind act towards a child sparks…"). Confirm the full sentence.',
       },
       {
         field: "whoWeServe.items",
