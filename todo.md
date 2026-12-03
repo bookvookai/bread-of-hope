@@ -39,7 +39,8 @@ Use Bun (`bun add`). At install time, **verify that each package supports React 
 | `@base-ui/react` (direct, unstyled; no shadcn, no `tw-animate-css`) | Behaviour and a11y for our own Navigation Menu, Drawer for the mobile nav (built on Dialog if the installed version has no dedicated Drawer), Dialog (video, QR), Accordion (FAQ, mobile sub-menus), Tabs, Tooltip, Popover. Styled entirely with our Tailwind tokens; uses the `render` prop for composition | P0 |
 | `embla-carousel-react` (+ `embla-carousel-autoplay` optional) | Carousels: testimonials, programmes, campaigns, team | P0 |
 | `yet-another-react-lightbox` | Gallery and programme-image lightbox | P2 |
-| `@tailwindcss/typography` | Prose styling for legal pages, news articles and Portable Text later | P1 |
+| ~~`@tailwindcss/typography`~~ | Not needed: `<RichText>` styles rich text with our tokens | — |
+| `simple-icons` | Social brand icons (lucide dropped brand logos) | P1 |
 | `@next/third-parties` | Lazy YouTube and Google Maps embeds (`guides/third-party-libraries.md`) | P2 |
 | `sonner` | Toasts (form success/error, copy-link) | P2 / P5 |
 | `date-fns` + `@date-fns/tz` | Event dates, upcoming/past split, timezone formatting | P3 |
@@ -135,14 +136,48 @@ Read first: `getting-started/project-structure.md`, `server-and-client-component
 
 Read first: `getting-started/layouts-and-pages.md`, `linking-and-navigating.md`, `file-conventions/not-found.md`, `guides/redirecting.md`, `config/next-config-js/redirects.md`, `getting-started/proxy.md`, `getting-started/metadata-and-og-images.md`.
 
-- [ ] **P1.1 Header.** Utility bar (email, socials; phone on mobile), main nav using the §6 IA (About ▾, Our Work ▾, Get Involved ▾, News, Contact), persistent Donate button. Sticky with a shrink/blur-on-scroll effect. Keyboard-navigable dropdowns (NavigationMenu). Data from `siteSettings.mainNav`
-- [ ] **P1.2 Mobile nav.** Base UI drawer with a focus trap, accordion sub-menus and a Donate CTA. Ref: `docs/audit/screenshots-mobile/home.jpg`
-- [ ] **P1.3 Footer.** Link columns, contact, socials, newsletter strip (UI only; wired up in P5), the **correct "501(c)(3)" text** + EIN 88-0791190 + SCUML line, and an automatic copyright year. Ref: bottom of `screenshots/home.jpg`
-- [ ] **P1.4 404 page.** Branded, links to Programs, Donate and Home. Ref: `screenshots/this-page-does-not-exist.jpg`
-- [ ] **P1.5 Legal pages:** `/privacy`, `/terms`, `/donation-policy` from `legalPage` content. Use placeholder legal copy marked **DRAFT, not for launch** until the client or a lawyer supplies it (§10 Q12)
-- [ ] **P1.6 Redirect engine.** `src/content/redirects.ts` holds every row of the §4.3 table, applied via `redirects()` in `next.config.ts`. 410s for WP internals, `gva_template` and demo pages go through `proxy.ts`, because `redirects()` can't return a 410. Add a Playwright test that loops over `docs/audit/sitemap-urls.txt` and asserts a 301 to the right target or a 410
-- [ ] **P1.7 Root metadata defaults.** Title template, default description, default OG image (placeholder brand card via `ImageResponse`), favicon/app icons
-- [ ] **Done when:** the shell is on every route, and there's zero CLS from header, fonts or nav
+**Status (3 Dec 2026): done.**
+
+- [x] **P1.1 Header**:
+  - utility bar (address + email on desktop, phone on mobile, socials) that scrolls away
+  - sticky main bar (the `banner` landmark) that compacts with a blurred background on scroll, using `useSyncExternalStore` (no layout shift)
+  - Base UI NavigationMenu dropdowns with descriptions; arrow, Esc and Tab handled
+  - active-section dot; `usePathname` sits inside Suspense so dynamic routes can't break the build under Cache Components
+  - Donate always visible, including on phones
+  - skip-to-content link
+- [x] **P1.2 Mobile nav**: Base UI **Drawer** (swipe to close, focus trap, scroll lock, focus returns to the trigger), accordion sub-menus (the active section opens by default), Donate, email/phone and socials
+- [x] **P1.3 Footer**:
+  - newsletter band: validates the email and is honest about not being connected yet (wired in **P5.7**)
+  - logo, blurb, Donate, 4 link columns, address/emails/phones, socials
+  - legal line with the correct **501(c)(3)**, EIN and SCUML
+  - copyright year from a `"use cache"` function (`cacheLife("days")`), because Cache Components can't prerender `new Date()` directly
+  - Social icons come from `simple-icons`; LinkedIn is hand-drawn because Simple Icons removed it at LinkedIn's request
+  - Logo: the **wordmark + heart mark are a placeholder** until `site.logo.*` files arrive. The real file then swaps in automatically
+- [x] **P1.4 404**: `app/not-found.tsx` (status 404, noindex): branded, Home + Donate buttons, 4 suggestion cards
+- [x] **P1.5 Legal pages**: `/privacy`, `/terms`, `/donation-policy` share one template, have a **"Draft, not for launch"** banner, and are `noindex` while `draft: true`
+- [x] **P1.6 Redirect engine**: **built in `src/proxy.ts`, not `redirects()`**, so it's one hop for everything:
+  - WordPress URLs all end in `/`; with `redirects()` they would take 2 hops (slash strip, then redirect)
+  - `skipTrailingSlashRedirect` is on, and the proxy strips slashes itself (308)
+  - Rules live in `src/content/data/redirects.ts`. Campaign, event and post redirects are **generated from their `legacySlug`/`legacyPath`**
+  - 301 for moved pages, 302 for `/taste-of-hope` (pending client), 410 (branded, noindex) for theme demo, shop leftovers and WordPress internals
+  - only `utm_*` params are kept
+  - `e2e/redirects.spec.ts` checks all **99 sitemap URLs** + 11 extras: one hop each, expected targets, **no chains**
+  - Targets for pages not built yet return 404 until their phase
+- [x] **P1.7 Metadata defaults**:
+  - title template, description, Open Graph + Twitter card defaults
+  - `icon.svg` and `apple-icon.tsx`
+  - a branded **`opengraph-image.tsx`** (Manrope via `next/og`, prerendered static)
+  - the default Next favicon is removed
+- [x] **Done when:** met. Playwright: **143 tests pass**, covering:
+  - the shell on every route
+  - keyboard dropdown, drawer focus trap and return
+  - the footer facts
+  - the 404 status
+  - legal noindex
+  - OG image and icon served
+  - axe WCAG 2.2 AA on shell pages, the open menu and the open drawer (Base UI's focus-guard sentinels are excluded as a known false positive)
+  - Visual review was done at 1440 and 390
+- Packages added: `simple-icons` (CC0 brand glyphs). `@tailwindcss/typography` was **not needed**, because `<RichText>` styles rich text with our tokens.
 
 ---
 

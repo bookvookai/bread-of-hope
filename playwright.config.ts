@@ -25,7 +25,12 @@ export default defineConfig({
         viewport: { width: 1440, height: 900 },
       },
     },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    // HTTP-only redirect checks run once (desktop).
+    {
+      name: "mobile",
+      use: { ...devices["Pixel 7"] },
+      testIgnore: /redirects.spec/,
+    },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined

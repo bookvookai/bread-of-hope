@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  // Trailing slashes are handled in src/proxy.ts so legacy WordPress URLs
+  // (which all end in "/") redirect in one hop.
+  skipTrailingSlashRedirect: true,
   images: {
     // Required since Next 16: allowlist of quality values.
     qualities: [75],

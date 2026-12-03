@@ -53,7 +53,7 @@ export function PageHero({
         aria-hidden="true"
         className="absolute -right-24 -bottom-40 -z-10 size-[28rem] rounded-full border-[3rem] border-teal/25 md:size-[36rem]"
       />
-      <Container className="flex min-h-[22rem] flex-col justify-end gap-6 pt-28 pb-14 md:min-h-[28rem] md:pt-36 md:pb-20">
+      <Container className="flex min-h-[18rem] flex-col justify-end gap-6 pt-14 pb-14 md:min-h-[24rem] md:pt-20 md:pb-20">
         {breadcrumb && <Breadcrumb items={breadcrumb} invert />}
         <div className="flex max-w-3xl flex-col gap-5">
           {eyebrow && (

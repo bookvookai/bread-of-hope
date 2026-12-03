@@ -16,15 +16,34 @@ const inter = Inter({
   display: "swap",
 });
 
-// Full defaults (OG image, icons, per-page descriptions) land in P1.7.
+const description =
+  "Bread of Hope is a 501(c)(3) nonprofit bringing hope to children across the globe through food, education, healthcare and mission.";
+
+/**
+ * Site-wide metadata defaults. Pages override title/description (and, from
+ * P9, their own OG images). Icons and the default OG image come from the
+ * file conventions in this folder (icon.svg, apple-icon.tsx, opengraph-image.tsx).
+ */
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: "Bread of Hope",
   title: {
     default: "Bread of Hope | Feeding the body, soul, and spirit",
     template: "%s | Bread of Hope",
   },
-  description:
-    "Bread of Hope is a 501(c)(3) nonprofit bringing hope to children across the globe through food, education, healthcare and mission.",
+  description,
+  openGraph: {
+    type: "website",
+    siteName: "Bread of Hope",
+    locale: "en_US",
+    title: "Bread of Hope | Feeding the body, soul, and spirit",
+    description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@breadofhopefdn",
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
