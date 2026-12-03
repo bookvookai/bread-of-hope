@@ -1,0 +1,9 @@
+.next
+node_modules
+bun.lock
+docs/audit
+docs/chatgpt-rebuild-plan.md
+playwright-report
+test-results
+public
+*.md

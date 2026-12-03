@@ -64,55 +64,70 @@ Not needed: GSAP, react-countup (motion handles counters), Slider Revolution-sty
 
 Read first: `getting-started/project-structure.md`, `server-and-client-components.md`, `caching.md`, `api-reference/directives/use-cache.md`, `functions/cacheTag.md`, `getting-started/fonts.md`, `getting-started/images.md`, `guides/view-transitions.md`, `guides/environment-variables.md`.
 
+**Status (3 Dec 2026): done**, except hosting (D4) and the design direction (D1). Components are a first pass to refine once D1 is agreed.
+
 ### P0.1 Tooling
-- [ ] Prettier + the Tailwind plugin; ESLint stays on `eslint-config-next`
-- [ ] Playwright setup; CI (GitHub Actions) runs `eslint`, `tsc --noEmit`, `next build` and Playwright on PRs
-- [ ] `.env.example` (empty for now; grows with P5/P7/P8)
+- [x] Prettier + the Tailwind plugin (Markdown excluded so the docs keep their hand formatting); ESLint stays on `eslint-config-next`
+- [x] Playwright (`e2e/`, desktop 1440 + Pixel 7, axe accessibility checks); CI workflow `.github/workflows/ci.yml` runs lint → `typecheck` → `format:check` → `content:check` → build + Playwright. *It hasn't run yet because the repo has no GitHub remote.*
+- [x] `.env.example` (`NEXT_PUBLIC_SITE_URL`, `SHOW_DEV_ROUTES`; later phases listed)
 - [ ] Hosting project with preview deploys (D4)
-- [ ] Decide git hygiene for `docs/audit/screenshots*` (24 MB): commit, Git LFS or gitignore
+- [x] `docs/audit/screenshots*`: committed
+- Scripts: `typecheck` (`next typegen && tsc --noEmit`), `format`, `format:check`, `content:check`, `assets:list`, `test:e2e`, `check` (lint + types + content + build)
 
 ### P0.2 Folder structure
-- [ ] `src/app/(site)/…` routes; `src/components/{ui,layout,sections,media,motion}`; `src/content/` (data); `src/lib/content/` (accessors); `src/lib/` (utils)
-- [ ] `cn()` util, `formatCurrency` (Intl, USD), `formatDate` helpers
+- [x] `src/components/{ui,layout,sections,media,motion,cards}`, `src/content/` (schema, data, media sources), `src/lib/content/` (accessors), `src/lib/` (utils, motion, site). The `(site)` route group is created in P1 with the header and footer.
+- [x] `cn()` (tailwind-merge aware of our type tokens), `formatCurrency`, `formatNumber`, `formatDate` (no timezone drift), `initials`
 
 ### P0.3 Design tokens (Tailwind 4 `@theme` in `globals.css`)
-- [ ] Brand colours from §2: red `#E93624`, teal `#138999`, deep teal `#144047`, amber `#F0AB24`, yellow `#F5E822`, ink `#000A0C`, surfaces `#F1F6F7` / `#DDE8EA`, accent purple `~#9355E8`
-- [ ] **Accessible text grey.** Replace `#768385` (3.9:1) with a darker tone that is ≥ 4.5:1 on white and on `#F1F6F7`. Check that every text/background pair passes AA, including white on red and white on teal
-- [ ] Type scale (fluid `clamp()`), spacing, radii, shadows, motion durations and easings as tokens
-- [ ] Fonts via `next/font/google`: Manrope (display), Inter (body), with `display: swap` and subsetting
+- [x] Brand colours. **The default Tailwind palette is switched off**, so only brand colours can be used
+- [x] Accessible variants:
+  - `red-strong` #D02B1A: white text 5.2:1
+  - `teal-strong` #0E6F7C: 5.9:1
+  - `muted` #55656A, replacing #768385: 6.1:1
+  - `violet-strong` #7A3BD1: 6.2:1
+  - The originals stay for decoration and large text
+- [x] Fluid type scale (`text-display`, `text-h1`–`h3`, `text-lead`, `text-eyebrow`), radii, shadows, easings, the `container-site` utility (16px gutter on mobile)
+- [x] Manrope + Inter via `next/font/google`
 
 ### P0.4 Motion system (`src/components/motion/`)
-- [ ] `MotionProvider` (client): `LazyMotion features={domAnimation}` + `MotionConfig reducedMotion="user"`
-- [ ] Primitives: `Reveal` (fade/slide on enter, once), `Stagger` (children), `CountUp` (stats, animates when in view, final value rendered server-side for SEO and no-JS), `Marquee` (ticker and partner logos; pauses on hover and for reduced motion), `Parallax` (subtle, optional)
-- [ ] Page transitions with React `<ViewTransition>` (cross-fade by default; card ➜ detail morph in P3)
-- [ ] Rule: none of these change layout before hydration (no CLS); test with JS disabled
+- [x] `MotionProvider`: `LazyMotion` (strict, `m.*` only) + `MotionConfig reducedMotion="user"`
+- [x] `Reveal`, `Stagger`/`StaggerItem`, `CountUp` (server-rendered final value + screen-reader copy), `Marquee` (CSS; pauses on hover/focus; **pause button** for WCAG 2.2.2), `Parallax`
+- [x] `PageTransition` (React `<ViewTransition>`, `.page-fade`); wrap content in each `page.tsx`
+- [x] Visible without JS (`<noscript>` rule for `[data-reveal]`), checked by a Playwright no-JS test. Never wrap the LCP element in `Reveal`
 
 ### P0.5 Content layer (Sanity-ready, but local)
-- [ ] `src/content/types.ts`: TS types + zod schemas that mirror §7 exactly (`siteSettings`, `impactStats`, page singletons, `programme`, `programmeCategory`, `focusArea`, `campaign`, `post`, `event`, `person`, `testimonial`, `partner`, `galleryAlbum`, `job`, `redirect`, `legalPage`). Include `slug`, `seo` and image fields as **media slot references**
-- [ ] One data file per type (`src/content/programmes.ts`, …), validated by zod at build time
-- [ ] Rich text stored in a **Portable Text–compatible shape** (blocks/spans) so the P8 migration is a copy, not a rewrite. A small renderer component handles it now; `@portabletext/react` can replace it in P8
-- [ ] Accessors (`src/lib/content/*.ts`): async functions such as `getProgrammes()` and `getProgramme(slug)`, using `"use cache"` + `cacheTag('programme')`, so the P8 swap keeps the same caching and revalidation model
-- [ ] Seed content from `docs/audit/pages/*.json`, applying §5.1 fixes: one testimonial per quote, one person per name, **one value per stat**, and no Lorem or placeholder excerpts. Mark unresolved values `TODO(client)`
-- [ ] `bun run content:check`: fails when there's Lorem, `example.com`, missing alt text or past-dated "active" campaigns, and lists every `TODO(client)`
+- [x] `src/content/schema.ts`: zod schemas mirroring §7 for all document types + `siteSettings`/`impactStats`. **Page singletons** (homePage, aboutPage, …) are defined and seeded **in each page's phase**, alongside that page
+- [x] `src/content/data/*.ts`: one file per type; `src/content/index.ts` validates everything when it's imported (bad content fails the build)
+- [x] Rich text in Portable Text shape via the builder in `src/content/rich.ts`; rendered by `<RichText>`
+- [x] Accessors `src/lib/content/{site,programmes,campaigns,stories,people,events,misc}.ts` using `"use cache"` + `cacheLife` + `cacheTag` (tags listed in its README)
+- [x] Seeded: 9 programmes, 7 campaigns, 4 posts, 5 events, 11 people, 14 testimonials, 6 partners, 9 gallery albums, 4 jobs, 3 draft legal pages, 10 stats, 5 focus areas, site settings. §5.1 conflicts resolved to one value each, all marked `unconfirmed` with the alternatives noted
+- [x] `bun run content:check`:
+  - **errors:** Lorem, `example.com`, WordPress URLs, empty alt text, expired "active" campaigns, broken references, duplicate slugs
+  - **warnings:** client TODOs, unconfirmed stats, draft legal pages, placeholder count
+  - `CONTENT_STRICT=1` turns warnings into errors for the launch gate
+  - Currently 0 errors and 128 warnings
+- Schema follow-ups noted by the seeding pass, to decide in the relevant phase:
+  - campaign `categories` are free text while programmes use category slugs (P6)
+  - `job.employmentType` is single-value, so "remote + internship" can't be expressed (P2.3)
+  - YouTube start times aren't stored (P3.2)
+  - InnovateX has empty required fields (P3.2)
 
 ### P0.6 Placeholder and media system
-- [ ] `src/content/media.ts`: the **media registry**. Each slot is `{ id, alt, aspect, focal?, src: null | path, credit?, notes }`, e.g. `home.hero.1`, `programme.hopetour.hero`, `person.vivian-elebiyo-okojie`, `partner.step-in-doctors.logo`
-- [ ] `<MediaImage slot="…" />`: renders `next/image` when `src` exists, otherwise `<Placeholder>`. Same box size either way, so swapping assets causes no layout shift
-- [ ] `<Placeholder>`: brand-tinted gradient/pattern, fixed aspect ratio, subtle icon, and **in dev only** a label showing the slot ID + recommended pixel size. Ships tasteful (no label) in previews
-- [ ] Variants: people ➜ initials avatar; partner logos ➜ wordmark text tile; video ➜ poster placeholder with play button (the YouTube IDs are already known, so video embeds can be real)
-- [ ] `bun run assets:list` generates **`docs/ASSETS-NEEDED.md`** from the registry: slot, page, aspect, min size, alt, status. This is the request list for the client
-- [ ] When assets arrive: drop them into `public/images/<slot-path>`, set `src`, add `credit`, strip EXIF/GPS (safeguarding, §11), and confirm consent for photos of children (§10 Q7)
+- [x] **Refined from the plan:** each image is a `MediaRef` `{ slot, alt, aspect, kind, minWidth, brief? }` stored **with its content**, the way Sanity stores alt text with the image. The file list is separate: `src/content/media-sources.ts` (slot ➜ src/size/credit/consent)
+- [x] `<MediaImage media={…}>`: `next/image` when the slot has a file, otherwise `<Placeholder>`; same box either way (no CLS)
+- [x] `<Placeholder>`: brand-tinted gradient + dot texture + icon. In dev only, it shows a label with the slot id, aspect and minimum width. Decorative images (empty alt) get a quiet dark tone and no icon
+- [x] Variants: person ➜ initials, logo ➜ wordmark, video ➜ play poster
+- [x] `bun run assets:list` ➜ `docs/ASSETS-NEEDED.md` (currently 0 of 92 slots supplied)
+- [ ] When assets arrive: follow the steps at the top of `media-sources.ts` (strip EXIF/GPS, consent, add an entry)
 
-### P0.7 Core components (`src/components/ui`, `layout`, `sections`)
-- [ ] Button (primary red, secondary teal, ghost, the "heart" Donate variant), Link styles
-- [ ] Container, Section (with tone variants: light, deep teal, ink, accent), SectionHeading (eyebrow + title pattern, e.g. "We are Hope Dealers / What we do")
-- [ ] Card (programme, campaign, post, event, person), Badge, Stat, ProgressBar (animated fill, accessible `role="progressbar"`)
-- [ ] Carousel (Embla; keyboard + buttons + dots; no autoplay by default)
-- [ ] VideoModal (YouTube nocookie via `@next/third-parties`), Lightbox wrapper
-- [ ] PageHero (modern take on the current teal inner-page banner) + Breadcrumb
-- [ ] Ticker/Marquee section (the programme "Word / SUBTITLE" ticker)
-- [ ] `/dev/components` kitchen-sink route (noindex, dev only) to review everything in isolation
-- [ ] **Done when:** the kitchen sink renders all components in light and dark section tones, at 360 and 1440 widths, keyboard-navigable and with reduced motion respected
+### P0.7 Core components (`src/components/ui`, `layout`, `sections`, `cards`)
+- [x] Button (`primary`, `donate` with heart, `secondary`, `dark`, `outline`, `light`, `outline-light`, `ghost`, `link`; sm/md/lg/icon; renders a Link or button), Badge, Icon (curated lucide registry for content-driven icons)
+- [x] Container, Section (tones: white, mist, pine, ink, red, violet, amber; sets `data-tone`), SectionHeading (eyebrow + title + intro + action), PageHero + Breadcrumb
+- [x] Cards: Programme, Campaign (progress + donate), Post, Event, Person, Testimonial; Stat; ProgressBar (`role="progressbar"`, fills when visible)
+- [x] Carousel (Embla via `useSyncExternalStore`; arrows, dots, ←/→ keys; no autoplay), Dialog + Accordion (Base UI, our styling), VideoModal (youtube-nocookie iframe, mounted only when opened), Ticker, RichText
+- [ ] Lightbox wrapper: moved to P2.2, where its package is installed
+- [x] `/dev/components` (noindex; 404 in production unless `SHOW_DEV_ROUTES=1`)
+- [x] **Done when:** met. 14 Playwright tests pass on desktop + mobile: render, axe, WCAG 2.2 AA (no serious violations; it caught and fixed low contrast on past events and the ticker, and carousel dots below the 24px touch-target minimum), dialog focus return, accordion, carousel, and the no-JS reveal check. Stable across 5 repeated runs (70/70). Screenshots were reviewed at 1440 and 390
 
 ---
 
