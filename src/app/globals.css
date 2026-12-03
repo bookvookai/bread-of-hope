@@ -133,6 +133,10 @@
   }
 
   body {
+    /* Safety net against sideways scroll from decorative/animating elements.
+       `clip` (unlike `hidden`) doesn't create a scroll container, so
+       the sticky header keeps working. */
+    overflow-x: clip;
     background-color: var(--color-white);
     color: var(--color-body);
     font-family: var(--font-sans);

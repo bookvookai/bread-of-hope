@@ -41,8 +41,8 @@ Use Bun (`bun add`). At install time, **verify that each package supports React 
 | `yet-another-react-lightbox` | Gallery and programme-image lightbox | P2 |
 | ~~`@tailwindcss/typography`~~ | Not needed: `<RichText>` styles rich text with our tokens | — |
 | `simple-icons` | Social brand icons (lucide dropped brand logos) | P1 |
-| `@next/third-parties` | Lazy YouTube and Google Maps embeds (`guides/third-party-libraries.md`) | P2 |
-| `sonner` | Toasts (form success/error, copy-link) | P2 / P5 |
+| ~~`@next/third-parties`~~ | Not needed: keyless click-to-load map and our own VideoModal | — |
+| `sonner` | Toasts (form success/error, copy-link) | P5 |
 | `date-fns` + `@date-fns/tz` | Event dates, upcoming/past split, timezone formatting | P3 |
 | `ics` | "Add to calendar" `.ics` route handler | P3 |
 | `zod` | Validation for content types now, and later for forms and donations | P0 |
@@ -187,13 +187,38 @@ Read first: `guides/third-party-libraries.md` (YouTube + Maps), `guides/videos.m
 
 Every page in P2–P4 must meet the **page Definition of Done** (bottom of this file).
 
-- [ ] **P2.1 Contact** `/contact`. Ref: `screenshots/contact.jpg`. Contact cards (hello@, volunteer@, US and Nigerian phones, address), lazy Google Map (click-to-load facade), socials. Form UI is a **mailto fallback** until P5.
-- [ ] **P2.2 Gallery** `/gallery`. Ref: `screenshots/gallery.jpg`. A grid of the 9 albums (placeholders, real titles and locations). Lightbox with keyboard and swipe. Masonry or bento layout with reveal-on-scroll. Optional `/gallery/[slug]` (§6).
-- [ ] **P2.3 Careers** `/careers` + `/careers/[slug]`. Ref: `screenshots/careers.jpg`. 4 roles as cards (type badge, location), detail page, "Apply" as mailto until P5. Remove the stale "$3800 Breakfast and a Book" block. Roles are `TODO(client)` until confirmed open (§10 Q8).
-- [ ] **P2.4 Impact** `/impact`. Ref: `screenshots/testimonials.jpg`, `screenshots/impact.jpg`. Animated stat counters from `impactStats` (one source), report download slot (hidden until a PDF exists), stories/testimonials carousel, 4 action tiles (Support / Pray / Volunteer / Donate).
-- [ ] **P2.5 About** `/about` (+ `/about/team` if D1 splits it). Ref: `screenshots/about.jpg`. Mission and vision, story, YouTube video `sPGCIZIfapA`, stats, core values (fix "Nuturing"), leadership carousel, testimonials.
-- [ ] **P2.6 Volunteer** `/get-involved/volunteer`. Ref: `screenshots/volunteers.jpg`. "Become a Hope Dealer" pitch, team/coordinator strip, testimonials, form placeholder (P5). Drop the theme leftover "Volunteer Run 100% / Partners 10%" bars.
-- [ ] **P2.7 Partner** `/get-involved/partner`. Ref: the "ways to give" section of `screenshots/all-donations.jpg`. Partner types, product donations / point-of-sale round-up, partner logo marquee, form placeholder (P5).
+**Status (3 Dec 2026): done.** Page copy lives in `src/content/data/pages.ts` (validated by the `pages` schema, read via `getPage()`).
+
+- [x] **P2.1 Contact** `/contact`:
+  - email, phone and office cards; social links
+  - a "form coming soon" card with a working email route (form in P5)
+  - **click-to-load Google Map** using the keyless embed URL, so no API key is in the page and nothing loads from Google until the visitor asks. `@next/third-parties` wasn't needed (its Maps embed requires an API key)
+- [x] **P2.2 Gallery** `/gallery`:
+  - bento grid of the 9 albums with titles and locations
+  - `yet-another-react-lightbox` (keyboard, swipe, captions, counter), **lazy-loaded only when a photo is opened**; it shows our placeholder until real photos exist
+  - `/gallery/[slug]` deferred until albums have more than one photo
+- [x] **P2.3 Careers** `/careers` + `/careers/[slug]`:
+  - job cards; detail page with a facts sidebar and "Apply by email" (subject prefilled)
+  - stale $3800 block dropped; a no-openings fallback message
+  - **Unknown slugs return a real 404** via `src/lib/known-routes.ts` in the proxy. With Cache Components, `notFound()` inside a streamed page can only add `noindex` under a 200. **Add every new dynamic route there.**
+- [x] **P2.4 Impact** `/impact`: intro + a child's quote, stats band, 4 action tiles, leadership quotes, CTA. The report section is **hidden until `report.file` is set** (todo for the PDF)
+- [x] **P2.5 About** `/about`:
+  - mission/vision cards, story, video modal, stats, 12 core values ("Nurturing" fixed), testimonials, CTA
+  - **Team is a section (`/about#team`)**, not a separate page; the menu links there and `/about/team` redirects
+- [x] **P2.6 Volunteer** `/get-involved/volunteer`: join pitch + points, volunteers count, volunteer/coordinator grid, video, testimonials, and an apply section pointing at volunteer@. The theme's progress bars are dropped. `/get-involved` redirects here
+- [x] **P2.7 Partner** `/get-involved/partner`: 4 partner types, product donations / point-of-sale (amber band), supporters marquee, enquiry section
+- Shared sections added: `CtaBand`, `StatsBand` (picks its column count to avoid a lonely last row), `TestimonialsSection`, `TeamGrid`, `FormPlaceholder`, `MapEmbed`, `GalleryGrid`, `JobCard`
+- **Fixes found by testing:**
+  - low-contrast semi-transparent white text on red
+  - an invalid `<dl>` structure
+  - the long email button forcing sideways scroll on phones; `body` now has `overflow-x: clip` as a safety net, and a test checks that no text runs off the screen
+  - `MediaImage` no longer pulls zod into client bundles
+  - tests wait for hydration (`<html data-hydrated>`) before clicking
+- **Done when:** met. **176 Playwright tests pass** (stable on repeat), covering:
+  - each page: 200, h1, title, description, canonical, no placeholder text, axe WCAG 2.2 AA
+  - map on request, lightbox, careers flow and 404, team anchor, hidden report download, volunteer inbox, nothing off-screen on phones
+  - Page weight is about 33 KB gzipped HTML. Visual review was done at 1440 and 390
+- Asset slots now total **105** (`docs/ASSETS-NEEDED.md`)
 
 ---
 

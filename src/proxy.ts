@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isKnownDynamicPath } from "@/lib/known-routes";
 import { resolveLegacyPath } from "@/lib/redirects";
 
 /**
@@ -8,6 +9,9 @@ import { resolveLegacyPath } from "@/lib/redirects";
  * 2. Trailing slashes → 308 to the slash-less URL (we set
  *    `skipTrailingSlashRedirect` so legacy URLs like `/about/` resolve in a
  *    single hop instead of slash-redirect + legacy-redirect).
+ *
+ * 3. Unknown slugs on dynamic routes → 404 before rendering (streamed pages
+ *    would otherwise start with a 200).
  *
  * Only `utm_*` query params survive a legacy redirect; WordPress params
  * (e.g. `?giveDonationFormInIframe=1`) are dropped.
@@ -35,6 +39,11 @@ export function proxy(request: NextRequest) {
   if (pathname.length > 1 && pathname.endsWith("/")) {
     const url = new URL(pathname.replace(/\/+$/, "") + search, request.url);
     return NextResponse.redirect(url, 308);
+  }
+
+  // Unknown slug on a dynamic route → real 404 (see src/lib/known-routes.ts).
+  if (!isKnownDynamicPath(pathname)) {
+    return NextResponse.rewrite(new URL("/_404", request.url), { status: 404 });
   }
 
   return NextResponse.next();

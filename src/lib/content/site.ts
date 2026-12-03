@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { collections } from "@/content";
-import type { ImpactStat } from "@/content/schema";
+import type { ImpactStat, Pages } from "@/content/schema";
 
 export async function getSiteSettings() {
   "use cache";
@@ -32,4 +32,14 @@ export async function getLegalPage(slug: string) {
   cacheLife("max");
   cacheTag("legal");
   return collections.legalPages.find((p) => p.slug === slug) ?? null;
+}
+
+/** Page-level copy for a singleton page (hero, section headings, CTAs). */
+export async function getPage<K extends keyof Pages>(
+  name: K,
+): Promise<Pages[K]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("page", `page:${name}`);
+  return collections.pages[name];
 }

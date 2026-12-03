@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Building2,
   CalendarHeart,
   Globe,
   GraduationCap,
@@ -9,9 +10,11 @@ import {
   Heart,
   HeartPulse,
   Home,
+  Leaf,
   Lightbulb,
   Megaphone,
   School,
+  Smile,
   Sparkles,
   Sprout,
   Stethoscope,
@@ -19,6 +22,7 @@ import {
   Users,
   Utensils,
   Wrench,
+  Zap,
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
@@ -29,6 +33,7 @@ import {
  */
 const registry = {
   "book-open": BookOpen,
+  building: Building2,
   "calendar-heart": CalendarHeart,
   globe: Globe,
   "graduation-cap": GraduationCap,
@@ -38,9 +43,11 @@ const registry = {
   heart: Heart,
   "heart-pulse": HeartPulse,
   home: Home,
+  leaf: Leaf,
   lightbulb: Lightbulb,
   megaphone: Megaphone,
   school: School,
+  smile: Smile,
   sparkles: Sparkles,
   sprout: Sprout,
   stethoscope: Stethoscope,
@@ -48,6 +55,7 @@ const registry = {
   users: Users,
   utensils: Utensils,
   wrench: Wrench,
+  zap: Zap,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof registry;

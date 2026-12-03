@@ -39,7 +39,7 @@ export const siteSettings: z.input<typeof siteSettingsSchema> = {
         },
         {
           label: "Team",
-          href: "/about/team",
+          href: "/about#team",
           description:
             "Meet the Hope Dealers: leadership, board and coordinators.",
         },

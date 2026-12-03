@@ -13,3 +13,5 @@ export { partners } from "./partners";
 export { galleryAlbums } from "./gallery";
 export { jobs } from "./jobs";
 export { legalPages } from "./legal-pages";
+export { pages } from "./pages";
+export { redirects } from "./redirects";

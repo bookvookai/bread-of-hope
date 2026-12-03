@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { mediaRef, type MediaRef } from "@/content/schema";
+import { resolveMedia } from "@/content/media";
+import type { MediaRef } from "@/content/schema";
 import { mediaSources } from "@/content/media-sources";
 import { cn } from "@/lib/utils";
 import { Placeholder } from "./placeholder";
@@ -31,7 +32,7 @@ export function MediaImage({
   className,
   imgClassName,
 }: MediaImageProps) {
-  const media = mediaRef.parse(input);
+  const media = resolveMedia(input);
   const source = mediaSources[media.slot];
 
   return (

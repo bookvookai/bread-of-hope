@@ -1,0 +1,457 @@
+import type { z } from "zod";
+import type { pages as pagesSchema } from "../schema";
+import { cardImg, heroImg } from "./_media";
+
+/**
+ * Page-level copy for the Phase 2 pages (headings, intros, CTAs), taken from
+ * the live site (docs/audit/pages/*.json) and lightly edited for clarity.
+ * Collections (people, testimonials, jobs, albums, stats) live in their own files.
+ */
+export const pages: z.input<typeof pagesSchema> = {
+  contact: {
+    seo: {
+      title: "Contact us",
+      description:
+        "Get in touch with Bread of Hope about our programs, donations, partnerships, volunteering or joining a Hope Tour. We'd love to hear from you.",
+    },
+    hero: {
+      eyebrow: "Contact us",
+      title: "We would love to hear from you",
+      intro: "Reach out to us, partner with us, volunteer to serve.",
+      image: heroImg(
+        "page.contact.hero",
+        "Bread of Hope volunteers smiling with children at an outreach event",
+      ),
+    },
+    intro: {
+      eyebrow: "Get in touch",
+      heading: "How to reach us",
+      body: "Write, call or visit. Our team in Ohio and our coordinators in Nigeria answer every message.",
+    },
+    form: {
+      eyebrow: "Send a message",
+      heading: "Love to hear from you",
+      body: "Ask us about our programs, donations, how to partner, volunteer, or go on a Hope Tour.",
+    },
+    map: {
+      heading: "Find us in Beavercreek, Ohio",
+      consentNote:
+        "The map is provided by Google. Loading it shares your IP address with Google.",
+    },
+    todos: [
+      {
+        field: "form",
+        note: "Contact form arrives in Phase 5; until then the section offers email.",
+      },
+    ],
+  },
+
+  gallery: {
+    seo: {
+      title: "Gallery",
+      description:
+        "Photos from Bread of Hope's Hope Tours, medical missions, TechXcite workshops and Children of the Slum outings in Nigeria, Kenya, Gambia and Benin.",
+    },
+    hero: {
+      eyebrow: "Gallery",
+      title: "Some of our activities",
+      intro:
+        "Moments from Hope Tours, medical missions, classrooms and communities across Africa and the US.",
+      image: heroImg(
+        "page.gallery.hero",
+        "Children gathered around Bread of Hope volunteers during a Hope Tour",
+      ),
+    },
+    intro: {
+      eyebrow: "In pictures",
+      heading: "Where hope has travelled",
+      body: "Each album is a community we have served. Select a photo to view it full screen.",
+    },
+    cta: {
+      eyebrow: "Be part of the next story",
+      heading: "Let’s make a difference in the lives of others",
+      body: "Every gift helps us reach another community with food, education and care.",
+      primary: { label: "Start donating", href: "/donate" },
+      secondary: {
+        label: "Volunteer with us",
+        href: "/get-involved/volunteer",
+      },
+    },
+    todos: [],
+  },
+
+  careers: {
+    seo: {
+      title: "Careers",
+      description:
+        "Work with Bread of Hope. See open roles and internships, from programme management in Dayton to international missions and media.",
+    },
+    hero: {
+      eyebrow: "Careers",
+      title: "Ready to make a difference?",
+      intro:
+        "We are a volunteer-run organization. Join the team that brings hope to children across the globe.",
+      image: heroImg(
+        "page.careers.hero",
+        "Bread of Hope team members planning a programme together",
+      ),
+    },
+    intro: {
+      eyebrow: "Open roles",
+      heading: "Our careers",
+      body: "Paid roles and internships that support our programmes in Ohio and across Africa.",
+    },
+    noOpenings:
+      "There are no open roles right now. You can still volunteer with us, or send your CV to hello@breadhopelife.org for future opportunities.",
+    testimonials: {
+      eyebrow: "Our feedback",
+      heading: "What they’re saying about us",
+      body: "We love hearing from our volunteers, the community, and the children we serve.",
+    },
+    cta: {
+      eyebrow: "Not looking for a job?",
+      heading: "Volunteer as a Hope Dealer",
+      body: "Most of our work is done by volunteers. Give your time and skills to serve children in your community.",
+      primary: { label: "Volunteer with us", href: "/get-involved/volunteer" },
+      secondary: { label: "Contact us", href: "/contact" },
+    },
+    todos: [
+      {
+        field: "roles",
+        note: "Confirm which of the 4 roles are still open and how applicants should apply.",
+      },
+    ],
+  },
+
+  impact: {
+    seo: {
+      title: "Our impact",
+      description:
+        "See Bread of Hope's impact: children served, meals provided and children back in school across 12 countries, with stories from the field.",
+    },
+    hero: {
+      eyebrow: "Impact",
+      title: "Learn more about our global impact",
+      intro:
+        "With every programme and every meal we serve, we're not just feeding bodies, we're fueling dreams.",
+      image: heroImg(
+        "page.impact.hero",
+        "Pupils in a classroom supported by Bread of Hope's back-to-school programme",
+      ),
+    },
+    intro: {
+      eyebrow: "We are Hope Dealers",
+      heading: "Fighting hopelessness in underserved communities",
+      body: "In every corner of the globe, Bread of Hope is rising to the challenge of fighting hopelessness in underserved communities. With every program, each meal we serve, we're not just feeding bodies, we're fueling dreams.",
+    },
+    stats: {
+      eyebrow: "By the numbers",
+      heading: "Hope, counted",
+      body: "Figures are updated as programmes report back.",
+    },
+    actions: {
+      heading: "Four ways to bring hope",
+      tiles: [
+        {
+          title: "Support",
+          subtitle: "They need support",
+          href: "/give",
+          icon: "hand-heart",
+        },
+        {
+          title: "Prayers",
+          subtitle: "Donate or pray",
+          href: "/contact",
+          icon: "sun",
+        },
+        {
+          title: "Volunteer",
+          subtitle: "Join our team",
+          href: "/get-involved/volunteer",
+          icon: "users",
+        },
+        {
+          title: "Donation",
+          subtitle: "Start donating now",
+          href: "/donate",
+          icon: "heart",
+        },
+      ],
+    },
+    report: {
+      heading: "Our impact report",
+      body: "We are proud to share Bread of Hope's latest Impact Report with you: where your gifts went, who they reached and what comes next.",
+      year: 2023,
+      cover: cardImg(
+        "page.impact.report-cover",
+        "Cover of the Bread of Hope impact report",
+        undefined,
+        "4/3",
+      ),
+    },
+    stories: {
+      eyebrow: "Stories",
+      heading: "In their own words",
+      body: "Children, families and volunteers on what hope looks like.",
+    },
+    leadership: {
+      eyebrow: "Leadership",
+      heading: "Why we serve",
+    },
+    cta: {
+      eyebrow: "Join us",
+      heading: "Help us write the next chapter",
+      body: "When we serve a child, we don't just satisfy their hunger. We give them hope.",
+      primary: { label: "Donate", href: "/donate" },
+      secondary: { label: "See our programs", href: "/programs" },
+    },
+    todos: [
+      {
+        field: "report.file",
+        note: "The 2023 Impact Report PDF is missing on the live site (empty /impact page). Supply the PDF (and later years) to enable the download.",
+      },
+    ],
+  },
+
+  about: {
+    seo: {
+      title: "About us",
+      description:
+        "Bread of Hope empowers underserved children with food, education, healthcare and shelter. Learn our story, mission, vision, values and team.",
+    },
+    hero: {
+      eyebrow: "About us",
+      title: "Feeding the body, soul, and spirit.",
+      intro: "Only one mission: bring hope to children across the globe.",
+      image: heroImg(
+        "page.about.hero",
+        "Bread of Hope founder with children during a community visit",
+      ),
+    },
+    intro: {
+      eyebrow: "More about Bread of Hope",
+      heading: "Only one mission: bring hope to children across the globe.",
+    },
+    mission:
+      "Our mission is to empower underserved children and youth with vital resources and support, restoring dignity, and fostering hope.",
+    vision:
+      "We envision a world where all children, irrespective of their starting point, are equipped with the tools, support, and love they need to lead fulfilling, independent lives.",
+    story:
+      "At Bread of Hope, we are dedicated to uplifting the homeless, street children, at-risk, orphaned, and those from low-income backgrounds in underserved communities. Through strategic programs and initiatives, we ensure their return to education and cater to their holistic well-being, encompassing nourishment, shelter, healthcare, and emotional and spiritual growth. Our goal is to pave the path to self-sufficiency, allowing every child the opportunity to achieve their full potential. We believe in the boundless potential of every child and aim to be the catalyst that propels them towards their brightest futures.",
+    storyImage: cardImg(
+      "page.about.story",
+      "Children in school uniform smiling outside their classroom",
+      "Warm, hopeful group photo of children the programmes serve.",
+      "4/3",
+    ),
+    video: {
+      youtubeId: "sPGCIZIfapA",
+      title: "Bread of Hope: our story",
+      poster: heroImg(
+        "page.about.video-poster",
+        "Still from the Bread of Hope story video",
+      ),
+    },
+    stats: {
+      eyebrow: "Our reach",
+      heading: "We’re here to bring hope",
+      body: "Join us as we create a better future for children who need it the most.",
+    },
+    values: {
+      eyebrow: "What guides us",
+      heading: "Our core values",
+      items: [
+        { title: "Youth development", icon: "sprout" },
+        { title: "Spirituality", icon: "sun" },
+        { title: "Hope", icon: "heart" },
+        { title: "Education", icon: "graduation-cap" },
+        { title: "Sustainability", icon: "leaf" },
+        { title: "Wellbeing", icon: "heart-pulse" },
+        { title: "Nurturing the next generation", icon: "hand-heart" },
+        { title: "Partnership", icon: "handshake" },
+        { title: "Youth power", icon: "zap" },
+        { title: "Happiness", icon: "smile" },
+        { title: "Children-centric", icon: "users" },
+        { title: "Respect", icon: "hand-helping" },
+      ],
+    },
+    team: {
+      eyebrow: "Hope Dealers",
+      heading: "The people behind Bread of Hope",
+      body: "Leadership, board members and the coordinators who serve children on the ground.",
+    },
+    testimonials: {
+      eyebrow: "Our feedback",
+      heading: "What they are saying about us",
+      body: "Over the past years, we have met many children and visited many communities. Here is what volunteers say.",
+    },
+    cta: {
+      eyebrow: "Give hope",
+      heading: "Join us as we create a better future for children",
+      body: "Your gift feeds, teaches and cares for children who need it the most.",
+      primary: { label: "Donate to children", href: "/donate" },
+      secondary: {
+        label: "Volunteer with us",
+        href: "/get-involved/volunteer",
+      },
+    },
+    todos: [
+      {
+        field: "testimonials.body",
+        note: 'Live copy says "over the past 2 years"; the organisation is older now. Confirm the years-serving figure (see impactStats.yearsServing).',
+      },
+    ],
+  },
+
+  volunteer: {
+    seo: {
+      title: "Volunteer",
+      description:
+        "Become a Hope Dealer. Join over 100 Bread of Hope volunteers and coordinators serving children in underserved communities worldwide.",
+    },
+    hero: {
+      eyebrow: "Get involved",
+      title: "Become a Hope Dealer",
+      intro:
+        "Our mission is to serve children in underserved communities, and volunteers make it happen.",
+      image: heroImg(
+        "page.volunteer.hero",
+        "Volunteers in Bread of Hope T-shirts serving meals to children",
+      ),
+    },
+    intro: {
+      eyebrow: "We serve the underserved",
+      heading: "Volunteers are the heart of Bread of Hope",
+      body: "From Hope Tours across West Africa to breakfast clubs in Ohio, our Hope Dealers give their time, skills and love to children who need it most.",
+    },
+    team: {
+      eyebrow: "Our Hope Dealers",
+      heading: "Meet some of our volunteers",
+    },
+    video: {
+      youtubeId: "5z853rsmRa0",
+      title: "Bread of Hope volunteers in action",
+      poster: heroImg(
+        "page.volunteer.video-poster",
+        "Still from a video of Bread of Hope volunteers in action",
+      ),
+    },
+    join: {
+      eyebrow: "Join us",
+      heading: "We believe that we can save more lives",
+      body: "We are a volunteer-run organization with over 100 volunteers, country coordinators, and state coordinators in different regions across the globe. We also collaborate with other nonprofits to expand our reach. Join us today to serve children living in underserved communities worldwide.",
+      points: [
+        "Serve children in your own community",
+        "Join a Hope Tour to communities across Africa",
+        "Share your skills: teaching, health, media, tech or events",
+        "Be part of a global network of coordinators",
+      ],
+      image: cardImg(
+        "page.volunteer.join",
+        "A volunteer reading with a child",
+        undefined,
+        "4/3",
+      ),
+    },
+    testimonials: {
+      eyebrow: "Our feedback",
+      heading: "What are they saying about us?",
+      body: "Hope Dealers are a huge part of the success of our organization. Here is some of their feedback.",
+    },
+    form: {
+      eyebrow: "Join our team of change-makers",
+      heading: "Become a Hope Dealer and give back",
+      body: "Serve children in your community and be part of a great organization. Tell us a little about yourself and we will be in touch.",
+    },
+    todos: [
+      {
+        field: "video",
+        note: "Two YouTube videos are linked on the live Volunteers page (5z853rsmRa0, xiiMcPt-WmQ). Confirm which one to feature.",
+      },
+      {
+        field: "form",
+        note: "Volunteer application form arrives in Phase 5; until then the section offers email to volunteer@.",
+      },
+    ],
+  },
+
+  partner: {
+    seo: {
+      title: "Partner with us",
+      description:
+        "Partner with Bread of Hope as a school, church, company or community group, or donate products and point-of-sale round-ups to help children.",
+    },
+    hero: {
+      eyebrow: "Get involved",
+      title: "Partner with us",
+      intro:
+        "We love to collaborate with other change agents and nonprofit organizations.",
+      image: heroImg(
+        "page.partner.hero",
+        "Partner organisation volunteers packing school supplies with the Bread of Hope team",
+      ),
+    },
+    intro: {
+      eyebrow: "Ready to join us?",
+      heading: "Help children in underserved communities",
+      body: "We would love to partner with your organization, including civic organizations, schools, groups, fraternities, sororities, clubs, community groups and associations.",
+    },
+    partnerTypes: {
+      heading: "Ways to partner",
+      items: [
+        {
+          title: "Organizations & nonprofits",
+          body: "Collaborate on programmes, outreach and Hope Tours to reach more children together.",
+          icon: "handshake",
+        },
+        {
+          title: "Schools & libraries",
+          body: "Host reading, feeding or tech programmes like Breakfast and a Book and TechXcite.",
+          icon: "school",
+        },
+        {
+          title: "Churches & community groups",
+          body: "Mobilise volunteers, prayer and giving for children in underserved communities.",
+          icon: "users",
+        },
+        {
+          title: "Companies",
+          body: "Make Bread of Hope part of your social responsibility, through giving, products or employee volunteering.",
+          icon: "building",
+        },
+      ],
+    },
+    products: {
+      eyebrow: "Donate products",
+      heading: "Make giving part of your business",
+      body: "Companies can donate products or items to Bread of Hope and make us a part of their social responsibility initiative.",
+      points: [
+        "Donate products or items our programmes need",
+        "Invite customers to give at the point of sale",
+        "Round up bills to the nearest figure",
+        "Donate change, or a percentage of total sales",
+      ],
+      image: cardImg(
+        "page.partner.products",
+        "Boxes of donated school supplies ready for distribution",
+        undefined,
+        "4/3",
+      ),
+    },
+    supporters: {
+      eyebrow: "Our supporters",
+      heading: "Organization and corporate supporters",
+    },
+    form: {
+      eyebrow: "Start a partnership",
+      heading: "Let’s work together",
+      body: "Tell us about your organization and how you would like to help. A partnership form arrives soon; for now, email us.",
+    },
+    todos: [
+      {
+        field: "form",
+        note: "Partner / product-donation form arrives in Phase 5; until then the section offers email.",
+      },
+    ],
+  },
+};

@@ -446,3 +446,154 @@ export const legalPage = z.object({
   draft: z.boolean().default(true),
 });
 export type LegalPage = z.infer<typeof legalPage>;
+
+/* ------------------------------------------------------------------ */
+/* Page singletons (copy editors can change without code; §7)          */
+/* ------------------------------------------------------------------ */
+
+export const pageHero = z.object({
+  eyebrow: z.string().optional(),
+  title: z.string(),
+  intro: z.string().optional(),
+  image: mediaRef.optional(),
+});
+
+export const sectionCopy = z.object({
+  eyebrow: z.string().optional(),
+  heading: z.string(),
+  body: z.string().optional(),
+});
+
+export const ctaBlock = z.object({
+  eyebrow: z.string().optional(),
+  heading: z.string(),
+  body: z.string().optional(),
+  primary: link,
+  secondary: link.optional(),
+});
+
+const pageBase = {
+  seo: z.object({
+    title: z.string().max(70),
+    description: z.string().min(50).max(170),
+  }),
+  hero: pageHero,
+  todos: z.array(clientTodo).default([]),
+};
+
+export const contactPage = z.object({
+  ...pageBase,
+  intro: sectionCopy,
+  form: sectionCopy,
+  map: z.object({ heading: z.string(), consentNote: z.string() }),
+});
+
+export const galleryPage = z.object({
+  ...pageBase,
+  intro: sectionCopy,
+  cta: ctaBlock,
+});
+
+export const careersPage = z.object({
+  ...pageBase,
+  intro: sectionCopy,
+  noOpenings: z.string(),
+  testimonials: sectionCopy,
+  cta: ctaBlock,
+});
+
+export const impactPage = z.object({
+  ...pageBase,
+  intro: sectionCopy,
+  stats: sectionCopy,
+  actions: z.object({
+    heading: z.string(),
+    tiles: z.array(
+      z.object({
+        title: z.string(),
+        subtitle: z.string(),
+        href: z.string(),
+        icon: z.string(),
+      }),
+    ),
+  }),
+  report: z.object({
+    heading: z.string(),
+    body: z.string(),
+    year: z.number().int().optional(),
+    /** Path/URL of the PDF. The download is hidden until this is set. */
+    file: z.string().optional(),
+    cover: mediaRef,
+  }),
+  stories: sectionCopy,
+  leadership: sectionCopy,
+  cta: ctaBlock,
+});
+
+export const aboutPage = z.object({
+  ...pageBase,
+  intro: sectionCopy,
+  mission: z.string(),
+  vision: z.string(),
+  story: z.string(),
+  storyImage: mediaRef,
+  video: z.object({ youtubeId, title: z.string(), poster: mediaRef }),
+  stats: sectionCopy,
+  values: z.object({
+    eyebrow: z.string().optional(),
+    heading: z.string(),
+    items: z.array(z.object({ title: z.string(), icon: z.string() })),
+  }),
+  team: sectionCopy,
+  testimonials: sectionCopy,
+  cta: ctaBlock,
+});
+
+export const volunteerPage = z.object({
+  ...pageBase,
+  intro: sectionCopy,
+  team: sectionCopy,
+  video: z
+    .object({ youtubeId, title: z.string(), poster: mediaRef })
+    .optional(),
+  join: z.object({
+    eyebrow: z.string().optional(),
+    heading: z.string(),
+    body: z.string(),
+    points: z.array(z.string()),
+    image: mediaRef,
+  }),
+  testimonials: sectionCopy,
+  form: sectionCopy,
+});
+
+export const partnerPage = z.object({
+  ...pageBase,
+  intro: sectionCopy,
+  partnerTypes: z.object({
+    heading: z.string(),
+    items: z.array(
+      z.object({ title: z.string(), body: z.string(), icon: z.string() }),
+    ),
+  }),
+  products: z.object({
+    eyebrow: z.string().optional(),
+    heading: z.string(),
+    body: z.string(),
+    points: z.array(z.string()),
+    image: mediaRef,
+  }),
+  supporters: sectionCopy,
+  form: sectionCopy,
+});
+
+export const pages = z.object({
+  contact: contactPage,
+  gallery: galleryPage,
+  careers: careersPage,
+  impact: impactPage,
+  about: aboutPage,
+  volunteer: volunteerPage,
+  partner: partnerPage,
+});
+export type Pages = z.infer<typeof pages>;

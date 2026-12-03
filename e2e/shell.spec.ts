@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { gotoReady } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 // Base UI's focus guards are tabbable aria-hidden sentinels that bounce focus
@@ -17,7 +18,7 @@ const serious = (r: Awaited<ReturnType<typeof axe>>) =>
 
 test.describe("global shell", () => {
   test("header, skip link and footer on every page", async ({ page }) => {
-    await page.goto("/privacy");
+    await gotoReady(page, "/privacy");
     await expect(
       page.getByRole("link", { name: "Bread of Hope, home" }).first(),
     ).toBeVisible();
@@ -38,7 +39,7 @@ test.describe("global shell", () => {
   });
 
   test("footer newsletter validates email", async ({ page }) => {
-    await page.goto("/terms");
+    await gotoReady(page, "/terms");
     const footer = page.getByRole("contentinfo");
     await footer.getByRole("button", { name: "Subscribe" }).click();
     await expect(footer.getByRole("status")).toContainText("valid email");
@@ -55,7 +56,7 @@ test.describe("global shell", () => {
       ["/terms", "Terms of Use"],
       ["/donation-policy", "Donation Policy"],
     ]) {
-      await page.goto(path);
+      await gotoReady(page, path);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
       await expect(page.getByRole("note")).toContainText(
         "Draft, not for launch",
@@ -68,7 +69,7 @@ test.describe("global shell", () => {
   });
 
   test("404 page is branded and returns 404", async ({ page }) => {
-    const res = await page.goto("/this-page-does-not-exist");
+    const res = await gotoReady(page, "/this-page-does-not-exist");
     expect(res?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "couldn’t find that page",
@@ -80,7 +81,7 @@ test.describe("global shell", () => {
   });
 
   test("default metadata and share image", async ({ page, request }) => {
-    await page.goto("/privacy");
+    await gotoReady(page, "/privacy");
     await expect(page).toHaveTitle("Privacy Policy | Bread of Hope");
     const og = await page
       .locator('meta[property="og:image"]')
@@ -98,7 +99,7 @@ test.describe("global shell", () => {
   }) => {
     test.setTimeout(90_000);
     for (const path of ["/privacy", "/this-page-does-not-exist"]) {
-      await page.goto(path);
+      await gotoReady(page, path);
       expect(serious(await axe(page)), path).toEqual([]);
     }
   });
@@ -108,7 +109,7 @@ test.describe("desktop navigation", () => {
   test.skip(({ isMobile }) => !!isMobile, "desktop only");
 
   test("dropdown opens by keyboard and links work", async ({ page }) => {
-    await page.goto("/privacy");
+    await gotoReady(page, "/privacy");
     const nav = page.getByRole("navigation", { name: "Main" });
     const trigger = nav.getByRole("button", { name: "Our Work" });
     await trigger.focus();
@@ -124,7 +125,7 @@ test.describe("desktop navigation", () => {
     page,
   }) => {
     test.setTimeout(90_000);
-    await page.goto("/privacy");
+    await gotoReady(page, "/privacy");
     await page
       .getByRole("navigation", { name: "Main" })
       .getByRole("button", { name: "About" })
@@ -140,7 +141,7 @@ test.describe("mobile navigation", () => {
   test("drawer opens, traps focus, closes with Escape and returns focus", async ({
     page,
   }) => {
-    await page.goto("/privacy");
+    await gotoReady(page, "/privacy");
     const open = page.getByRole("button", { name: "Open menu" });
     await open.click();
     const drawer = page.getByRole("dialog", { name: "Menu" });
@@ -154,7 +155,7 @@ test.describe("mobile navigation", () => {
   });
 
   test("Donate stays visible in the header on phones", async ({ page }) => {
-    await page.goto("/terms");
+    await gotoReady(page, "/terms");
     await expect(
       page.getByRole("banner").getByRole("link", { name: "Donate" }),
     ).toBeVisible();

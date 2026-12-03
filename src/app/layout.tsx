@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
+import { HydrationMarker } from "@/components/hydration-marker";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-dvh flex-col">
         <MotionProvider>{children}</MotionProvider>
+        <HydrationMarker />
       </body>
     </html>
   );

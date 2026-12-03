@@ -16,6 +16,10 @@ import type { redirect } from "../schema";
  * Phase 8 moves these into Sanity `redirect` documents.
  */
 export const redirects: z.input<typeof redirect>[] = [
+  // --- New-site section roots without their own page -------------------
+  { from: "/get-involved", to: "/get-involved/volunteer", permanent: false },
+  { from: "/about/team", to: "/about#team", permanent: false },
+
   // --- Pages that moved ---------------------------------------------------
   { from: "/initiatives-and-programs-2", to: "/programs" },
   { from: "/case", to: "/programs" },

@@ -55,6 +55,8 @@ export const collections = {
   ),
   jobs: parse("jobs", z.array(s.job), data.jobs),
   legalPages: parse("legalPages", z.array(s.legalPage), data.legalPages),
+  pages: parse("pages", s.pages, data.pages),
+  redirects: parse("redirects", z.array(s.redirect), data.redirects),
 };
 
 export type Collections = typeof collections;
@@ -63,7 +65,10 @@ export type Collections = typeof collections;
 export function documents() {
   const out: { type: string; id: string; doc: unknown }[] = [];
   for (const [type, value] of Object.entries(collections)) {
-    if (Array.isArray(value)) {
+    if (type === "pages") {
+      for (const [name, page] of Object.entries(value))
+        out.push({ type: "page", id: name, doc: page });
+    } else if (Array.isArray(value)) {
       for (const doc of value as { slug?: string; id?: string }[])
         out.push({ type, id: doc.slug ?? doc.id ?? "?", doc });
     } else {
