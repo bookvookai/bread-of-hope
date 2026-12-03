@@ -256,17 +256,29 @@ Read first: `api-reference/functions/generate-static-params.md`, `functions/gene
 
 Ref: `screenshots/home.jpg`, `screenshots-mobile/home.jpg`. Built last among the page phases because it aggregates P2–P3.
 
-- [ ] **P4.1 Hero.** A bold statement ("Feeding the body, soul, and spirit."), one strong image slot (or a 3-image crossfade at most, with a pause control), primary Donate + secondary Discover CTAs. **No slider plugin.**
-- [ ] **P4.2 Impact stats band** (CountUp from `impactStats`)
-- [ ] **P4.3 "What we do":** 5 focus areas (Healthcare, Skills, Shelter, Food, Education) as a bento grid or carousel
-- [ ] **P4.4 "Who we serve"** with the years-serving badge and 2 feature bullets
-- [ ] **P4.5 Featured campaign + quick-donate block** (amount chips ➜ `/donate?campaign=…&amount=…` for now; real in P7)
-- [ ] **P4.6 Urgent causes.** Active campaigns only; ended ones auto-hide
-- [ ] **P4.7 Supporters** logo marquee
-- [ ] **P4.8 Testimonials** carousel
-- [ ] **P4.9 HopeFull promo block** (accent purple, video). Fix "launches in August" (`TODO(client)`)
-- [ ] **P4.10 Programme carousel, latest 3 news, newsletter strip**
-- [ ] **Done when:** mobile LCP < 2.5 s on throttled 4G, no hard-coded copy, no ended campaigns visible, and the motion budget is respected (≤ 1 entrance animation per section; nothing blocks reading)
+**Status (3 Dec 2026): done.** Home copy lives in `pages.ts` → `home` (validated by `homePage`).
+
+- [x] **P4.1 Hero**:
+  - the headline is the LCP, never animated in
+  - the old slider's statements appear as supporting lines
+  - a **3-photo collage** (one tile with subtle parallax) replaces Slider Revolution. There's no autoplay, so no pause control is needed
+  - a floating "18,356 children served" card from `impactStats`; Donate + Discover more buttons
+- [x] **P4.2 Stats band**: home stats from `impactStats`, minus the two already shown elsewhere on the page
+- [x] **P4.3 What we do**: 5 focus areas as a bento grid (large first tile, icon, link to the matching programme)
+- [x] **P4.4 Who we serve**: image + "2+ years of serving" badge + the two giving prompts
+- [x] **P4.5 Become a Hope Giver**:
+  - campaign progress plus a **quick-donate picker**: One-time/Monthly, the campaign's suggested amounts, "Other" with the minimum enforced
+  - native radio inputs (keyboard and screen-reader friendly)
+  - it builds `/donate?campaign=…&amount=…&frequency=…` for P7
+- [x] **P4.6 Urgent causes**: carousel of **active campaigns only** (ended ones disappear automatically; tested)
+- [x] **P4.7 Supporters** marquee · [x] **P4.8 Testimonials** carousel
+- [x] **P4.9 HopeFull** (violet): copy, points, video modal, CTA to the HopeFull campaign. `TODO(client)`: which video; "launches in August" was dropped
+- [x] **P4.10 Programs carousel + latest 3 news** (the newsletter is the global footer band)
+- **Performance fix:** **zod was shipping to every page** (about 100 KB) via the footer newsletter's email check. Replaced with a tiny client check (P5's Server Action validates properly). The content check also now **fails on unknown icon names**; 4 content icons had been silently falling back
+- **Done when:** met.
+  - **Mobile, throttled 4G + 4× CPU, cold cache: LCP 0.9 s, CLS 0.00** (perf test in `e2e/home.spec.ts`)
+  - no hard-coded copy; no ended campaigns visible; one entrance animation per section at most
+  - axe WCAG 2.2 AA passes (the HopeFull eyebrow moved from amber to sun yellow for contrast on violet)
 
 ---
 

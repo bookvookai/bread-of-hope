@@ -2,10 +2,13 @@
 
 import { ArrowRight, Check } from "lucide-react";
 import { useId, useState } from "react";
-import { z } from "zod";
 import { cn } from "@/lib/utils";
 
-const email = z.email();
+// Light client-side check only (keeps zod out of every page's bundle);
+// the Server Action in P5 validates properly.
+const looksLikeEmail = (value: unknown) =>
+  typeof value === "string" &&
+  /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
 /**
  * Newsletter sign-up UI. Phase 5 wires it to a Server Action + the chosen
@@ -24,9 +27,7 @@ export function NewsletterForm({ fallbackEmail }: { fallbackEmail: string }) {
       onSubmit={(e) => {
         e.preventDefault();
         const value = new FormData(e.currentTarget).get("email");
-        setStatus(
-          email.safeParse(value).success ? "pending-integration" : "invalid",
-        );
+        setStatus(looksLikeEmail(value) ? "pending-integration" : "invalid");
       }}
       className="flex w-full flex-col gap-3"
     >

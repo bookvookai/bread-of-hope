@@ -3,7 +3,7 @@ import { gotoReady } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 test.describe("Phase 0 foundations", () => {
-  test("home holding page renders", async ({ page }) => {
+  test("home renders its headline", async ({ page }) => {
     await gotoReady(page, "/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "Feeding the body, soul, and spirit.",

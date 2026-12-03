@@ -570,4 +570,142 @@ export const pages: z.input<typeof pagesSchema> = {
       },
     ],
   },
+
+  home: {
+    seo: {
+      title: "Bread of Hope | Feeding the body, soul, and spirit",
+      description:
+        "Bread of Hope is a 501(c)(3) nonprofit feeding, educating and caring for children in underserved communities across Africa and the US. Give hope today.",
+    },
+    hero: {
+      eyebrow: "We are Hope Dealers",
+      title: "Feeding the body, soul, and spirit.",
+      lines: [
+        "We are brightening futures, one child at a time.",
+        "Every kind act towards a child sparks hope.",
+      ],
+      images: [
+        heroImg(
+          "home.hero.1",
+          "A smiling child holding a Bread of Hope meal",
+          "Close, joyful portrait of a child the programmes serve (consent required).",
+        ),
+        cardImg(
+          "home.hero.2",
+          "Volunteers and children together at a Hope Tour outreach",
+          undefined,
+          "4/3",
+        ),
+        cardImg(
+          "home.hero.3",
+          "Pupils in a classroom supported by Bread of Hope",
+          undefined,
+          "4/3",
+        ),
+      ],
+      primary: { label: "Donate now", href: "/donate" },
+      secondary: { label: "Discover more", href: "/about" },
+    },
+    stats: {
+      eyebrow: "Our impact",
+      heading: "Every kind act towards a child sparks hope",
+    },
+    whatWeDo: {
+      eyebrow: "We are Hope Dealers",
+      heading: "What we do",
+      body: "Bread of Hope empowers children in underserved communities to reach their full potential. We provide access to nutritious food, quality education, and safe shelter while fostering their emotional resilience and spiritual growth.",
+    },
+    whoWeServe: {
+      eyebrow: "Who we serve",
+      heading: "We serve children in underserved communities",
+      body: "Street children, orphans and children from low-income families: we help them back into school, keep them fed and care for their health.",
+      image: cardImg(
+        "home.who-we-serve",
+        "Children walking to school in uniform with new school bags",
+        undefined,
+        "4/3",
+      ),
+      items: [
+        {
+          title: "Sponsor a child to go to school",
+          body: "Your donation of $25 a month will help get a child off the street and back in the classroom.",
+          icon: "graduation-cap",
+        },
+        {
+          title: "Donate to help feed a child",
+          body: "Your $10 donation to HopeFull will help feed a child.",
+          icon: "utensils",
+        },
+      ],
+      cta: { label: "Discover more", href: "/programs" },
+    },
+    giving: {
+      eyebrow: "Make a donation",
+      heading: "Become a Hope Giver",
+      body: "Help us serve more children. 100% of the dollars you donate go to serve the children we serve.",
+      campaign: "support-all-our-programs",
+      image: {
+        slot: "home.giving",
+        alt: "A child smiling while holding new school supplies",
+        aspect: "4/5",
+        kind: "photo",
+        minWidth: 1200,
+      },
+    },
+    urgent: {
+      eyebrow: "Start donating today",
+      heading: "Find urgent causes",
+      body: "Choose a cause close to your heart. Every gift goes straight to the children.",
+    },
+    supporters: { heading: "Organization and corporate supporters" },
+    testimonials: {
+      eyebrow: "Our feedback",
+      heading: "What are they saying about us?",
+      body: "Recipients, community members, and others love how we serve.",
+    },
+    hopefull: {
+      eyebrow: "HopeFull",
+      heading: "Help us build the HopeFull app and program in Dayton",
+      body: "Be a part of the solution to fight hunger. HopeFull connects children and families in Dayton, Ohio with surplus food and essential resources, and your donation helps bring hope.",
+      points: [
+        "Rescue surplus food",
+        "Feed children in Dayton",
+        "Connect families to resources",
+      ],
+      video: {
+        youtubeId: "0UU6GR1JHks",
+        title: "HopeFull: fighting child hunger in Dayton",
+        poster: heroImg(
+          "home.hopefull.video-poster",
+          "Still from the HopeFull programme video",
+        ),
+      },
+      cta: {
+        label: "Support HopeFull",
+        href: "/campaigns/help-us-build-the-hopefull-app",
+      },
+    },
+    programmes: {
+      eyebrow: "Our programs",
+      heading: "Programs that bring hope",
+    },
+    news: {
+      eyebrow: "Watch our latest blogs",
+      heading: "Latest news & articles",
+    },
+    todos: [
+      {
+        field: "hopefull.video",
+        note: "Home links two videos (0UU6GR1JHks, odNWvZ4TdA0) near the HopeFull block. Confirm which one is the HopeFull video.",
+      },
+      {
+        field: "hero.lines",
+        note: 'Slider line 3 was cut off on the live site ("Every kind act towards a child sparks…"). Confirm the full sentence.',
+      },
+      {
+        field: "whoWeServe.items",
+        note: 'Monthly giving ("$25 a month") is promised but not available until Phase 7. Keep, or reword until then?',
+      },
+    ],
+  },
 };

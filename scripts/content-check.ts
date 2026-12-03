@@ -14,6 +14,7 @@
 import { collections, documents } from "../src/content";
 import { mediaSources } from "../src/content/media-sources";
 import { collectMediaRefs } from "../src/content/walk";
+import { iconNames } from "../src/components/ui/icon";
 
 const strict = process.env.CONTENT_STRICT === "1";
 const errors: string[] = [];
@@ -53,6 +54,18 @@ for (const { type, id, doc } of documents()) {
     (doc as { todos?: { field: string; note: string }[] }).todos ?? [];
   for (const t of todos)
     warnings.push(`${where}.${t.field}: TODO(client) ${t.note}`);
+}
+
+// Icons referenced by content must exist in the icon registry.
+const knownIcons = new Set<string>(iconNames);
+for (const { type, id, doc } of documents()) {
+  walkStrings(doc, `${type}:${id}`, (value, path) => {
+    if (/\.icon$/.test(path) && !knownIcons.has(value)) {
+      errors.push(
+        `${path}: unknown icon "${value}" (add it to src/components/ui/icon.tsx)`,
+      );
+    }
+  });
 }
 
 // Images

@@ -610,6 +610,52 @@ export const eventsPage = z.object({
   cta: ctaBlock,
 });
 
+export const homePage = z.object({
+  ...pageBase,
+  hero: z.object({
+    eyebrow: z.string(),
+    title: z.string(),
+    /** Short rotating-free supporting lines (the old slider's three statements). */
+    lines: z.array(z.string()).min(1).max(3),
+    images: z.array(mediaRef).min(1).max(3),
+    primary: link,
+    secondary: link,
+  }),
+  stats: sectionCopy,
+  whatWeDo: sectionCopy,
+  whoWeServe: z.object({
+    eyebrow: z.string(),
+    heading: z.string(),
+    body: z.string(),
+    image: mediaRef,
+    items: z.array(
+      z.object({ title: z.string(), body: z.string(), icon: z.string() }),
+    ),
+    cta: link,
+  }),
+  giving: z.object({
+    eyebrow: z.string(),
+    heading: z.string(),
+    body: z.string(),
+    /** Campaign the quick-donate block gives to. */
+    campaign: slug,
+    image: mediaRef,
+  }),
+  urgent: sectionCopy,
+  supporters: sectionCopy,
+  testimonials: sectionCopy,
+  hopefull: z.object({
+    eyebrow: z.string(),
+    heading: z.string(),
+    body: z.string(),
+    points: z.array(z.string()),
+    video: z.object({ youtubeId, title: z.string(), poster: mediaRef }),
+    cta: link,
+  }),
+  programmes: sectionCopy,
+  news: sectionCopy,
+});
+
 export const pages = z.object({
   contact: contactPage,
   gallery: galleryPage,
@@ -621,5 +667,6 @@ export const pages = z.object({
   programs: programsPage,
   news: newsPage,
   events: eventsPage,
+  home: homePage,
 });
 export type Pages = z.infer<typeof pages>;
