@@ -16,7 +16,7 @@ Tick boxes as you go. Task IDs (e.g. `P2.3`) are stable, so you can reference th
 ## Decisions to make before / during Phase 0
 
 - [ ] **D1. Design direction.** Moodboard of 3–5 modern nonprofit sites, then pick a direction (type scale, section rhythm, card style, how photography is used, how much motion). Create a desktop and mobile design for **Home + one inner page** before building pages.
-- [ ] **D2. UI primitives:** shadcn/ui (Radix-based, copied into the repo) **(recommended)** or Base UI / hand-rolled.
+- [x] **D2. UI primitives: decided: Base UI (`@base-ui/react`) used directly. No shadcn/ui, no Radix.** Base UI is unstyled and only provides behaviour and accessibility (focus management, keyboard, ARIA, scroll lock, positioning). Every visual is our own Tailwind, built from the Bread of Hope brand, so the site doesn't inherit shadcn's design defaults, theme variables or file conventions. We write thin wrappers in `src/components/ui/` for the few primitives we need. Animate open/close with Base UI's `data-starting-style` / `data-ending-style` attributes + CSS transitions, or with Motion via the `render` prop when a richer effect is wanted. Radix was rejected for its known quirks and slower upkeep (see the chat decision of 3 Dec 2026).
 - [ ] **D3. Launch order:** launch on local content (editors ask a dev to make edits) and add Sanity after, **or** hold launch until Sanity (Phase 8) is done. *Placeholders can't go live either way, so real assets gate launch.*
 - [ ] **D4. Hosting:** Vercel (recommended; preview deploys and easy env management) or other.
 - [ ] **D5. Donations ledger:** Postgres (Neon / Supabase / Vercel Postgres) **(recommended)** or Stripe-only totals (§9.3).
@@ -36,7 +36,7 @@ Use Bun (`bun add`). At install time, **verify that each package supports React 
 | `lucide-react` | Icon set (replaces the theme icon font) | P0 |
 | `clsx` + `tailwind-merge` | `cn()` helper | P0 |
 | `class-variance-authority` | Typed component variants (Button, Badge, Section) | P0 |
-| shadcn/ui CLI (pulls in `radix-ui`, `tw-animate-css`) | Accessible Sheet (mobile nav), NavigationMenu, Dialog, Accordion, Tabs, Tooltip | P0 |
+| `@base-ui/react` (direct, unstyled; no shadcn, no `tw-animate-css`) | Behaviour and a11y for our own Navigation Menu, Drawer for the mobile nav (built on Dialog if the installed version has no dedicated Drawer), Dialog (video, QR), Accordion (FAQ, mobile sub-menus), Tabs, Tooltip, Popover. Styled entirely with our Tailwind tokens; uses the `render` prop for composition | P0 |
 | `embla-carousel-react` (+ `embla-carousel-autoplay` optional) | Carousels: testimonials, programmes, campaigns, team | P0 |
 | `yet-another-react-lightbox` | Gallery and programme-image lightbox | P2 |
 | `@tailwindcss/typography` | Prose styling for legal pages, news articles and Portable Text later | P1 |
@@ -53,7 +53,7 @@ Use Bun (`bun add`). At install time, **verify that each package supports React 
 | `drizzle-orm` + `drizzle-kit` + DB driver | Donations ledger | P7 |
 | `qrcode` | Branded QR codes for campaign links (share dialog, print material, Studio panel) | P6 / P7 |
 | `next-sanity`, `sanity`, `@sanity/image-url`, `@sanity/vision`, TypeGen | CMS (deferred) | P8 |
-| Dev: `prettier` + `prettier-plugin-tailwindcss`, `vitest` + `@testing-library/react`, `@playwright/test` + `@axe-core/playwright` | Formatting, unit, e2e, a11y and redirect tests | P0 |
+| Dev: `prettier` + `prettier-plugin-tailwindcss`, `@playwright/test` + `@axe-core/playwright` | Formatting, e2e, a11y and redirect tests. **No unit-test runner**: quality gates are ESLint, `tsc --noEmit`, `next build` and Playwright | P0 |
 | Optional: `lenis` | Smooth scrolling. **Default: skip.** It interferes with native scroll and accessibility; add only if D1 calls for it, and disable it for reduced motion | — |
 
 Not needed: GSAP, react-countup (motion handles counters), Slider Revolution-style hero sliders, jQuery.
@@ -66,7 +66,7 @@ Read first: `getting-started/project-structure.md`, `server-and-client-component
 
 ### P0.1 Tooling
 - [ ] Prettier + the Tailwind plugin; ESLint stays on `eslint-config-next`
-- [ ] Vitest and Playwright setup; CI (GitHub Actions) runs lint, typecheck, unit tests and build on PRs
+- [ ] Playwright setup; CI (GitHub Actions) runs `eslint`, `tsc --noEmit`, `next build` and Playwright on PRs
 - [ ] `.env.example` (empty for now; grows with P5/P7/P8)
 - [ ] Hosting project with preview deploys (D4)
 - [ ] Decide git hygiene for `docs/audit/screenshots*` (24 MB): commit, Git LFS or gitignore
@@ -121,7 +121,7 @@ Read first: `getting-started/project-structure.md`, `server-and-client-component
 Read first: `getting-started/layouts-and-pages.md`, `linking-and-navigating.md`, `file-conventions/not-found.md`, `guides/redirecting.md`, `config/next-config-js/redirects.md`, `getting-started/proxy.md`, `getting-started/metadata-and-og-images.md`.
 
 - [ ] **P1.1 Header.** Utility bar (email, socials; phone on mobile), main nav using the §6 IA (About ▾, Our Work ▾, Get Involved ▾, News, Contact), persistent Donate button. Sticky with a shrink/blur-on-scroll effect. Keyboard-navigable dropdowns (NavigationMenu). Data from `siteSettings.mainNav`
-- [ ] **P1.2 Mobile nav.** Sheet/drawer with a focus trap, accordion sub-menus and a Donate CTA. Ref: `docs/audit/screenshots-mobile/home.jpg`
+- [ ] **P1.2 Mobile nav.** Base UI drawer with a focus trap, accordion sub-menus and a Donate CTA. Ref: `docs/audit/screenshots-mobile/home.jpg`
 - [ ] **P1.3 Footer.** Link columns, contact, socials, newsletter strip (UI only; wired up in P5), the **correct "501(c)(3)" text** + EIN 88-0791190 + SCUML line, and an automatic copyright year. Ref: bottom of `screenshots/home.jpg`
 - [ ] **P1.4 404 page.** Branded, links to Programs, Donate and Home. Ref: `screenshots/this-page-does-not-exist.jpg`
 - [ ] **P1.5 Legal pages:** `/privacy`, `/terms`, `/donation-policy` from `legalPage` content. Use placeholder legal copy marked **DRAFT, not for launch** until the client or a lawyer supplies it (§10 Q12)
