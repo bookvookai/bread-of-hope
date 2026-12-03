@@ -1,0 +1,102 @@
+{
+ "finalUrl": "https://breadhopelife.org/category-portfolio/education/",
+ "title": "Education – Bread of Hope",
+ "metaDesc": null,
+ "ogImage": null,
+ "bodyClass": "archive tax-category_portfolio term-education term-63 wp-custom-logo wp-theme-paroti tribe-js elementor-default elementor-kit-9 e--ua-isTouchDevice e--ua-blink e--ua-chrome e--ua-webkit",
+ "headings": [
+  "H2: Category: Education",
+  "H3: Off the Street, Back to School",
+  "H3: Hope for Learning",
+  "H2: Links",
+  "H2: Bread of Hope",
+  "H2: Contact",
+  "H2: Reach Children Globally and Give Hope"
+ ],
+ "text": "70 Birch Alley Suite 240, Beavercreek, OH 45440\nhello@breadhopelife.org\nFacebook\n \nTwitter\n \nInstagram\n \nYoutube\nHome\nAbout Us\nGive\nEvents\nBlog\nContact\nDONATE NOW\nCategory: Education\nHome\nPortfolio\nOff the Street, Back to School\nEducation\nHope for Learning\nEducation, Skills\n\nBeavercreek, Ohio, United States of America\n\nLinks\nRecent causes\nAbout us\nContact Page\nGallery\nEvents\nBread of Hope\nHopeFull App\nOff the Street, and Back to School\nBreakfast and a Book\nGive them education\nStart a fundraising\nContact\nhello@breadhopelife.org\n+ 1 (937) 999-7439\nReach Children Globally and Give Hope\nDONATE NOW\nBread of Hope | BOH-USA is a recognized 501(c)(3) not-for-profit organization by the IRS.\nTax ID Number: 88-0791190 Foreign registration: SCUML RN: SC 151415128\n© 2024 Copyright by Bread of Hope. All Rights Reserved.",
+ "links": [
+  "mailto:contact@example.com",
+  "https://www.facebook.com/breadofhopefdn",
+  "https://twitter.com/breadofhopefdn/",
+  "https://www.instagram.com/breadofhopefdn/",
+  "https://www.youtube.com/@breadofhopeTV",
+  "https://breadhopelife.org/",
+  "https://breadhopelife.org/about/",
+  "https://breadhopelife.org/initiatives-and-programs-2/",
+  "https://breadhopelife.org/volunteers/",
+  "https://breadhopelife.org/testimonials/",
+  "https://breadhopelife.org/gallery/",
+  "https://breadhopelife.org/shop/",
+  "https://breadhopelife.org/careers/",
+  "https://breadhopelife.org/all-donations/",
+  "https://breadhopelife.org/donations-2/",
+  "https://breadhopelife.org/donor-dashboard-page/",
+  "https://breadhopelife.org/events/",
+  "https://breadhopelife.org/off-the-streets-back-to-school-transforming-lives-in-nigeria-with-bread-of-hope/",
+  "https://breadhopelife.org/contact/",
+  "https://breadhopelife.org/case/off-the-street/",
+  "https://breadhopelife.org/category-portfolio/education/",
+  "https://breadhopelife.org/case/hopeforlearning/",
+  "https://breadhopelife.org/category-portfolio/skills/",
+  "https://breadhopelife.org/case/hopefull/",
+  "https://breadhopelife.org/event/breakfastandabook/%22",
+  "https://breadhopelife.org/all-donations"
+ ],
+ "images": [
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2021/08/Bread-of-Hope-logo-light-mode.png",
+   "alt": "Home"
+  },
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2021/08/Bread-of-Hope-logo-light-mode.png",
+   "alt": "Bread of Hope logo light mode"
+  },
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2024/04/IMG-20221007-WA0004-550x632.jpg",
+   "alt": "Off the Street, Back to School"
+  },
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2021/04/IMG-20221113-WA0021-550x632.jpg",
+   "alt": ""
+  },
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2024/04/Bread-of-Hope-LOGO32.png",
+   "alt": ""
+  }
+ ],
+ "bgImages": [
+  "url(\"https://gaviaspreview.com/wp/paroti/wp-content/uploads/2021/10/breadcrumb.jpg\")"
+ ],
+ "forms": [
+  {
+   "id": "",
+   "cls": "searchform gva-main-search",
+   "action": "https://breadhopelife.org/",
+   "method": "get",
+   "fields": [
+    "input[text] name=s ph=Search... ",
+    "input[submit] name=  "
+   ],
+   "hidden": []
+  }
+ ],
+ "iframes": [
+  "https://js.stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html#url=https%3A%2F%2Fbreadhopelife.org%2Fcategory-portfolio%2Feducation%2F&title=Education%20%E2%80%93%20Bread%20of%20Hope&referrer=&muid=341274c4-3374-42e1-9081-c95b12ce52a291b465&sid=7be703a2-a116-4b4a-bf5f-6cbaae2a8413e465a7&version=6&preview=false&__shared_params__[version]=v3"
+ ],
+ "videos": [],
+ "scripts": [
+  "https://js.stripe.com/v3/?ver=4.20.0"
+ ],
+ "sizePx": 1689,
+ "url": "https://breadhopelife.org/category-portfolio/education/",
+ "status": 200,
+ "thirdPartyHosts": [
+  "fonts.googleapis.com",
+  "js.stripe.com",
+  "gaviaspreview.com",
+  "fonts.gstatic.com",
+  "",
+  "m.stripe.network",
+  "m.stripe.com"
+ ]
+}

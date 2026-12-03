@@ -1,0 +1,90 @@
+{
+ "finalUrl": "https://breadhopelife.org/donation-failed-3/",
+ "title": "Donation Failed – Bread of Hope",
+ "metaDesc": null,
+ "ogImage": null,
+ "bodyClass": "wp-singular page-template-default page page-id-21 wp-custom-logo wp-theme-paroti tribe-js elementor-default elementor-kit-9 e--ua-isTouchDevice e--ua-blink e--ua-chrome e--ua-webkit",
+ "headings": [
+  "H2: Donation Failed",
+  "H1: Donation Failed",
+  "H2: Links",
+  "H2: Bread of Hope",
+  "H2: Contact",
+  "H2: Reach Children Globally and Give Hope"
+ ],
+ "text": "70 Birch Alley Suite 240, Beavercreek, OH 45440\nhello@breadhopelife.org\nFacebook\n \nTwitter\n \nInstagram\n \nYoutube\nHome\nAbout Us\nGive\nEvents\nBlog\nContact\nDONATE NOW\nDonation Failed\nHome\nDonation Failed\nDonation Failed\n\nWe're sorry, your donation failed to process. Please try again or contact site support.\n\nBeavercreek, Ohio, United States of America\n\nLinks\nRecent causes\nAbout us\nContact Page\nGallery\nEvents\nBread of Hope\nHopeFull App\nOff the Street, and Back to School\nBreakfast and a Book\nGive them education\nStart a fundraising\nContact\nhello@breadhopelife.org\n+ 1 (937) 999-7439\nReach Children Globally and Give Hope\nDONATE NOW\nBread of Hope | BOH-USA is a recognized 501(c)(3) not-for-profit organization by the IRS.\nTax ID Number: 88-0791190 Foreign registration: SCUML RN: SC 151415128\n© 2024 Copyright by Bread of Hope. All Rights Reserved.",
+ "links": [
+  "mailto:contact@example.com",
+  "https://www.facebook.com/breadofhopefdn",
+  "https://twitter.com/breadofhopefdn/",
+  "https://www.instagram.com/breadofhopefdn/",
+  "https://www.youtube.com/@breadofhopeTV",
+  "https://breadhopelife.org/",
+  "https://breadhopelife.org/about/",
+  "https://breadhopelife.org/initiatives-and-programs-2/",
+  "https://breadhopelife.org/volunteers/",
+  "https://breadhopelife.org/testimonials/",
+  "https://breadhopelife.org/gallery/",
+  "https://breadhopelife.org/shop/",
+  "https://breadhopelife.org/careers/",
+  "https://breadhopelife.org/all-donations/",
+  "https://breadhopelife.org/donations-2/",
+  "https://breadhopelife.org/donor-dashboard-page/",
+  "https://breadhopelife.org/events/",
+  "https://breadhopelife.org/off-the-streets-back-to-school-transforming-lives-in-nigeria-with-bread-of-hope/",
+  "https://breadhopelife.org/contact/",
+  "https://breadhopelife.org/case/hopefull/",
+  "https://breadhopelife.org/case/off-the-street/",
+  "https://breadhopelife.org/event/breakfastandabook/%22",
+  "https://breadhopelife.org/all-donations"
+ ],
+ "images": [
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2021/08/Bread-of-Hope-logo-light-mode.png",
+   "alt": "Home"
+  },
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2021/08/Bread-of-Hope-logo-light-mode.png",
+   "alt": "Bread of Hope logo light mode"
+  },
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2024/04/Bread-of-Hope-LOGO32.png",
+   "alt": ""
+  }
+ ],
+ "bgImages": [
+  "url(\"https://gaviaspreview.com/wp/paroti/wp-content/uploads/2021/10/breadcrumb.jpg\")"
+ ],
+ "forms": [
+  {
+   "id": "",
+   "cls": "searchform gva-main-search",
+   "action": "https://breadhopelife.org/",
+   "method": "get",
+   "fields": [
+    "input[text] name=s ph=Search... ",
+    "input[submit] name=  "
+   ],
+   "hidden": []
+  }
+ ],
+ "iframes": [
+  "https://js.stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html#url=https%3A%2F%2Fbreadhopelife.org%2Fdonation-failed-3%2F&title=Donation%20Failed%20%E2%80%93%20Bread%20of%20Hope&referrer=&muid=88e68b71-f436-4679-a1ba-c1c007e99004ef373b&sid=813f7ba7-aff2-4aa3-b206-fe7bafe2ecba60b0e0&version=6&preview=false&__shared_params__[version]=v3"
+ ],
+ "videos": [],
+ "scripts": [
+  "https://js.stripe.com/v3/?ver=4.20.0"
+ ],
+ "sizePx": 1334,
+ "url": "https://breadhopelife.org/donation-failed-3/",
+ "status": 200,
+ "thirdPartyHosts": [
+  "fonts.googleapis.com",
+  "js.stripe.com",
+  "gaviaspreview.com",
+  "fonts.gstatic.com",
+  "",
+  "m.stripe.network",
+  "m.stripe.com"
+ ]
+}

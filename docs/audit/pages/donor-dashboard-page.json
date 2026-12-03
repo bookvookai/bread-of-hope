@@ -1,0 +1,91 @@
+{
+ "finalUrl": "https://breadhopelife.org/donor-dashboard-page/",
+ "title": "Donor Dashboard Page – Bread of Hope",
+ "metaDesc": null,
+ "ogImage": null,
+ "bodyClass": "wp-singular page-template-default page page-id-1097 wp-custom-logo wp-theme-paroti tribe-js elementor-default elementor-kit-9 e--ua-isTouchDevice e--ua-blink e--ua-chrome e--ua-webkit",
+ "headings": [
+  "H2: Donor Dashboard Page",
+  "H2: Links",
+  "H2: Bread of Hope",
+  "H2: Contact",
+  "H2: Reach Children Globally and Give Hope"
+ ],
+ "text": "70 Birch Alley Suite 240, Beavercreek, OH 45440\nhello@breadhopelife.org\nFacebook\n \nTwitter\n \nInstagram\n \nYoutube\nHome\nAbout Us\nGive\nEvents\nBlog\nContact\nDONATE NOW\nDonor Dashboard Page\nHome\nDonor Dashboard Page\n\nBeavercreek, Ohio, United States of America\n\nLinks\nRecent causes\nAbout us\nContact Page\nGallery\nEvents\nBread of Hope\nHopeFull App\nOff the Street, and Back to School\nBreakfast and a Book\nGive them education\nStart a fundraising\nContact\nhello@breadhopelife.org\n+ 1 (937) 999-7439\nReach Children Globally and Give Hope\nDONATE NOW\nBread of Hope | BOH-USA is a recognized 501(c)(3) not-for-profit organization by the IRS.\nTax ID Number: 88-0791190 Foreign registration: SCUML RN: SC 151415128\n© 2024 Copyright by Bread of Hope. All Rights Reserved.",
+ "links": [
+  "mailto:contact@example.com",
+  "https://www.facebook.com/breadofhopefdn",
+  "https://twitter.com/breadofhopefdn/",
+  "https://www.instagram.com/breadofhopefdn/",
+  "https://www.youtube.com/@breadofhopeTV",
+  "https://breadhopelife.org/",
+  "https://breadhopelife.org/about/",
+  "https://breadhopelife.org/initiatives-and-programs-2/",
+  "https://breadhopelife.org/volunteers/",
+  "https://breadhopelife.org/testimonials/",
+  "https://breadhopelife.org/gallery/",
+  "https://breadhopelife.org/shop/",
+  "https://breadhopelife.org/careers/",
+  "https://breadhopelife.org/all-donations/",
+  "https://breadhopelife.org/donations-2/",
+  "https://breadhopelife.org/donor-dashboard-page/",
+  "https://breadhopelife.org/events/",
+  "https://breadhopelife.org/off-the-streets-back-to-school-transforming-lives-in-nigeria-with-bread-of-hope/",
+  "https://breadhopelife.org/contact/",
+  "https://breadhopelife.org/case/hopefull/",
+  "https://breadhopelife.org/case/off-the-street/",
+  "https://breadhopelife.org/event/breakfastandabook/%22",
+  "https://breadhopelife.org/all-donations"
+ ],
+ "images": [
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2021/08/Bread-of-Hope-logo-light-mode.png",
+   "alt": "Home"
+  },
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2021/08/Bread-of-Hope-logo-light-mode.png",
+   "alt": "Bread of Hope logo light mode"
+  },
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2024/04/Bread-of-Hope-LOGO32.png",
+   "alt": ""
+  }
+ ],
+ "bgImages": [
+  "url(\"https://gaviaspreview.com/wp/paroti/wp-content/uploads/2021/10/breadcrumb.jpg\")",
+  "url(\"data:image/svg+xml;charset=utf8,%3C?xml version='1.0' encoding='utf-8'?%3E%3C!-- Generator: Adobe Illustrator 24.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0) --%3E%3Csvg version='1.1' id='Layer_1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x='0px' y='0px' viewBox='0 0 349 348' style='enable-background:new 0 0 349 348;' xml:space='preserve'%3E%3Cstyle type='text/css'%3E .st0{fill:%2368bb6c;} %3C/style%3E%3Cpath class='st0' d='M25.1,204.57c-13.38,0-24.47-10.6-24.97-24.08C0.04,178.09,0,175.97,0,174C0,77.78,78.28-0.5,174.5-0.5 c13.81,0,25,11.19,25,25s-11.19,25-25,25C105.85,49.5,50,105.35,50,174c0,1.37,0.03,2.85,0.1,4.65c0.51,13.8-10.27,25.39-24.07,25.9 C25.72,204.56,25.41,204.57,25.1,204.57z'/%3E%3Cpath class='st0' d='M174.5,348.5c-13.81,0-25-11.19-25-25c0-13.81,11.19-25,25-25c68.65,0,124.5-55.85,124.5-124.5 c0-1.38-0.03-2.85-0.1-4.65c-0.51-13.8,10.26-25.4,24.06-25.91c13.83-0.53,25.4,10.26,25.91,24.06c0.09,2.39,0.13,4.51,0.13,6.49 C349,270.22,270.72,348.5,174.5,348.5z'/%3E%3C/svg%3E\")"
+ ],
+ "forms": [
+  {
+   "id": "",
+   "cls": "searchform gva-main-search",
+   "action": "https://breadhopelife.org/",
+   "method": "get",
+   "fields": [
+    "input[text] name=s ph=Search... ",
+    "input[submit] name=  "
+   ],
+   "hidden": []
+  }
+ ],
+ "iframes": [
+  "https://breadhopelife.org/?give-embed=donor-dashboard&accent-color=%2368bb6c#/dashboard",
+  "https://js.stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html#url=https%3A%2F%2Fbreadhopelife.org%2Fdonor-dashboard-page%2F&title=Donor%20Dashboard%20Page%20%E2%80%93%20Bread%20of%20Hope&referrer=&muid=295e1fa3-ae33-4a12-af3f-069ede299aa6d7a913&sid=70838a97-17ea-4e12-8e5b-d41a4b3e083b18f38e&version=6&preview=false&__shared_params__[version]=v3"
+ ],
+ "videos": [],
+ "scripts": [
+  "https://js.stripe.com/v3/?ver=4.20.0"
+ ],
+ "sizePx": 2215,
+ "url": "https://breadhopelife.org/donor-dashboard-page/",
+ "status": 200,
+ "thirdPartyHosts": [
+  "fonts.googleapis.com",
+  "js.stripe.com",
+  "fonts.gstatic.com",
+  "gaviaspreview.com",
+  "m.stripe.network",
+  "m.stripe.com",
+  ""
+ ]
+}

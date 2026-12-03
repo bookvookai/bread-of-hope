@@ -1,0 +1,56 @@
+{
+ "finalUrl": "https://breadhopelife.org/gva_template/new-footer-layout/",
+ "title": "Footer Main – Bread of Hope",
+ "metaDesc": null,
+ "ogImage": null,
+ "bodyClass": "wp-singular gva__template-template-default single single-gva__template postid-866 wp-custom-logo wp-theme-paroti tribe-js elementor-default elementor-kit-9 elementor-page elementor-page-866 e--ua-isTouchDevice e--ua-blink e--ua-chrome e--ua-webkit",
+ "headings": [
+  "H2: Links",
+  "H2: Non Profit",
+  "H2: Contact",
+  "H2: Reach Children Globally and Give Hope"
+ ],
+ "text": "Beavercreek, Ohio, United States of America\n\nLinks\nRecent causes\nAbout us\nContact Page\nGallery\nEvents\nNon Profit\nHopeFull App\nOff the Street, and Back to School\nBreakfast and a Book\nGive them education\nStart a fundraising\nContact\nhello@breadhopelife.org\n+ 1 (937) 999-7439\nReach Children Globally and Give Hope \nDONATE NOW\n\nBread of Hope | BOH-USA is a recognized 501(c)(3) not-for-profit organization by the IRS.\n\nTax ID Number: 88-0791190\n\nForeign registration: SCUML RN: SC 151415128\n\n© 2024 Copyright by Bread of Hope. All Rights Reserved. \nTwitter\n \nFacebook\n \nInstagram\n \nLinkedin",
+ "links": [
+  "https://breadhopelife.org/",
+  "https://breadhopelife.org/initiatives-and-programs-2/",
+  "https://breadhopelife.org/about/",
+  "https://breadhopelife.org/contact/",
+  "https://breadhopelife.org/gallery/",
+  "https://gaviaspreview.com/wp/paroti/?post_type=tribe_events&eventDisplay=list&tribe-bar-date=2020-10-01",
+  "https://breadhopelife.org/case/hopefull/",
+  "https://breadhopelife.org/case/off-the-street/",
+  "https://breadhopelife.org/all-donations",
+  "https://breadhopelife.org/donations-2/",
+  "https://twitter.com/envato/",
+  "https://www.facebook.com/envato/",
+  "https://www.instagram.com/envato/",
+  "https://www.pinterest.com/envato/"
+ ],
+ "images": [
+  {
+   "src": "https://breadhopelife.org/wp-content/uploads/2024/04/Bread-of-Hope-LOGO32.png",
+   "alt": "Home"
+  }
+ ],
+ "bgImages": [],
+ "forms": [],
+ "iframes": [
+  "https://js.stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html#url=https%3A%2F%2Fbreadhopelife.org%2Fgva_template%2Fnew-footer-layout%2F&title=Footer%20Main%20%E2%80%93%20Bread%20of%20Hope&referrer=&muid=efde8ffb-f408-4472-b405-5b2b97c02d238c8dbf&sid=d7f2f811-5c6b-4830-88ed-926ede7f7fc433f9f6&version=6&preview=false&__shared_params__[version]=v3"
+ ],
+ "videos": [],
+ "scripts": [
+  "https://js.stripe.com/v3/?ver=4.20.0"
+ ],
+ "sizePx": 755,
+ "url": "https://breadhopelife.org/gva_template/new-footer-layout/",
+ "status": 200,
+ "thirdPartyHosts": [
+  "fonts.googleapis.com",
+  "js.stripe.com",
+  "fonts.gstatic.com",
+  "",
+  "m.stripe.network",
+  "m.stripe.com"
+ ]
+}
