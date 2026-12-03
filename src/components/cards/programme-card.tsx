@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import type { Programme } from "@/content/schema";
 import { MediaImage } from "@/components/media/media-image";
 import { Badge } from "@/components/ui/badge";
@@ -27,11 +28,18 @@ export function ProgrammeCard({
       )}
     >
       <div className="relative overflow-hidden">
-        <MediaImage
-          media={{ ...programme.heroImage, aspect: "4/3" }}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          imgClassName="transition-transform duration-700 ease-out-expo group-hover:scale-105"
-        />
+        {/* Shared element: morphs into the programme page hero image. */}
+        <ViewTransition
+          name={`programme-${programme.slug}`}
+          share="morph"
+          default="none"
+        >
+          <MediaImage
+            media={{ ...programme.heroImage, aspect: "4/3" }}
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            imgClassName="transition-transform duration-700 ease-out-expo group-hover:scale-105"
+          />
+        </ViewTransition>
         <div className="absolute top-4 left-4 flex flex-wrap gap-2">
           {categoryLabels.map((label) => (
             <Badge key={label} tone="glass">

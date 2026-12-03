@@ -54,3 +54,24 @@ export async function getTestimonials({
       };
     });
 }
+
+/** Up to `limit` other posts, preferring shared categories, then newest. */
+export async function getRelatedPosts(slug: string, limit = 3) {
+  "use cache";
+  cacheLife("max");
+  cacheTag("post");
+  const post = collections.posts.find((p) => p.slug === slug);
+  if (!post) return [];
+  return collections.posts
+    .filter((p) => p.slug !== slug)
+    .map((p) => ({
+      p,
+      score: p.categories.filter((c) => post.categories.includes(c)).length,
+    }))
+    .sort(
+      (a, b) =>
+        b.score - a.score || b.p.publishedAt.localeCompare(a.p.publishedAt),
+    )
+    .slice(0, limit)
+    .map(({ p }) => p);
+}

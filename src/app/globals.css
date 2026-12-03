@@ -205,6 +205,20 @@
   animation: 260ms var(--ease-out-expo) 80ms both vt-fade-up;
 }
 
+/* Shared-element morph (programme card → programme hero). */
+::view-transition-group(.morph) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-via-blur;
+}
+@keyframes vt-via-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
+
 @keyframes vt-fade-out {
   to {
     opacity: 0;

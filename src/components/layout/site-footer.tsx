@@ -21,7 +21,7 @@ export async function SiteFooter() {
   return (
     <footer data-tone="pine" className="mt-auto bg-pine-deep text-white/75">
       {/* Newsletter + donate band */}
-      <div className="bg-pine">
+      <div id="newsletter" className="scroll-mt-24 bg-pine">
         <Container className="grid gap-10 py-14 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div className="flex flex-col gap-3">
             <p className="font-display text-eyebrow font-bold text-amber uppercase">

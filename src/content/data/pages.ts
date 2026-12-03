@@ -454,4 +454,120 @@ export const pages: z.input<typeof pagesSchema> = {
       },
     ],
   },
+
+  programs: {
+    seo: {
+      title: "Our programs",
+      description:
+        "Bread of Hope programs bring food, education, healthcare, skills and missions to children in Nigeria, across Africa and in Dayton, Ohio.",
+    },
+    hero: {
+      eyebrow: "Our work",
+      title: "Initiatives and programs",
+      intro:
+        "Food, education, healthcare, skills and missions: every programme brings hope to children who need it most.",
+      image: heroImg(
+        "page.programs.hero",
+        "Children taking part in a Bread of Hope programme activity",
+      ),
+    },
+    intro: {
+      eyebrow: "What we do",
+      heading: "Programs that bring hope",
+      body: "Filter by focus area to see how we serve children in Nigeria, across Africa and at home in Ohio.",
+    },
+    stats: {
+      eyebrow: "Our reach",
+      heading: "We have served more than 18,000 children globally",
+    },
+    cta: {
+      eyebrow: "Support a program",
+      heading: "Help us reach the next child",
+      body: "Give to the programme that moves you most, or where it is needed most.",
+      primary: { label: "Donate", href: "/donate" },
+      secondary: {
+        label: "Volunteer with us",
+        href: "/get-involved/volunteer",
+      },
+    },
+    todos: [
+      {
+        field: "stats.heading",
+        note: 'Live page says "18000+" children; Home says 18,356 and About 16,151. Heading will follow the confirmed impactStats.childrenServed figure.',
+      },
+    ],
+  },
+
+  news: {
+    seo: {
+      title: "News and stories",
+      description:
+        "News, stories and updates from Bread of Hope's programmes: back-to-school, Breakfast and a Book, school meals, TechXcite and Hope Tours.",
+    },
+    hero: {
+      eyebrow: "News",
+      title: "Stories from the field",
+      intro:
+        "Updates from our programmes, partners and the children and families we serve.",
+      image: heroImg(
+        "page.news.hero",
+        "A Bread of Hope volunteer reading a story to a group of children",
+      ),
+    },
+    intro: {
+      eyebrow: "Latest",
+      heading: "News and articles",
+    },
+    empty:
+      "No articles in this category yet. Try another category or view all news.",
+    cta: {
+      eyebrow: "Stay in the loop",
+      heading: "Every story starts with someone who gave",
+      body: "Your support makes the next story possible.",
+      primary: { label: "Donate", href: "/donate" },
+      secondary: { label: "See our programs", href: "/programs" },
+    },
+    todos: [],
+  },
+
+  events: {
+    seo: {
+      title: "Events",
+      description:
+        "Upcoming and past Bread of Hope events: Hope Tours, TechXcite workshops, Breakfast and a Book and InnovateX, in Ohio, Nigeria and beyond.",
+    },
+    hero: {
+      eyebrow: "Events",
+      title: "Join us at an event",
+      intro:
+        "Tours, workshops, reading programmes and fundraisers in Ohio, Nigeria and beyond.",
+      image: heroImg(
+        "page.events.hero",
+        "Students at a TechXcite workshop working together on laptops",
+      ),
+    },
+    upcoming: { eyebrow: "Coming up", heading: "Upcoming events" },
+    past: {
+      eyebrow: "Archive",
+      heading: "Past events",
+      body: "A look back at recent tours, workshops and programmes.",
+    },
+    empty: {
+      heading: "New events are on the way",
+      body: "We are planning our next tours and workshops. Sign up to our newsletter below or follow us on social media to hear first.",
+    },
+    cta: {
+      eyebrow: "Host or sponsor",
+      heading: "Bring an event to your community",
+      body: "Partner with us on a reading programme, tech workshop or fundraiser.",
+      primary: { label: "Partner with us", href: "/get-involved/partner" },
+      secondary: { label: "Contact us", href: "/contact" },
+    },
+    todos: [
+      {
+        field: "upcoming",
+        note: "All 5 events are from 2024. Supply upcoming events (dates, venues, registration links).",
+      },
+    ],
+  },
 };

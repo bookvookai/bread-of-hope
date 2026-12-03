@@ -43,7 +43,7 @@ Use Bun (`bun add`). At install time, **verify that each package supports React 
 | `simple-icons` | Social brand icons (lucide dropped brand logos) | P1 |
 | ~~`@next/third-parties`~~ | Not needed: keyless click-to-load map and our own VideoModal | — |
 | `sonner` | Toasts (form success/error, copy-link) | P5 |
-| `date-fns` + `@date-fns/tz` | Event dates, upcoming/past split, timezone formatting | P3 |
+| ~~`date-fns` + `@date-fns/tz`~~ | Not used: `TZDate` reads the clock during prerender; `Intl` does the job | — |
 | `ics` | "Add to calendar" `.ics` route handler | P3 |
 | `zod` | Validation for content types now, and later for forms and donations | P0 |
 | `react-hook-form` + `@hookform/resolvers` | Client form UX on top of Server Actions | P5 |
@@ -226,21 +226,29 @@ Every page in P2–P4 must meet the **page Definition of Done** (bottom of this 
 
 Read first: `api-reference/functions/generate-static-params.md`, `functions/generate-metadata.md`, `guides/view-transitions.md` (shared elements), `getting-started/route-handlers.md`.
 
-- [ ] **P3.1 News** `/news` + `/news/[slug]`. Ref: `screenshots/blog.jpg` plus the 4 post screenshots. Index with category filter (`?category=`) and pagination. Article: rich text, share links, related posts, donate CTA. Migrate 4 posts with **rewritten excerpts**; old root slugs redirect (P1.6).
-- [ ] **P3.2 Programmes** `/programs` + `/programs/[slug]`. Refs: `screenshots/initiatives-and-programs-2.jpg` and the 9 `screenshots/case__*.jpg`.
-  - Animated filter grid (motion `layout` + `AnimatePresence`)
-  - Detail page: hero, ticker marquee, image strip, info bar (Program / Impact / Region), problem/solution, mission / impact story / donate items, video, gallery, related campaigns, "more programmes" carousel
-  - **Drop "LIVE PREVIEW"**
-  - Card ➜ hero shared-element ViewTransition
-  - InnovateX and the 3 hidden programmes are `TODO(client)` (§10 Q5)
-- [ ] **P3.3 Events** `/events` + `/events/[slug]`. Refs: `screenshots/events.jpg`, `screenshots/event__*.jpg`.
-  - Upcoming/past split at request time, timezone-aware (read `use-cache.md`: dynamic "now" vs the cache)
-  - Detail page: date range, venue, Maps **link** (no API key), registration link
-  - `/events/[slug]/ics` route handler
-  - Fix the Lorem text and the `example.com` link in the TechXcite events
-  - Empty state for "no upcoming events" with a newsletter CTA
-- [ ] **P3.4 People.** Person card + team grid components reused on About, Volunteer and Impact; initials-avatar placeholders.
-- [ ] **Done when:** adding an item to a local content file shows it on the list, the detail page and related sections, with no component changes.
+**Status (3 Dec 2026): done.** Page copy for the list pages lives in `pages.ts` (`programs`, `news`, `events`).
+
+- [x] **P3.1 News** `/news` + `/news/[slug]`:
+  - category filter + pagination (9 per page) via the shared `FilterableGrid`
+  - article page: category, date, excerpt, large image, rich text, related programs, **share links** (Facebook, X, LinkedIn, WhatsApp, email, copy link), related posts, CTA
+  - the 4 posts with rewritten excerpts; old root URLs already redirect (P1.6)
+- [x] **P3.2 Programmes** `/programs` + `/programs/[slug]`:
+  - filter grid animated with motion `layout` + `AnimatePresence`. Chips are **real links** (`?category=`): shareable, and the page works without JS (shows all)
+  - detail page: hero with the **card ➜ hero shared-element morph** (`<ViewTransition name share="morph">`), ticker, info bar, problem/solution, image strip, video + CTA headline, mission / impact / donate cards, related campaigns, "more programs" carousel. "LIVE PREVIEW" is dropped
+  - sections hide when content is empty (InnovateX)
+  - the grid shows the 6 listed programmes; **all 9 have pages** (the 3 hidden ones keep their URLs). `TODO(client)`: which to list
+- [x] **P3.3 Events** `/events` + `/events/[slug]` + `/events/[slug]/ics`:
+  - **upcoming/past** split by `getEventsByTime()` (`"use cache"` + `cacheLife("hours")`): pages stay static and roll over to "past" on their own
+  - times show in the **event's own time zone** (e.g. "12 pm – 1 pm EDT", "WAT" for Lagos)
+  - empty state when there's nothing upcoming (all 5 events are 2024)
+  - detail page: when / where (+ Google Maps link) / organizer, register or website button, **Add to calendar** (`.ics`, UTC), share links, linked programme
+  - **No date library.** `@date-fns/tz`'s `TZDate` constructor reads the current time, which Cache Components forbids during prerendering (the build failed on it). Wall-clock → UTC is now done with `Intl` (`src/lib/events.ts`, DST-safe). `date-fns` and `@date-fns/tz` were removed; only `ics` was added
+- [x] **P3.4 People**: `PersonCard` / `TeamGrid` reused on About and Volunteer (done in P2)
+- [x] `/programs/*`, `/news/*` and `/events/*` added to the proxy's known-routes list, so unknown slugs return a **real 404**
+- **Testing notes:**
+  - Under Cache Components a `useSearchParams` boundary renders in the browser *after* hydration, so the filter chips swap from fallback to live. Tests wait for `[data-filter-ready]`; for visitors, a click in that brief window can be lost
+  - Two more `<dl>` nesting slips were caught by axe and fixed
+- **Done when:** met. Adding an item to a content file shows it on the list, its own page, the filters, related sections and the 404 allowlist with no component changes.
 
 ---
 

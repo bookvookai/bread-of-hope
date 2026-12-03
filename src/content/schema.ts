@@ -587,6 +587,29 @@ export const partnerPage = z.object({
   form: sectionCopy,
 });
 
+export const programsPage = z.object({
+  ...pageBase,
+  intro: sectionCopy,
+  stats: sectionCopy,
+  cta: ctaBlock,
+});
+
+export const newsPage = z.object({
+  ...pageBase,
+  intro: sectionCopy,
+  empty: z.string(),
+  cta: ctaBlock,
+});
+
+export const eventsPage = z.object({
+  ...pageBase,
+  upcoming: sectionCopy,
+  past: sectionCopy,
+  /** Shown when there are no upcoming events. */
+  empty: z.object({ heading: z.string(), body: z.string() }),
+  cta: ctaBlock,
+});
+
 export const pages = z.object({
   contact: contactPage,
   gallery: galleryPage,
@@ -595,5 +618,8 @@ export const pages = z.object({
   about: aboutPage,
   volunteer: volunteerPage,
   partner: partnerPage,
+  programs: programsPage,
+  news: newsPage,
+  events: eventsPage,
 });
 export type Pages = z.infer<typeof pages>;
