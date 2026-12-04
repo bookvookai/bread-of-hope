@@ -14,16 +14,26 @@ type VideoModalProps = {
   youtubeId: string;
   title: string;
   poster: MediaRef;
-  /** Label next to the play button, e.g. "Watch the story". */
+  /** Accessible name, read with the title (the visible label is "Watch Video"). */
   label?: string;
   className?: string;
 };
 
-/** Open state + lazy mount: the dialog mounts on first open, then stays for exit animations. */
+const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+
+/**
+ * Open state + lazy mount: the dialog mounts on first open, then stays for
+ * exit animations. The trigger is a real link to the video on YouTube, so it
+ * still works before hydration or without JS; a plain click opens the modal
+ * instead, while Ctrl/Cmd/Shift/middle-click keep the browser's link behaviour.
+ */
 function useLazyDialog() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const show = () => {
+  const show = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
+    e.preventDefault();
     setMounted(true);
     setOpen(true);
   };
@@ -42,16 +52,16 @@ export function VideoModal({
   className,
 }: VideoModalProps) {
   const dialog = useLazyDialog();
-  const trigger = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLAnchorElement>(null);
   return (
     <>
-      <button
+      <a
         ref={trigger}
-        type="button"
+        href={watchUrl(youtubeId)}
         aria-haspopup="dialog"
         onClick={dialog.show}
         className={cn(
-          "group/video relative block w-full overflow-hidden rounded-card text-left focus-visible:outline-offset-4",
+          "group/video relative block w-full cursor-pointer overflow-hidden rounded-card text-left focus-visible:outline-offset-4",
           className,
         )}
       >
@@ -60,18 +70,32 @@ export function VideoModal({
           sizes="(min-width: 1024px) 50vw, 100vw"
           imgClassName="transition-transform duration-700 ease-out-expo group-hover/video:scale-105"
         />
-        <span className="absolute inset-0 bg-linear-to-t from-ink/60 via-ink/10 to-transparent" />
-        <span className="absolute bottom-5 left-5 flex items-center gap-3 text-white">
-          <span className="relative grid size-14 place-items-center rounded-pill bg-red-strong shadow-glow-red ring-8 ring-white/25 transition-transform duration-300 ease-spring group-hover/video:scale-110">
-            <Play
+        <span className="absolute inset-0 bg-ink/25 transition-colors duration-500 group-hover/video:bg-ink/35" />
+        {/* The original's "Watch Video": white circle, script label */}
+        <span className="absolute inset-0 grid place-items-center">
+          <span className="flex flex-col items-center gap-5 text-white">
+            <span className="relative grid size-18 place-items-center rounded-pill bg-white text-[#2c2c2c] shadow-[0_0_30px_rgb(12_0_4/0.36)] transition-[background-color,color,scale] duration-300 ease-spring group-hover/video:scale-110 group-hover/video:bg-red-strong group-hover/video:text-white md:size-22">
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 animate-[video-ripple_2.4s_ease-out_infinite] rounded-pill border-2 border-white motion-reduce:hidden"
+              />
+              <Play
+                aria-hidden="true"
+                className="size-6 translate-x-0.5 fill-current md:size-7"
+              />
+            </span>
+            <span
               aria-hidden="true"
-              className="relative size-5 translate-x-0.5 fill-current"
-            />
+              className="font-script text-xl leading-none drop-shadow-[0_2px_8px_rgb(0_0_0/0.45)] md:text-2xl"
+            >
+              Watch Video
+            </span>
+            <span className="sr-only">
+              {label}: {title}
+            </span>
           </span>
-          <span className="font-display font-bold">{label}</span>
-          <span className="sr-only">: {title}</span>
         </span>
-      </button>
+      </a>
       {dialog.mounted && (
         <VideoDialog
           youtubeId={youtubeId}
@@ -85,7 +109,11 @@ export function VideoModal({
   );
 }
 
-/** Round play button + label (the original hero's "Watch Video"), opening the same modal. */
+/**
+ * The original hero's "Watch Video": a plain white 60px circle with a dark
+ * play icon and soft shadow (turns red on hover), and the label in the
+ * theme's script face. Opens the same modal.
+ */
 export function VideoButton({
   youtubeId,
   title,
@@ -93,28 +121,30 @@ export function VideoButton({
   className,
 }: Omit<VideoModalProps, "poster">) {
   const dialog = useLazyDialog();
-  const trigger = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLAnchorElement>(null);
   return (
     <>
-      <button
+      <a
         ref={trigger}
-        type="button"
+        href={watchUrl(youtubeId)}
         aria-haspopup="dialog"
         onClick={dialog.show}
         className={cn(
-          "group/video inline-flex items-center gap-3 text-white",
+          "group/video inline-flex cursor-pointer items-center gap-4 rounded-pill text-white focus-visible:outline-offset-4",
           className,
         )}
       >
-        <span className="relative grid size-14 place-items-center rounded-pill bg-white text-red-strong ring-8 ring-white/25 transition-transform duration-300 ease-spring group-hover/video:scale-110">
+        <span className="grid size-12 place-items-center rounded-pill bg-white text-[#2c2c2c] shadow-[0_0_30px_rgb(12_0_4/0.36)] transition-colors duration-300 group-hover/video:bg-red-strong group-hover/video:text-white md:size-15">
           <Play
             aria-hidden="true"
-            className="relative size-5 translate-x-0.5 fill-current"
+            className="size-4 translate-x-px fill-current md:size-5"
           />
         </span>
-        <span className="font-display text-lg font-bold italic">{label}</span>
+        <span className="font-script text-xl leading-none md:text-2xl">
+          {label}
+        </span>
         <span className="sr-only">: {title}</span>
-      </button>
+      </a>
       {dialog.mounted && (
         <VideoDialog
           youtubeId={youtubeId}

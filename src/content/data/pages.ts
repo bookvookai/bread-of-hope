@@ -603,7 +603,7 @@ export const pages: z.input<typeof pagesSchema> = {
           ),
           cta: { label: "Discover more", href: "/about" },
           video: {
-            youtubeId: "5z853rsmRa0",
+            youtubeId: "0UU6GR1JHks",
             title: "Bread of Hope: give them a helping hand",
           },
         },
@@ -633,38 +633,46 @@ export const pages: z.input<typeof pagesSchema> = {
       heading: "What we do",
       body: "Bread of Hope empowers children in underserved communities to reach their full potential. We provide access to nutritious food, quality education, and safe shelter while fostering their emotional resilience and spiritual growth.",
     },
+    // Copy as on the live site.
     whoWeServe: {
-      eyebrow: "Who we serve",
-      heading: "We serve children in underserved communities",
-      body: "Street children, orphans and children from low-income families: we help them back into school, keep them fed and care for their health.",
+      eyebrow: "Who We Serve",
+      heading: "We serve children in underserved communities.",
+      body: "Bread of Hope empowers children in underserved communities to reach their full potential. We provide access to nutritious food, quality education, and safe shelter while fostering their emotional resilience and spiritual growth.",
       image: cardImg(
         "home.who-we-serve",
-        "Children walking to school in uniform with new school bags",
-        undefined,
-        "4/3",
+        "Children in school uniform holding up their school letters",
+        "Portrait photo for the Who We Serve collage (shown 4:5). The live site uses the theme's demo photo here; ours is a real Bread of Hope photo.",
+        "4/5",
       ),
-      items: [
+      features: [
         {
           title: "Sponsor a child to go to school",
-          body: "Your donation of $25 a month will help get a child off the street and back in the classroom.",
-          icon: "graduation-cap",
+          themeIcon: "volunteer",
+          tone: "teal",
         },
         {
           title: "Donate to help feed a child",
-          body: "Your $10 donation to HopeFull will help feed a child.",
-          icon: "utensils",
+          themeIcon: "solidarity",
+          tone: "violet",
         },
       ],
+      points: [
+        "Your donation of $25 a month will help get a child off the street",
+        "Your $10 donation on HopeFull will help feed a child.",
+      ],
+      // The live button goes to the all-donations list (/give, built in Phase 7).
       cta: { label: "Discover more", href: "/programs" },
     },
+    // Copy as on the live site.
     giving: {
-      eyebrow: "Make a donation",
+      eyebrow: "Make a Donation",
       heading: "Become a Hope Giver",
-      body: "Help us serve more children. 100% of the dollars you donate go to serve the children we serve.",
+      imageHeading: "Help us serve more children",
+      body: "100% of the dollars you donate go to serve the children we serve.",
       campaign: "support-all-our-programs",
       image: {
         slot: "home.giving",
-        alt: "A child smiling while holding new school supplies",
+        alt: "Children sharing a meal at a Bread of Hope programme",
         aspect: "4/5",
         kind: "photo",
         minWidth: 1200,
@@ -691,7 +699,7 @@ export const pages: z.input<typeof pagesSchema> = {
         "Connect families to resources",
       ],
       video: {
-        youtubeId: "0UU6GR1JHks",
+        youtubeId: "xiiMcPt-WmQ",
         title: "HopeFull: fighting child hunger in Dayton",
         poster: heroImg(
           "home.hopefull.video-poster",
@@ -708,16 +716,12 @@ export const pages: z.input<typeof pagesSchema> = {
       heading: "Programs that bring hope",
     },
     news: {
-      eyebrow: "Watch our latest blogs",
+      eyebrow: "Read our latest blogs",
       heading: "Latest news & articles",
     },
     todos: [
       {
-        field: "hopefull.video",
-        note: "Home links two videos (0UU6GR1JHks, odNWvZ4TdA0) near the HopeFull block. Confirm which one is the HopeFull video.",
-      },
-      {
-        field: "whoWeServe.items",
+        field: "whoWeServe.points",
         note: 'Monthly giving ("$25 a month") is promised but not available until Phase 7. Keep, or reword until then?',
       },
     ],

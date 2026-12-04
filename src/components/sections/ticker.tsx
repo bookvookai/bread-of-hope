@@ -24,12 +24,7 @@ export function Ticker({ items, label, tone = "red", className }: TickerProps) {
       data-tone={tone === "amber" ? undefined : tone}
       className={cn("py-5", toneClasses[tone], className)}
     >
-      <Marquee
-        label={label}
-        duration={36}
-        gap="3rem"
-        controlTone={tone === "amber" ? "light" : "dark"}
-      >
+      <Marquee label={label} duration={36} gap="3rem">
         {items.map((item) => (
           <span
             key={`${item.word}-${item.subtitle}`}

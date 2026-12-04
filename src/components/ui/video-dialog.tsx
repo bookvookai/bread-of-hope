@@ -9,7 +9,7 @@ type VideoDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Element that gets focus back when the dialog closes. */
-  returnFocus: React.RefObject<HTMLButtonElement | null>;
+  returnFocus: React.RefObject<HTMLElement | null>;
 };
 
 /**

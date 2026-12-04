@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import { HydrationMarker } from "@/components/hydration-marker";
+import { CustomCursor } from "@/components/layout/custom-cursor";
+import { PageScrollbar } from "@/components/layout/page-scrollbar";
 import { RevealObserver } from "@/components/motion/reveal-observer";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -15,6 +18,14 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
+});
+
+// Reey (the original theme's script face), subset to the "Watch Video" glyphs.
+const reey = localFont({
+  src: "../assets/fonts/reey-watch-video.woff2",
+  variable: "--font-reey",
+  display: "swap",
+  preload: false,
 });
 
 const description =
@@ -51,10 +62,19 @@ export const viewport: Viewport = {
   themeColor: "#144047",
 };
 
+/** Runs before first paint: hide the native scrollbar only where ours will show (no layout shift). */
+const scrollbarBootstrap = `try{if(matchMedia("(any-pointer: fine) and (forced-colors: none)").matches)document.documentElement.classList.add("has-page-scrollbar")}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${manrope.variable} ${inter.variable}`}>
+    <html
+      lang="en"
+      // The bootstrap script below adds a class before hydration.
+      suppressHydrationWarning
+      className={`${manrope.variable} ${inter.variable} ${reey.variable}`}
+    >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: scrollbarBootstrap }} />
         {/* Without JS, scroll-reveal content must still be visible. */}
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;translate:none!important;transform:none!important}`}</style>
@@ -64,6 +84,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <RevealObserver />
         <HydrationMarker />
+        <PageScrollbar />
+        <CustomCursor />
       </body>
     </html>
   );

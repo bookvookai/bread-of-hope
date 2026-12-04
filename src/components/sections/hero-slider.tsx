@@ -1,12 +1,13 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
-import { Fragment, useEffect, useState, useSyncExternalStore } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Fragment, useEffect, useState } from "react";
 import { Container } from "@/components/layout/container";
 import { MediaImage } from "@/components/media/media-image";
 import { Button } from "@/components/ui/button";
 import { VideoButton } from "@/components/ui/video-modal";
 import type { Pages } from "@/content/schema";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 type Hero = Pages["home"]["hero"];
@@ -19,36 +20,20 @@ type Hero = Pages["home"]["hero"];
  * Modernised underneath:
  * - Slide 1 is server-rendered and visible immediately (it is the LCP), and
  *   its text never animates in. Later slides cross-fade in with a short rise.
- * - WCAG 2.2.2: a visible pause/play button; it also pauses on hover and
- *   keyboard focus, and never auto-rotates for prefers-reduced-motion.
+ * - Auto-rotates, pausing on hover and keyboard focus; never auto-rotates
+ *   for prefers-reduced-motion. (No pause button, by request.)
  * - Inactive slides are `inert` + hidden from assistive tech; the live
  *   region only announces changes the visitor makes (not auto-rotation).
  * - One stable <h1> (slide 1); the other slides use <h2>.
  */
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
-const subscribeReducedMotion = (onChange: () => void) => {
-  const mq = window.matchMedia(reducedMotionQuery);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-};
-/** prefers-reduced-motion without pulling an animation library onto the page. */
-function useReducedMotion() {
-  return useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(reducedMotionQuery).matches,
-    () => false,
-  );
-}
-
 export function HeroSlider({ hero }: { hero: Hero }) {
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [rotated, setRotated] = useState(false);
   const count = hero.slides.length;
-  const autoplay = playing && !reduce && !hovered && !focused && count > 1;
+  const autoplay = !reduce && !hovered && !focused && count > 1;
 
   useEffect(() => {
     if (!autoplay) return;
@@ -69,7 +54,7 @@ export function HeroSlider({ hero }: { hero: Hero }) {
       aria-roledescription="carousel"
       aria-label={hero.label}
       data-tone="pine"
-      className="relative isolate h-[clamp(34rem,82svh,46rem)] overflow-hidden bg-pine-deep text-white"
+      className="group/hero relative isolate h-[clamp(34rem,82svh,46rem)] overflow-hidden bg-pine-deep text-white"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -116,15 +101,15 @@ export function HeroSlider({ hero }: { hero: Hero }) {
               </div>
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-teal-deep/60"
+                className="absolute inset-0 bg-teal-deep/40"
               />
               <div
                 aria-hidden="true"
                 className={cn(
                   "absolute inset-0",
                   slide.layout === "spark"
-                    ? "bg-radial from-pine-deep/10 to-pine-deep/55"
-                    : "bg-linear-to-r from-pine-deep/70 via-pine-deep/25 to-transparent",
+                    ? "bg-radial from-pine-deep/5 to-pine-deep/40"
+                    : "bg-linear-to-r from-pine-deep/55 via-pine-deep/15 to-transparent",
                 )}
               />
 
@@ -139,12 +124,14 @@ export function HeroSlider({ hero }: { hero: Hero }) {
                     slide={slide}
                     Heading={Heading}
                     animate={animate}
+                    spin={active && !reduce}
                   />
                 ) : (
                   <StandardContent
                     slide={slide}
                     Heading={Heading}
                     animate={animate}
+                    spin={active && !reduce}
                   />
                 )}
               </Container>
@@ -153,9 +140,31 @@ export function HeroSlider({ hero }: { hero: Hero }) {
         })}
       </div>
 
+      {/* Previous/next arrows: appear on hover (and keyboard focus), like the original. Hidden on phones; swipe-free dots remain. */}
+      {count > 1 &&
+        (
+          [
+            ["prev", -1, ChevronLeft, "left-3 xl:left-5"],
+            ["next", 1, ChevronRight, "right-3 xl:right-5"],
+          ] as const
+        ).map(([dir, step, Icon, side]) => (
+          <button
+            key={dir}
+            type="button"
+            onClick={() => goTo((index + step + count) % count)}
+            aria-label={dir === "prev" ? "Previous slide" : "Next slide"}
+            className={cn(
+              "absolute top-1/2 z-20 hidden size-15 -translate-y-1/2 place-items-center rounded-pill bg-ink/75 text-white opacity-0 transition-[opacity,background-color] duration-300 group-hover/hero:opacity-100 hover:bg-ink focus-visible:opacity-100 lg:grid",
+              side,
+            )}
+          >
+            <Icon aria-hidden="true" className="size-7" strokeWidth={1.75} />
+          </button>
+        ))}
+
       {/* Controls */}
       {count > 1 && (
-        <Container className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between pb-6 md:pb-8">
+        <Container className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center pb-6 md:pb-8">
           <div
             className="pointer-events-auto flex items-center gap-1"
             role="group"
@@ -182,20 +191,6 @@ export function HeroSlider({ hero }: { hero: Hero }) {
               </button>
             ))}
           </div>
-          {!reduce && (
-            <button
-              type="button"
-              onClick={() => setPlaying((p) => !p)}
-              aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-              className="pointer-events-auto grid size-11 place-items-center rounded-pill border-2 border-white/40 text-white transition-colors hover:border-white hover:bg-white hover:text-ink"
-            >
-              {playing ? (
-                <Pause aria-hidden="true" className="size-4" />
-              ) : (
-                <Play aria-hidden="true" className="size-4 translate-x-px" />
-              )}
-            </button>
-          )}
         </Container>
       )}
     </section>
@@ -203,7 +198,13 @@ export function HeroSlider({ hero }: { hero: Hero }) {
 }
 
 type Slide = Hero["slides"][number];
-type ContentProps = { slide: Slide; Heading: "h1" | "h2"; animate: boolean };
+type ContentProps = {
+  slide: Slide;
+  Heading: "h1" | "h2";
+  animate: boolean;
+  /** Spin the heart in (each time the slide becomes active). */
+  spin: boolean;
+};
 
 /** Text rises in when a slide becomes active (not on first load). */
 const rise = (animate: boolean, delay: string) =>
@@ -213,50 +214,75 @@ const rise = (animate: boolean, delay: string) =>
     animate && delay,
   );
 
-function HeartDoodle({ className }: { className?: string }) {
+/**
+ * The original's gold heart (Slider Revolution layer-1.png, 41×43),
+ * redrawn as SVG so it stays crisp at any size.
+ */
+function Heart({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 48 44"
+      viewBox="0 0 41 43"
       aria-hidden="true"
-      className={cn("text-amber", className)}
-      fill="none"
+      className={cn("pointer-events-none", className)}
     >
       <path
-        d="M24 40C14 32 4 25 4 14.5 4 8.5 8.6 4 14.2 4c4.3 0 7.4 2.5 9.8 6.3C26.4 6.5 29.5 4 33.8 4 39.4 4 44 8.5 44 14.5 44 25 34 32 24 40Z"
-        fill="currentColor"
-      />
-      <path
-        d="M13 13.5c.8-2.6 2.8-4.2 5.3-4.4"
-        stroke="white"
-        strokeOpacity=".6"
-        strokeWidth="2.4"
-        strokeLinecap="round"
+        fill="#fdbe44"
+        d="M3.5.3C1 .3 0 2 0 4.5 0 11 1.5 20 4.5 27.5 8 35 14 41.5 19.5 42.8c5 1 11.5-6.3 16-13.8C39 23 41 17 41 11.5 41 6.5 38 4 33.5 4c-5 0-9 4.5-11.5 10l-2.5 6c-1-5.5-3.5-11-7-15C10 2 7 .3 3.5.3Z"
       />
     </svg>
   );
 }
 
-function StandardContent({ slide, Heading, animate }: ContentProps) {
+const spinIn = (spin: boolean) =>
+  cn(spin && "animate-[heart-spin_700ms_var(--ease-spring)_500ms_both]");
+
+/** Headline with the heart sitting on the first "i" in place of its dot, like the original. */
+function HeartOnI({ text, spin }: { text: string; spin: boolean }) {
+  const k = text.indexOf("i");
+  if (k < 0) return text;
+  return (
+    <>
+      {text.slice(0, k)}
+      <span className="relative">
+        i
+        <Heart
+          className={cn(
+            "absolute bottom-[0.86em] left-[52%] w-[0.42em] -translate-x-1/2",
+            spinIn(spin),
+          )}
+        />
+      </span>
+      {text.slice(k + 1)}
+    </>
+  );
+}
+
+/** Round white play button + "Watch Video" in the original's script face. */
+function WatchVideo({ video }: { video: NonNullable<Slide["video"]> }) {
+  return (
+    <VideoButton
+      youtubeId={video.youtubeId}
+      title={video.title}
+      label="Watch Video"
+    />
+  );
+}
+
+function StandardContent({ slide, Heading, animate, spin }: ContentProps) {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <HeartDoodle
-        className={cn(
-          "size-10 -rotate-12",
-          rise(animate, "[animation-delay:0ms]"),
-        )}
-      />
       <Heading
         className={cn(
           "text-display font-extrabold text-white",
           rise(animate, "[animation-delay:80ms]"),
         )}
       >
-        {slide.heading}
+        <HeartOnI text={slide.heading} spin={spin} />
       </Heading>
       {slide.lead && (
         <p
           className={cn(
-            "max-w-xl text-lead text-white",
+            "max-w-xl text-lg leading-relaxed font-medium text-white md:text-xl",
             rise(animate, "[animation-delay:180ms]"),
           )}
         >
@@ -272,20 +298,14 @@ function StandardContent({ slide, Heading, animate }: ContentProps) {
         <Button href={slide.cta.href} variant="primary" size="lg" arrow>
           {slide.cta.label}
         </Button>
-        {slide.video && (
-          <VideoButton
-            youtubeId={slide.video.youtubeId}
-            title={slide.video.title}
-            label="Watch Video"
-          />
-        )}
+        {slide.video && <WatchVideo video={slide.video} />}
       </div>
     </div>
   );
 }
 
 /** "EVERY KIND ACT TOWARDS / A CHILD SPARKS / HOPE", with the gold heart inside the O. */
-function SparkContent({ slide, Heading, animate }: ContentProps) {
+function SparkContent({ slide, Heading, animate, spin }: ContentProps) {
   // Keep the real casing in the DOM (CSS uppercases it) so screen readers say "Hope".
   const word = slide.heading;
   const o = word.toUpperCase().indexOf("O");
@@ -317,7 +337,12 @@ function SparkContent({ slide, Heading, animate }: ContentProps) {
               {word.slice(0, o)}
               <span className="relative inline-block">
                 {word[o]}
-                <HeartDoodle className="absolute top-1/2 left-1/2 size-[0.28em] -translate-x-1/2 -translate-y-1/2" />
+                <Heart
+                  className={cn(
+                    "absolute top-1/2 left-1/2 w-[0.29em] -translate-x-1/2 -translate-y-1/2",
+                    spinIn(spin),
+                  )}
+                />
               </span>
               {word.slice(o + 1)}
             </>
@@ -335,13 +360,7 @@ function SparkContent({ slide, Heading, animate }: ContentProps) {
         <Button href={slide.cta.href} variant="primary" size="lg" arrow>
           {slide.cta.label}
         </Button>
-        {slide.video && (
-          <VideoButton
-            youtubeId={slide.video.youtubeId}
-            title={slide.video.title}
-            label="Watch Video"
-          />
-        )}
+        {slide.video && <WatchVideo video={slide.video} />}
       </div>
     </>
   );

@@ -5,27 +5,31 @@ import { EventCard } from "@/components/cards/event-card";
 import { PersonCard } from "@/components/cards/person-card";
 import { PostCard } from "@/components/cards/post-card";
 import { ProgrammeCard } from "@/components/cards/programme-card";
-import { TestimonialCard } from "@/components/cards/testimonial-card";
+import { CheckCircle } from "@/components/icons/check-circle";
+import { ThemeIcon, type ThemeIconName } from "@/components/icons/theme-icons";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
+import { Tagline } from "@/components/layout/tagline";
 import { MediaImage } from "@/components/media/media-image";
 import { Marquee } from "@/components/motion/marquee";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Parallax } from "@/components/motion/parallax";
 import { Reveal } from "@/components/motion/reveal";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
+import { Milestones } from "@/components/sections/milestones";
+import { QuickDonate } from "@/components/sections/quick-donate";
+import { TestimonialsSection } from "@/components/sections/testimonials-section";
 import { Ticker } from "@/components/sections/ticker";
 import { Accordion } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Carousel } from "@/components/ui/carousel";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { RichText } from "@/components/ui/rich-text";
 import { Stat } from "@/components/ui/stat";
-import { VideoModal } from "@/components/ui/video-modal";
+import { VideoButton, VideoModal } from "@/components/ui/video-modal";
 import { getCampaigns } from "@/lib/content/campaigns";
 import { getEvents } from "@/lib/content/events";
 import { getPartners, getPeople } from "@/lib/content/people";
@@ -49,7 +53,7 @@ export const metadata: Metadata = {
 };
 
 /** Illustrative progress values for the demo only (real totals come from the ledger in P7). */
-const DEMO_RAISED = [3780, 6200, 11950];
+const DEMO_RAISED = [3780, 6200, 11950, 980];
 
 const swatches = [
   ["red", "bg-red", "#E93624", "Decorative / large text"],
@@ -65,6 +69,28 @@ const swatches = [
   ["muted", "bg-muted", "#55656A", "Secondary text, 6.1:1"],
   ["mist", "bg-mist", "#F1F6F7", "Light sections"],
 ] as const;
+
+/** Campaign card colours (the original's per-campaign "give colour"). */
+const accents = [
+  ["orange", "#DF5311", "Tag/percent #C2470E (white 5.0:1)"],
+  ["green", "#17A714", "Tag/percent #13870F (white 4.7:1)"],
+  ["gold", "#F1A91C", "Ink on tag; percent #8A5A00"],
+  ["red", "#E93624", "Tag/percent #D02B1A (white 5.2:1)"],
+] as const;
+
+/** Line icons lifted from the original theme's icon fonts. */
+const themeIcons: ThemeIconName[] = [
+  "fruit",
+  "mission",
+  "crowdfunding",
+  "thumbsUp",
+  "volunteer",
+  "solidarity",
+  "quotes",
+];
+
+/** Matches the home stats row order. */
+const statOrder = ["campaigns", "fundsRaised", "childrenServed", "volunteers"];
 
 export default async function ComponentsPage() {
   if (!showDevRoutes) notFound();
@@ -94,9 +120,21 @@ export default async function ComponentsPage() {
   ]);
 
   const programmeLabels = await Promise.all(
-    programmes.slice(0, 3).map((p) => getCategoryLabels(p.categories)),
+    programmes.slice(0, 4).map((p) => getCategoryLabels(p.categories)),
   );
   const firstPost = posts[0];
+  // One campaign per card colour, plus an ended one, to show every state.
+  const accentCampaigns = [
+    ...(["orange", "green", "gold"] as const).flatMap((a) => {
+      const c = campaigns.find((x) => x.accent === a && x.status === "active");
+      return c ? [c] : [];
+    }),
+    ...campaigns.filter((c) => c.status !== "active").slice(0, 1),
+  ];
+  const giving = campaigns.find((c) => c.featured) ?? campaigns[0];
+  const bandStats = stats
+    .filter((s) => statOrder.includes(s.key))
+    .sort((a, b) => statOrder.indexOf(a.key) - statOrder.indexOf(b.key));
 
   return (
     <PageTransition>
@@ -145,6 +183,21 @@ export default async function ComponentsPage() {
               </div>
             ))}
           </div>
+          <h3 className="mt-12 mb-4 font-display text-lg font-bold text-pine">
+            Campaign colours
+          </h3>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {accents.map(([name, hex, note]) => (
+              <div key={name} className="border border-line">
+                <div className="h-12" style={{ background: hex }} />
+                <div className="p-3 text-sm">
+                  <p className="font-display font-bold text-ink">{name}</p>
+                  <p className="font-mono text-xs text-muted">{hex}</p>
+                  <p className="mt-1 text-xs text-muted">{note}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </Section>
 
         {/* Type */}
@@ -154,6 +207,17 @@ export default async function ComponentsPage() {
             title="Typography"
             intro="Manrope for display, Inter for text. Fluid sizes from 360px to 1440px."
           />
+          <div className="mb-12 border-b border-line pb-12">
+            <Tagline>Home-style section heading</Tagline>
+            <p className="mt-3 text-section font-extrabold tracking-tight text-pine">
+              Find urgent causes
+            </p>
+            <p className="mt-3 max-w-2xl text-sm text-muted">
+              <code>Tagline</code> (plain text + short red rule, amber on dark)
+              over a <code>text-section</code> title in pine. Used by every
+              rebuilt home section, the newsletter band and the footer columns.
+            </p>
+          </div>
           <div className="flex flex-col gap-6">
             <p className="font-display text-display font-extrabold text-ink">
               Feeding the body, soul, and spirit.
@@ -233,10 +297,49 @@ export default async function ComponentsPage() {
             </Button>
             <Button variant="outline-light">Outline light</Button>
             <Badge tone="glass">Glass badge</Badge>
+            <VideoButton
+              youtubeId="0UU6GR1JHks"
+              title="Bread of Hope highlights"
+              label="Watch Video"
+            />
           </div>
         </Section>
 
+        {/* Brand marks */}
+        <Section id="marks">
+          <SectionHeading
+            eyebrow="Brand marks"
+            title="Theme icons & ticks"
+            intro="Line icons lifted from the original Paroti icon fonts as inline SVG (licence: confirm with the client), and the gold check used in lists."
+          />
+          <div className="flex flex-wrap gap-6">
+            {themeIcons.map((name) => (
+              <figure
+                key={name}
+                className="flex w-28 flex-col items-center gap-3 border border-line p-4"
+              >
+                <ThemeIcon name={name} className="size-12 text-teal" />
+                <figcaption className="font-mono text-xs text-muted">
+                  {name}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <ul className="mt-10 flex flex-col gap-3">
+            <li className="flex gap-3 font-medium">
+              <CheckCircle />
+              Gold check on light (Who We Serve)
+            </li>
+            <li className="flex w-fit gap-3 bg-violet-strong px-4 py-2 font-semibold text-white">
+              <CheckCircle tick="#7a3bd1" />
+              Gold check on violet (HopeFull)
+            </li>
+          </ul>
+        </Section>
+
         {/* Stats */}
+        <Milestones stats={bandStats} label="Milestones (home stats row)" />
+
         <Section id="stats" tone="pine">
           <SectionHeading
             invert
@@ -317,8 +420,8 @@ export default async function ComponentsPage() {
               </Button>
             }
           />
-          <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {programmes.slice(0, 3).map((p, i) => (
+          <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {programmes.slice(0, 4).map((p, i) => (
               <StaggerItem key={p.slug}>
                 <ProgrammeCard
                   programme={p}
@@ -333,15 +436,15 @@ export default async function ComponentsPage() {
           <SectionHeading
             eyebrow="Cards"
             title="Campaigns"
-            intro={`Progress values here are demo numbers (${DEMO_RAISED.map((n) => formatCurrency(n)).join(", ")}); real totals come from the donations ledger.`}
+            intro={`One card per campaign colour, plus an ended campaign. Progress values are demo numbers (${DEMO_RAISED.map((n) => formatCurrency(n)).join(", ")}); real totals come from the donations ledger.`}
           />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {campaigns.slice(0, 3).map((c, i) => (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {accentCampaigns.map((c, i) => (
               <CampaignCard
                 key={c.slug}
                 campaign={c}
                 raised={DEMO_RAISED[i] ?? 0}
-                donors={[42, 18, 97][i]}
+                donors={[42, 18, 97, 12][i]}
               />
             ))}
           </div>
@@ -356,6 +459,26 @@ export default async function ComponentsPage() {
           </div>
         </Section>
 
+        {giving && (
+          <Section tone="pine" id="quick-donate">
+            <SectionHeading
+              invert
+              eyebrow="Giving"
+              title="Quick donate"
+              intro="The original GiveWP form, rebuilt: $ amount box and level buttons stay in sync, optional monthly, and the button says what will happen. Used in the home “Become a Hope Giver” block."
+            />
+            <QuickDonate
+              className="max-w-xl"
+              campaignSlug={giving.slug}
+              campaignTitle={giving.title}
+              amounts={giving.suggestedAmounts}
+              minAmount={giving.minAmount}
+              allowRecurring={giving.allowRecurring}
+              defaultAmount={100}
+            />
+          </Section>
+        )}
+
         <Section tone="mist">
           <SectionHeading eyebrow="Cards" title="News" />
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -369,6 +492,9 @@ export default async function ComponentsPage() {
               />
             ))}
           </div>
+          <p className="mt-6 text-sm text-muted">
+            Red date block and “Read more” kept from the original blog card.
+          </p>
         </Section>
 
         <Section>
@@ -389,31 +515,15 @@ export default async function ComponentsPage() {
           </div>
         </Section>
 
-        {/* Carousel */}
-        <Section tone="pine" id="carousel">
-          <SectionHeading
-            invert
-            eyebrow="Carousel"
-            title="What people say"
-            intro="Embla: swipe, arrow keys, buttons and dots. No autoplay."
-          />
-          <Carousel
-            label="Testimonials"
-            invert
-            slideClassName="basis-[88%] md:basis-1/2 lg:basis-1/3"
-          >
-            {testimonials.slice(0, 6).map((t) => (
-              <TestimonialCard
-                key={t.id}
-                tone="dark"
-                quote={t.quote}
-                name={t.name}
-                descriptor={t.descriptor}
-                photo={t.photo}
-              />
-            ))}
-          </Carousel>
-        </Section>
+        {/* Testimonials */}
+        <TestimonialsSection
+          id="carousel"
+          testimonials={testimonials.slice(0, 4)}
+          eyebrow="Our feedback"
+          heading="What are they saying about us?"
+          body="One quote at a time; auto-advances, pauses on hover or focus, never moves for reduced motion."
+          cta={{ label: "View all feedbacks", href: "/impact" }}
+        />
 
         {/* Ticker + marquee */}
         {hopeTour && (
@@ -444,6 +554,7 @@ export default async function ComponentsPage() {
           <SectionHeading
             eyebrow="Overlays"
             title="Dialog, video & accordion"
+            intro="The video poster uses the hero’s white “Watch Video” button; nothing loads from YouTube until it is clicked."
           />
           <div className="grid items-start gap-10 lg:grid-cols-2">
             <div className="flex flex-col gap-6">

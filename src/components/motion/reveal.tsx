@@ -29,6 +29,8 @@ export function Reveal({
   return (
     <Tag
       data-reveal={direction}
+      // RevealObserver may mark it (data-revealed) before hydration.
+      suppressHydrationWarning
       className={cn(className)}
       style={
         delay

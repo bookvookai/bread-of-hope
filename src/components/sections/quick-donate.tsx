@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { cn, formatCurrency } from "@/lib/utils";
 
 type QuickDonateProps = {
@@ -10,13 +10,29 @@ type QuickDonateProps = {
   amounts: number[];
   minAmount: number;
   allowRecurring: boolean;
+  /** Pre-selected amount (the original pre-selects $100). */
+  defaultAmount?: number;
   className?: string;
 };
 
+const money = (n: number) =>
+  n.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
 /**
- * Amount picker that hands off to /donate with the choice pre-filled.
- * Phase 7 turns /donate into Stripe Checkout; this component stays the same.
- * Native radio inputs keep it accessible (arrow keys, labels, form semantics).
+ * The original "Make a Donation" form (GiveWP multi-level, Paroti style) for a
+ * dark panel: a "$" amount box, square level buttons ($10.00 … $250.00,
+ * Custom amount) and a red DONATE button.
+ *
+ * Built on, not replaced:
+ * - Real radio buttons for the levels (arrow keys, screen readers); the amount
+ *   box and the levels stay in sync both ways.
+ * - The button says what will happen ("Donate $100") and is disabled below
+ *   the campaign minimum, with the reason shown.
+ * - Optional "Make it monthly" (only when the campaign allows recurring).
+ * - Hands off to /donate with the choice pre-filled (Stripe Checkout in Phase 7).
  */
 export function QuickDonate({
   campaignSlug,
@@ -24,159 +40,162 @@ export function QuickDonate({
   amounts,
   minAmount,
   allowRecurring,
+  defaultAmount,
   className,
 }: QuickDonateProps) {
   const id = useId();
-  const [frequency, setFrequency] = useState<"once" | "monthly">("once");
-  const [amount, setAmount] = useState<number | "custom">(
-    amounts[1] ?? amounts[0] ?? 25,
-  );
-  const [custom, setCustom] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const initial =
+    defaultAmount && amounts.includes(defaultAmount)
+      ? defaultAmount
+      : (amounts[1] ?? amounts[0] ?? 25);
+  const [text, setText] = useState(money(initial));
+  const [monthly, setMonthly] = useState(false);
 
-  const value = amount === "custom" ? Number(custom) : amount;
-  const valid = Number.isFinite(value) && value >= minAmount;
-  const params = new URLSearchParams({
+  const value = Number(text.replace(/[^0-9.]/g, ""));
+  const valid =
+    text.trim() !== "" && Number.isFinite(value) && value >= minAmount;
+  const level = amounts.find((a) => a === value);
+  const selected: number | "custom" = level ?? "custom";
+  const frequency = monthly ? "monthly" : "once";
+  const href = `/donate?${new URLSearchParams({
     campaign: campaignSlug,
     amount: String(valid ? value : ""),
     frequency,
-  });
-  const href = `/donate?${params.toString()}`;
+  }).toString()}`;
 
-  const segment = (key: "once" | "monthly", label: string) => (
-    <label
-      className={cn(
-        "flex h-11 flex-1 cursor-pointer items-center justify-center rounded-pill font-display text-sm font-bold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-strong",
-        frequency === key
-          ? "bg-ink text-white"
-          : "text-ink hover:bg-mist-strong",
-      )}
-    >
-      <input
-        type="radio"
-        name={`${id}-frequency`}
-        value={key}
-        checked={frequency === key}
-        onChange={() => setFrequency(key)}
-        className="sr-only"
-      />
-      {label}
-    </label>
-  );
+  const chip =
+    "flex h-9 cursor-pointer items-center justify-center rounded-[3px] px-3.5 font-display text-[0.8125rem] font-bold tracking-wide transition-[background-color,color,scale] duration-200 active:scale-95 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-amber";
 
   return (
     <div className={cn("flex flex-col gap-5", className)}>
-      {allowRecurring && (
-        <fieldset>
-          <legend className="sr-only">How often?</legend>
-          <div className="flex gap-1 rounded-pill bg-mist p-1">
-            {segment("once", "One-time")}
-            {segment("monthly", "Monthly")}
-          </div>
-        </fieldset>
-      )}
+      {/* Amount box: red "$" + editable amount */}
+      <div>
+        <label htmlFor={`${id}-amount`} className="sr-only">
+          Donation amount in US dollars
+        </label>
+        <div className="flex h-11 w-48 overflow-hidden rounded-[3px] bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-amber">
+          <span
+            aria-hidden="true"
+            className="grid w-10 shrink-0 place-items-center bg-red-strong font-display text-lg font-bold text-white"
+          >
+            $
+          </span>
+          <input
+            ref={input}
+            id={`${id}-amount`}
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={() => {
+              if (Number.isFinite(value) && text.trim() !== "")
+                setText(money(value));
+            }}
+            aria-describedby={`${id}-hint`}
+            aria-invalid={!valid || undefined}
+            className="min-w-0 flex-1 px-3 font-display text-lg text-ink outline-none"
+          />
+        </div>
+      </div>
 
+      {/* Levels */}
       <fieldset>
-        <legend className="mb-3 font-display text-sm font-bold text-ink">
-          Choose an amount <span className="font-normal text-muted">(USD)</span>
-        </legend>
-        <div className="grid grid-cols-3 gap-2">
+        <legend className="sr-only">Choose an amount</legend>
+        <div className="flex flex-wrap gap-2.5">
           {amounts.map((a) => (
             <label
               key={a}
               className={cn(
-                "flex h-12 cursor-pointer items-center justify-center rounded-2xl border-2 font-display font-bold transition-[background-color,border-color,color,scale] duration-200 active:scale-95 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-strong",
-                amount === a
-                  ? "border-red-strong bg-red-strong text-white"
-                  : "border-mist-strong bg-white text-ink hover:border-ink",
+                chip,
+                selected === a
+                  ? "bg-red-strong text-white"
+                  : "bg-mist text-ink hover:bg-white",
               )}
             >
               <input
                 type="radio"
-                name={`${id}-amount`}
+                name={`${id}-level`}
                 value={a}
-                checked={amount === a}
-                onChange={() => setAmount(a)}
+                checked={selected === a}
+                onChange={() => setText(money(a))}
                 className="sr-only"
               />
-              {formatCurrency(a)}
+              ${money(a)}
             </label>
           ))}
           <label
             className={cn(
-              "flex h-12 cursor-pointer items-center justify-center rounded-2xl border-2 font-display text-sm font-bold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-strong",
-              amount === "custom"
-                ? "border-red-strong bg-red-soft text-red-deep"
-                : "border-mist-strong bg-white text-ink hover:border-ink",
+              chip,
+              "uppercase",
+              selected === "custom"
+                ? "bg-red-strong text-white"
+                : "bg-mist text-ink hover:bg-white",
             )}
           >
             <input
               type="radio"
-              name={`${id}-amount`}
+              name={`${id}-level`}
               value="custom"
-              checked={amount === "custom"}
-              onChange={() => setAmount("custom")}
+              checked={selected === "custom"}
+              onChange={() => {
+                setText("");
+                // Let the radio settle, then hand focus to the amount box.
+                requestAnimationFrame(() => input.current?.focus());
+              }}
               className="sr-only"
             />
-            Other
+            Custom amount
           </label>
         </div>
-        {amount === "custom" && (
-          <div className="mt-3">
-            <label htmlFor={`${id}-custom`} className="sr-only">
-              Custom amount in US dollars
-            </label>
-            <div className="relative">
-              <span
-                aria-hidden="true"
-                className="absolute top-1/2 left-5 -translate-y-1/2 font-display font-bold text-muted"
-              >
-                $
-              </span>
-              <input
-                id={`${id}-custom`}
-                type="number"
-                inputMode="decimal"
-                min={minAmount}
-                step="1"
-                autoFocus
-                value={custom}
-                onChange={(e) => setCustom(e.target.value)}
-                aria-describedby={`${id}-hint`}
-                aria-invalid={custom !== "" && !valid ? true : undefined}
-                className="h-12 w-full rounded-2xl border-2 border-mist-strong bg-white pr-4 pl-9 font-display font-bold text-ink outline-none focus:border-ink aria-invalid:border-red-strong"
-              />
-            </div>
-            <p id={`${id}-hint`} className="mt-2 text-sm text-muted">
-              Minimum {formatCurrency(minAmount)}.
-            </p>
-          </div>
-        )}
       </fieldset>
 
-      <a
-        href={valid ? href : undefined}
-        aria-disabled={!valid || undefined}
-        onClick={(e) => {
-          if (!valid) e.preventDefault();
-        }}
-        className={cn(
-          "group inline-flex h-14 items-center justify-center gap-2 rounded-pill bg-red-strong px-8 font-display font-bold text-white shadow-glow-red transition-colors hover:bg-red-deep",
-          !valid && "pointer-events-none opacity-50",
-        )}
+      {allowRecurring && (
+        <label className="inline-flex w-fit cursor-pointer items-center gap-2.5 text-sm font-medium text-white/85 select-none">
+          <input
+            type="checkbox"
+            checked={monthly}
+            onChange={(e) => setMonthly(e.target.checked)}
+            className="size-4 cursor-pointer accent-red-strong"
+          />
+          Make it monthly
+        </label>
+      )}
+
+      <p
+        id={`${id}-hint`}
+        className={cn("text-sm", valid ? "sr-only" : "text-amber")}
       >
-        <Heart
-          aria-hidden="true"
-          className="size-4 fill-current transition-transform duration-300 ease-spring group-hover:scale-125"
-        />
-        {valid
-          ? `Give ${formatCurrency(value)}${frequency === "monthly" ? " a month" : ""}`
-          : "Enter an amount"}
-      </a>
-      <p className="text-center text-xs text-muted">
-        Giving to{" "}
-        <span className="font-semibold text-ink">{campaignTitle}</span>. Secure
-        checkout.
+        Minimum donation is {formatCurrency(minAmount)}.
       </p>
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <a
+          href={valid ? href : undefined}
+          aria-disabled={!valid || undefined}
+          onClick={(e) => {
+            if (!valid) e.preventDefault();
+          }}
+          className={cn(
+            "group inline-flex h-12 items-center justify-center gap-2.5 rounded-[3px] bg-red-strong px-7 font-display text-sm font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-red-deep",
+            !valid && "pointer-events-none opacity-50",
+          )}
+        >
+          <Heart
+            aria-hidden="true"
+            className="size-4 fill-current transition-transform duration-300 ease-spring group-hover:scale-125"
+          />
+          {valid
+            ? `Donate ${formatCurrency(value)}${monthly ? " a month" : ""}`
+            : "Enter an amount"}
+        </a>
+        <p className="text-xs text-white/70">
+          Giving to{" "}
+          <span className="font-semibold text-white">{campaignTitle}</span>.
+          Secure checkout.
+        </p>
+      </div>
     </div>
   );
 }

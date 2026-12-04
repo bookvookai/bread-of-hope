@@ -1,9 +1,7 @@
+import { Camera } from "lucide-react";
 import Link from "next/link";
 import type { Campaign } from "@/content/schema";
 import { MediaImage } from "@/components/media/media-image";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ProgressBar } from "@/components/ui/progress-bar";
 import { cn, formatCurrency } from "@/lib/utils";
 
 type CampaignCardProps = {
@@ -17,88 +15,157 @@ type CampaignCardProps = {
     | "categories"
     | "status"
     | "showProgress"
-  >;
+    | "gallery"
+  > &
+    Partial<Pick<Campaign, "accent">>;
   /** From the donations ledger (P7); fixtures until then. */
   raised: number;
   donors?: number;
   className?: string;
 };
 
+/**
+ * The original's campaign colours, kept for the rule, the bar and the tag
+ * background, with a darker shade wherever the colour carries small text
+ * (white on the tag, or the percentage on white) so it passes WCAG AA.
+ */
+const ACCENTS = {
+  red: { line: "#e93624", tag: "#d02b1a", on: "#ffffff", text: "#d02b1a" },
+  orange: { line: "#df5311", tag: "#c2470e", on: "#ffffff", text: "#c2470e" },
+  green: { line: "#17a714", tag: "#13870f", on: "#ffffff", text: "#13870f" },
+  gold: { line: "#f1a91c", tag: "#f1a91c", on: "#000a0c", text: "#8a5a00" },
+} as const;
+
+/**
+ * The original campaign card (GiveWP "give-block", Paroti style): photo with a
+ * coloured rule along its bottom edge, the category tag in that colour over a
+ * dark fade, photo count on the right; then the title, a short summary, and
+ * the progress (percentage riding the end of the bar, Raised and Goal).
+ *
+ * Built on, not replaced: the whole card is one link, it lifts and the photo
+ * zooms on hover, the bar fills as it scrolls in, and colours with small text
+ * on them are darkened enough to read.
+ */
 export function CampaignCard({
   campaign,
   raised,
   donors,
   className,
 }: CampaignCardProps) {
-  const pct = Math.round((raised / campaign.goalAmount) * 100);
+  const pct =
+    campaign.goalAmount > 0
+      ? Math.min(100, Math.max(0, (raised / campaign.goalAmount) * 100))
+      : 0;
+  const pctLabel = `${pct.toFixed(1).replace(/\.0$/, "")}%`;
   const closed = campaign.status !== "active";
+  const accent = ACCENTS[campaign.accent ?? "orange"];
+  const category = campaign.categories[0] ?? "Campaign";
+  const photos = campaign.gallery.length;
+
   return (
     <article
+      style={
+        {
+          "--accent-line": accent.line,
+          "--accent-tag": accent.tag,
+          "--accent-on": accent.on,
+          "--accent-text": accent.text,
+        } as React.CSSProperties
+      }
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-card bg-white shadow-card transition-shadow duration-300 hover:shadow-lift",
+        "group relative flex h-full flex-col bg-white shadow-[0_0_20px_rgb(0_0_0/0.07)] transition-[translate,box-shadow] duration-300 ease-out-expo hover:-translate-y-1.5 hover:shadow-lift",
         className,
       )}
     >
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden border-b-[3px] border-(--accent-line)">
         <MediaImage
-          media={{ ...campaign.heroImage, aspect: "3/2" }}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          media={{ ...campaign.heroImage, aspect: "4/3" }}
+          sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw"
           imgClassName="transition-transform duration-700 ease-out-expo group-hover:scale-105"
         />
-        {campaign.categories[0] && (
-          <Badge tone="glass" className="absolute top-4 left-4">
-            {campaign.categories[0]}
-          </Badge>
-        )}
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-linear-to-t from-[#1b1f2e] to-transparent pt-12 pr-3">
+          <p className="bg-(--accent-tag) px-5 py-2 text-[0.6875rem] leading-none font-bold tracking-[0.18em] text-(--accent-on) uppercase">
+            {category}
+          </p>
+          {photos > 0 && (
+            <p className="relative mb-1.5 text-white">
+              <Camera aria-hidden="true" className="size-5.5" />
+              <span className="absolute -top-1.5 -right-2 grid size-4 place-items-center rounded-full bg-red-strong text-[0.625rem] leading-none font-bold">
+                <span aria-hidden="true">{photos}</span>
+              </span>
+              <span className="sr-only">
+                {photos} {photos === 1 ? "photo" : "photos"}
+              </span>
+            </p>
+          )}
+        </div>
         {closed && (
-          <Badge tone="solid" className="absolute top-4 right-4">
+          <p className="absolute top-4 right-4 bg-ink px-3 py-1.5 text-xs font-bold tracking-wider text-white uppercase">
             Ended
-          </Badge>
+          </p>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-4 p-6">
-        <h3 className="font-display text-xl font-extrabold">
+
+      <div className="flex flex-1 flex-col px-6 py-7 lg:px-8">
+        <h3 className="text-[1.375rem] leading-[1.35] font-extrabold text-pine transition-colors duration-200 group-hover:text-red-strong">
           <Link
             href={`/campaigns/${campaign.slug}`}
-            className="after:absolute after:inset-0"
+            className="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:outline-2 after:focus-visible:outline-offset-4 after:focus-visible:outline-teal-strong"
           >
             {campaign.title}
           </Link>
         </h3>
-        <p className="line-clamp-2 text-muted">{campaign.summary}</p>
+        <p className="mt-3 line-clamp-2 text-[0.9375rem] leading-7 text-muted">
+          {campaign.summary}
+        </p>
+
         {campaign.showProgress && (
-          <div className="mt-auto flex flex-col gap-3">
-            <ProgressBar
-              value={raised}
-              max={campaign.goalAmount}
-              label={`${campaign.title}: amount raised`}
-              valueText={`${formatCurrency(raised)} raised of ${formatCurrency(campaign.goalAmount)} goal`}
-            />
-            <div className="flex items-baseline justify-between text-sm">
-              <span>
-                <span className="font-display text-lg font-extrabold text-ink">
+          <div className="mt-auto">
+            <div className="mt-5 border-t border-line pt-9">
+              <div className="relative">
+                {/* Percentage riding the end of the bar */}
+                <span
+                  className="absolute bottom-full mb-2 text-[0.8125rem] leading-none font-bold text-(--accent-text)"
+                  style={{ left: `${pct}%`, translate: `-${pct}% 0` }}
+                >
+                  {pctLabel}
+                </span>
+                <div
+                  role="progressbar"
+                  aria-label={`${campaign.title}: amount raised`}
+                  aria-valuemin={0}
+                  aria-valuemax={campaign.goalAmount}
+                  aria-valuenow={Math.min(raised, campaign.goalAmount)}
+                  aria-valuetext={`${formatCurrency(raised)} raised of ${formatCurrency(campaign.goalAmount)} goal`}
+                  className="h-1.5 overflow-hidden rounded-pill bg-mist"
+                >
+                  <div
+                    data-reveal="bar"
+                    suppressHydrationWarning
+                    className="h-full origin-left rounded-pill bg-(--accent-line)"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p>
+                <span className="text-lg font-bold text-pine">
                   {formatCurrency(raised)}
                 </span>{" "}
-                <span className="text-muted">
-                  of {formatCurrency(campaign.goalAmount)}
-                </span>
-              </span>
-              <span className="font-semibold text-red-strong">{pct}%</span>
+                <span className="text-sm text-muted">Raised</span>
+              </p>
+              <p>
+                <span className="text-lg font-bold text-pine">
+                  {formatCurrency(campaign.goalAmount)}
+                </span>{" "}
+                <span className="text-sm text-muted">Goal</span>
+              </p>
             </div>
             {donors !== undefined && (
-              <p className="text-sm text-muted">{donors} donors</p>
+              <p className="mt-2 text-sm text-muted">{donors} donors</p>
             )}
           </div>
-        )}
-        {!closed && (
-          <Button
-            href={`/campaigns/${campaign.slug}#donate`}
-            variant="donate"
-            size="sm"
-            className="relative z-10 mt-2 self-start"
-          >
-            Donate
-          </Button>
         )}
       </div>
     </article>

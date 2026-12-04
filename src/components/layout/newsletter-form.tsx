@@ -29,7 +29,7 @@ export function NewsletterForm({ fallbackEmail }: { fallbackEmail: string }) {
         const value = new FormData(e.currentTarget).get("email");
         setStatus(looksLikeEmail(value) ? "pending-integration" : "invalid");
       }}
-      className="flex w-full flex-col gap-3"
+      className="flex w-full flex-col gap-2"
     >
       <label htmlFor={`${id}-email`} className="sr-only">
         Email address
@@ -45,13 +45,13 @@ export function NewsletterForm({ fallbackEmail }: { fallbackEmail: string }) {
           aria-invalid={status === "invalid" || undefined}
           aria-describedby={`${id}-status`}
           className={cn(
-            "h-14 min-w-0 flex-1 rounded-pill border-2 bg-white/10 px-6 text-white transition-colors outline-none placeholder:text-white/60 focus:border-amber focus:bg-white/15",
+            "h-12 w-full min-w-0 shrink-0 rounded-pill border-2 bg-white/10 px-5 text-[0.9375rem] text-white transition-colors outline-none placeholder:text-white/60 focus:border-amber focus:bg-white/15 sm:w-auto sm:flex-1",
             status === "invalid" ? "border-amber" : "border-white/25",
           )}
         />
         <button
           type="submit"
-          className="group inline-flex h-14 items-center justify-center gap-2 rounded-pill bg-amber px-7 font-display font-bold text-ink transition-colors hover:bg-white"
+          className="group inline-flex h-12 items-center justify-center gap-2 rounded-pill bg-amber px-6 font-display text-[0.9375rem] font-bold text-ink transition-colors hover:bg-white"
         >
           Subscribe
           <ArrowRight
@@ -63,7 +63,7 @@ export function NewsletterForm({ fallbackEmail }: { fallbackEmail: string }) {
       <p
         id={`${id}-status`}
         role="status"
-        className="min-h-6 text-sm text-white/80"
+        className="min-h-5 text-sm text-white/80 empty:min-h-0"
       >
         {status === "invalid" && "Please enter a valid email address."}
         {status === "pending-integration" && (

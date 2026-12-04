@@ -21,6 +21,7 @@ export const campaigns: z.input<typeof campaign>[] = [
     title: "Support all our programs",
     status: "active",
     categories: [],
+    accent: "orange",
     summary:
       "Give where it is needed most across every Bread of Hope programme, from feeding and education to healthcare and missions.",
     body: rich(
@@ -61,6 +62,7 @@ export const campaigns: z.input<typeof campaign>[] = [
     status: "active",
     programme: "hope-meal-initiative",
     categories: ["Education", "Feeding Program"],
+    accent: "gold",
     summary:
       "Provide daily breakfasts for children in underserved communities through the Hope Meal Initiative.",
     body: rich(
@@ -98,6 +100,7 @@ export const campaigns: z.input<typeof campaign>[] = [
     status: "active",
     programme: "off-the-street-back-to-school",
     categories: ["Education"],
+    accent: "green",
     summary:
       "Help a child get an education by donating to our Off the Street, Back to School scholarship program.",
     body: rich(
@@ -144,6 +147,7 @@ export const campaigns: z.input<typeof campaign>[] = [
     status: "active",
     programme: "hopefull",
     categories: ["Feeding Program"],
+    accent: "orange",
     summary:
       "Help fund the HopeFull app, which connects hungry children in Dayton, Ohio with surplus food and essential resources.",
     body: rich(
@@ -189,6 +193,7 @@ export const campaigns: z.input<typeof campaign>[] = [
     status: "closed",
     programme: "hope-tour",
     categories: ["Missions"],
+    accent: "green",
     summary:
       "Support our annual Hope Tour, travelling to impoverished communities worldwide to assist children.",
     body: rich(
@@ -236,6 +241,7 @@ export const campaigns: z.input<typeof campaign>[] = [
     title: "Breakfast and a Book Summer Program",
     status: "closed",
     categories: ["Feeding Program"],
+    accent: "green",
     summary:
       "Saturday breakfast and a free book for children at Greene County Library from June to August.",
     body: rich(
@@ -285,6 +291,7 @@ export const campaigns: z.input<typeof campaign>[] = [
     title: "Summer Fundraising Campaign",
     status: "closed",
     categories: ["Campaign"],
+    accent: "orange",
     summary:
       "Our summer fundraising campaign brought together several appeals to help us serve more children.",
     body: rich(

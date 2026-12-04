@@ -260,12 +260,11 @@ export const legacyMediaSources: Record<string, MediaSource> = {
     origin: "live",
   },
   "home.giving": {
-    src: "/images/legacy/2024-04-img-20230108-114234-827.jpg",
-    width: 2304,
-    height: 2304,
-    credit:
-      "Existing breadhopelife.org photo (chosen for this slot; swap if preferred)",
-    origin: "pick",
+    src: "/images/legacy/2024-05-bread-of-hope-program.png",
+    width: 657,
+    height: 879,
+    credit: "Existing breadhopelife.org photo (same place on the old site)",
+    origin: "live",
   },
   "home.hero.1": {
     src: "/images/legacy/revslider-slider-1-slider-5.jpg",

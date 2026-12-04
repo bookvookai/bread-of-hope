@@ -39,9 +39,6 @@ test.describe("Home", () => {
     ).toHaveAttribute("href", "/about");
     // Inactive slides are hidden from assistive tech and not focusable.
     await expect(slides.nth(1)).toHaveAttribute("aria-hidden", "true");
-    await expect(
-      page.getByRole("button", { name: /Pause slideshow/ }),
-    ).toHaveCount(0); // reduced motion: no autoplay
 
     await hero.getByRole("button", { name: /Show slide 3/ }).click();
     await expect(slides.nth(2)).not.toHaveAttribute("aria-hidden", "true");
@@ -49,11 +46,11 @@ test.describe("Home", () => {
       slides.nth(2).getByRole("heading", { level: 2 }),
     ).toContainText(/Every kind act towards\s*a child sparks\s*Hope/i);
     await expect(
-      slides.nth(2).getByRole("button", { name: /Watch Video/ }),
-    ).toBeVisible();
+      slides.nth(2).getByRole("link", { name: /Watch Video/ }),
+    ).toHaveAttribute("href", "https://www.youtube.com/watch?v=0UU6GR1JHks");
   });
 
-  test("hero slider auto-advances and the pause button stops it", async ({
+  test("hero slider auto-advances, pauses on hover, and has no pause button", async ({
     page,
   }) => {
     test.setTimeout(60_000);
@@ -67,12 +64,12 @@ test.describe("Home", () => {
       timeout: 12_000,
     });
 
-    await hero.getByRole("button", { name: "Pause slideshow" }).click();
-    await page.mouse.move(5, 5);
-    await page.locator("body").focus();
     await expect(
-      hero.getByRole("button", { name: "Play slideshow" }),
-    ).toBeVisible();
+      hero.getByRole("button", { name: /Pause|Play slideshow/ }),
+    ).toHaveCount(0);
+
+    // Hovering the hero pauses it.
+    await hero.hover();
     const current = () =>
       hero
         .locator('[aria-label^="Show slide"][aria-current="true"]')
@@ -80,6 +77,49 @@ test.describe("Home", () => {
     const pausedOn = await current();
     await page.waitForTimeout(8_500); // longer than one interval
     expect(await current()).toBe(pausedOn);
+  });
+
+  test("hero shows previous/next arrows on hover (desktop)", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "arrows are desktop-only, like the original");
+    await gotoReady(page, "/");
+    const hero = page.getByRole("region", { name: "Bread of Hope highlights" });
+    const next = hero.getByRole("button", { name: "Next slide" });
+    const prev = hero.getByRole("button", { name: "Previous slide" });
+    const dot = (n: number) =>
+      hero.getByRole("button", { name: new RegExp(`Show slide ${n}`) });
+    await page.mouse.move(5, 5);
+    await expect(next).toHaveCSS("opacity", "0");
+    await hero.hover();
+    await expect(next).toHaveCSS("opacity", "1");
+    await next.click();
+    await expect(dot(2)).toHaveAttribute("aria-current", "true");
+    await prev.click();
+    await prev.click();
+    await expect(dot(3)).toHaveAttribute("aria-current", "true");
+  });
+
+  test("testimonials show one quote at a time with prev/next", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/");
+    const slider = page.getByRole("region", { name: "Testimonials" });
+    const slides = slider.locator("[aria-roledescription=slide]");
+    const visible = slider.locator("[aria-roledescription=slide]:not([inert])");
+    await expect(slides).toHaveCount(3);
+    await expect(visible).toHaveCount(1);
+    await expect(visible).toHaveAttribute("aria-label", "1 of 3");
+    await slider.getByRole("button", { name: "Next testimonial" }).click();
+    await expect(visible).toHaveAttribute("aria-label", "2 of 3");
+    const prev = slider.getByRole("button", { name: "Previous testimonial" });
+    await prev.click();
+    await prev.click();
+    await expect(visible).toHaveAttribute("aria-label", "3 of 3");
+    await expect(
+      page.getByRole("link", { name: "View all feedbacks" }),
+    ).toHaveAttribute("href", "/impact");
   });
 
   test("stats row matches the original (campaigns, funds, children, volunteers)", async ({
@@ -110,28 +150,37 @@ test.describe("Home", () => {
   test("quick donate builds the right /donate link", async ({ page }) => {
     await gotoReady(page, "/");
     const give = page.locator("#give");
-    const cta = give.getByRole("link", { name: /^Give \$/ });
+    const cta = give.getByRole("link", { name: /^Donate \$/ });
+    const amount = give.getByLabel("Donation amount in US dollars");
+    // Like the original: $100 pre-selected.
+    await expect(amount).toHaveValue("100.00");
     await expect(cta).toHaveAttribute(
       "href",
-      "/donate?campaign=support-all-our-programs&amount=25&frequency=once",
+      "/donate?campaign=support-all-our-programs&amount=100&frequency=once",
     );
 
-    await give.getByText("Monthly", { exact: true }).click();
-    await give.getByText("$100", { exact: true }).click();
-    await expect(cta).toHaveText("Give $100 a month");
-    await expect(cta).toHaveAttribute("href", /amount=100&frequency=monthly/);
+    await give.getByText("$25.00", { exact: true }).click();
+    await give.getByLabel("Make it monthly").check();
+    await expect(amount).toHaveValue("25.00");
+    await expect(cta).toHaveText("Donate $25 a month");
+    await expect(cta).toHaveAttribute("href", /amount=25&frequency=monthly/);
 
-    await give.getByText("Other", { exact: true }).click();
-    const custom = give.getByLabel("Custom amount in US dollars");
-    await custom.fill("3"); // below the $5 minimum
+    // Custom amount: typing in the box selects "Custom amount".
+    await give.getByText("Custom amount", { exact: true }).click();
+    await expect(amount).toBeFocused();
+    await amount.fill("3"); // below the $5 minimum
     await expect(give.getByText("Enter an amount")).toHaveAttribute(
       "aria-disabled",
       "true",
     );
-    await custom.fill("40");
+    await expect(give.getByText(/Minimum donation is \$5/)).toBeVisible();
+    await amount.fill("40");
     await expect(
-      give.getByRole("link", { name: "Give $40 a month" }),
+      give.getByRole("link", { name: "Donate $40 a month" }),
     ).toHaveAttribute("href", /amount=40/);
+    // Typing a level's amount re-selects that level.
+    await amount.fill("50");
+    await expect(give.getByRole("radio", { name: "$50.00" })).toBeChecked();
   });
 
   test("nothing runs off the screen on phones", async ({ page, isMobile }) => {

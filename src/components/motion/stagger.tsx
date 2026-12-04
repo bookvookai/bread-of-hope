@@ -47,7 +47,13 @@ export function StaggerItem({
   ...props
 }: StaggerItemProps) {
   return (
-    <Tag data-reveal="up" className={className} {...props}>
+    <Tag
+      data-reveal="up"
+      // RevealObserver may mark it (data-revealed) before hydration.
+      suppressHydrationWarning
+      className={className}
+      {...props}
+    >
       {children}
     </Tag>
   );

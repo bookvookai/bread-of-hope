@@ -41,6 +41,7 @@ export function ProgressBar({
     >
       <div
         data-reveal="bar"
+        suppressHydrationWarning
         className={cn("h-full origin-left rounded-pill", fills[tone])}
         style={{ width: `${pct}%` }}
       />

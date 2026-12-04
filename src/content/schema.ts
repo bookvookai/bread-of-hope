@@ -311,6 +311,8 @@ export const campaign = z
     status: z.enum(["draft", "active", "closed", "archived"]),
     programme: slug.optional(),
     categories: z.array(z.string()).default([]),
+    /** Card colour (the original's per-campaign "give colour"): tag, image rule and progress. */
+    accent: z.enum(["red", "orange", "green", "gold"]).default("orange"),
     summary: z.string(),
     body: richText,
     heroImage: mediaRef,
@@ -637,19 +639,38 @@ export const homePage = z.object({
   }),
   stats: sectionCopy,
   whatWeDo: sectionCopy,
+  /** The original "Who We Serve" block: photo collage, two icon features, a checklist. */
   whoWeServe: z.object({
     eyebrow: z.string(),
     heading: z.string(),
     body: z.string(),
     image: mediaRef,
-    items: z.array(
-      z.object({ title: z.string(), body: z.string(), icon: z.string() }),
-    ),
+    features: z
+      .array(
+        z.object({
+          title: z.string(),
+          /** Original theme line icon (see components/icons/theme-icons). */
+          themeIcon: z.enum([
+            "volunteer",
+            "solidarity",
+            "fruit",
+            "mission",
+            "crowdfunding",
+            "thumbsUp",
+          ]),
+          tone: z.enum(["teal", "violet"]),
+        }),
+      )
+      .max(2),
+    points: z.array(z.string()).max(4),
     cta: link,
   }),
+  /** The original "Become a Hope Giver" block: form on the left, photo + progress on the right. */
   giving: z.object({
     eyebrow: z.string(),
     heading: z.string(),
+    /** Heading over the photo ("Help us serve more children"). */
+    imageHeading: z.string(),
     body: z.string(),
     /** Campaign the quick-donate block gives to. */
     campaign: slug,

@@ -38,13 +38,23 @@ export async function offscreenText(page: Page) {
   });
 }
 
-/** Serious/critical axe violations (WCAG 2.2 AA), with reveals settled. */
+/**
+ * Serious/critical axe violations (WCAG 2.2 AA), with motion settled: reveals
+ * shown, and CSS animations (grid fade-ins, hero text, counters' pop-ins) jumped
+ * to their end state, so contrast isn't measured on half-faded text.
+ */
 export async function seriousViolations(page: Page) {
   const { default: AxeBuilder } = await import("@axe-core/playwright");
   await page.addStyleTag({
     content:
-      "[data-reveal]{opacity:1!important;translate:none!important;transform:none!important;transition:none!important}",
+      "[data-reveal]{opacity:1!important;translate:none!important;transform:none!important;transition:none!important}" +
+      "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important}",
   });
+  // Let the styles apply before scanning.
+  await page.evaluate(
+    () =>
+      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
   const r = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .exclude("[data-base-ui-focus-guard]")

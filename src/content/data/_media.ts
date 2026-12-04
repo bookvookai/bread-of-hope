@@ -22,7 +22,7 @@ export const cardImg = (
   slot: string,
   alt: string,
   brief?: string,
-  aspect: "3/2" | "4/3" = "3/2",
+  aspect: "3/2" | "4/3" | "4/5" = "3/2",
 ): MediaRef => ({
   slot,
   alt,
