@@ -125,9 +125,21 @@ Read first: `getting-started/project-structure.md`, `server-and-client-component
   - each slot was mapped from its place on the live page (`docs/audit/legacy-image-mapping.json`)
   - **105 of 114 slots now have real photos** plus 7 programme video posters, and the real Bread of Hope logo (header; on a white badge in the footer, because the old site has no white version)
   - every file is tagged `origin`: live (68), picked (21), **stock (9)** or **confirm (6)**. `content:check` warns about stock/confirm; `ASSETS-NEEDED.md` shows the status per slot
-- [ ] Remaining 9 slots: dark/white logo, 5 campaign gallery photos, Michael Okojie portrait, Greene County Libraries logo, Impact report cover
-- [ ] Google Drive folder from the client (images + documentation): not yet accessible (private; the connected Drive account can't see it). Import its photos as `supplied`, overriding legacy ones where better
-- [ ] Before launch: replace the 9 stock photos (HopeFull, Hope for Learning, Breakfast and a Book event) and confirm origin/consent for the 6 flagged (Hope Meal, Feed a Child, Hamza/Favor portraits, Nutrition4Winners logo); confirm consent for identifiable children
+- [x] **Client Google Drive archive imported (4 Dec 2026).** It's a backup of the old `wp-content/uploads` (2,350 files, 267 originals). From it:
+  - the **white logo** (footer + share image), **favicon / app icons** generated from the real logo mark
+  - the HopeFull logo and mark, and the Spherion partner logo (new partner, `TODO(client)`)
+  - 14 real photos that fill gaps and replace stock or uncertain ones (Feed a Child, Hope Meal, Hope for Learning, Breakfast and a Book)
+  - the 2022/23 donor brochure, used as the Impact report cover
+  - Findings from the brochure are in `docs/client-docs/README.md`: founded 2022, 2022/23 figures, giving tiers, Venmo/PayPal
+  - **113 of 115 slots filled**
+- [ ] Still missing: Michael Okojie portrait, Greene County Libraries logo (not on the old site or in the Drive)
+- [ ] Before launch: replace the 5 remaining stock photos (all HopeFull, Dayton); confirm the 3 flagged (Hamza/Favor portraits, Nutrition4Winners logo); confirm consent for identifiable children
+- [x] **Performance pass (4 Dec 2026).** "The site feels slow" was mostly the **dev server**: `next dev` responds in 0.7–6 s per page versus 10–40 ms for the production build. Real production costs, found by profiling at 4× slower CPU, and fixed:
+  - **Motion was bundled into every page** (the build tool packed it into the same shared file as the footer newsletter form). Scroll reveals now use CSS + **one** shared IntersectionObserver (`RevealObserver`); CountUp and ProgressBar no longer use an animation library; the filter grid uses a CSS fade. JS on every page dropped **866 KB → 718 KB**
+  - removed expensive GPU effects: `backdrop-blur` on the sticky header and badges, `mix-blend-multiply` on the hero (the hidden slides are also now `invisible`), infinite `animate-ping` on video buttons, and `mask-image` on the marquees (replaced with static gradient overlays)
+  - video dialogs and the mobile menu drawer **load their code only when opened**
+  - result: Home janky scroll frames 14% → about 7%, painting −45%, layer work −50%; Home LCP 0.46 s (mobile 4G); 227 tests passing
+  - Remaining cost is mostly React/Next start-up (~450 KB of framework code)
 
 ### P0.7 Core components (`src/components/ui`, `layout`, `sections`, `cards`)
 - [x] Button (`primary`, `donate` with heart, `secondary`, `dark`, `outline`, `light`, `outline-light`, `ghost`, `link`; sm/md/lg/icon; renders a Link or button), Badge, Icon (curated lucide registry for content-driven icons)

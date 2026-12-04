@@ -90,8 +90,11 @@ test.describe("global shell", () => {
     const img = await request.get(new URL(og!).pathname);
     expect(img.status()).toBe(200);
     expect(img.headers()["content-type"]).toContain("image/png");
-    const icon = await request.get("/icon.svg");
-    expect(icon.status()).toBe(200);
+    // Real Bread of Hope mark: favicon, app icon and Apple touch icon.
+    for (const path of ["/favicon.ico", "/icon.png", "/apple-icon.png"]) {
+      const icon = await request.get(path);
+      expect(icon.status(), path).toBe(200);
+    }
   });
 
   test("shell pages have no serious accessibility violations", async ({

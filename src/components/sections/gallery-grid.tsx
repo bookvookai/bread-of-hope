@@ -80,7 +80,7 @@ export function GalleryGrid({ albums, sources }: GalleryGridProps) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="grid size-10 shrink-0 place-items-center rounded-pill bg-white/15 backdrop-blur-md transition-colors group-hover:bg-amber group-hover:text-ink"
+                  className="grid size-10 shrink-0 place-items-center rounded-pill bg-ink/45 transition-colors group-hover:bg-amber group-hover:text-ink"
                 >
                   <Expand className="size-4" />
                 </span>

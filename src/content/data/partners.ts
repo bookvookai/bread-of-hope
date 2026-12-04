@@ -97,4 +97,23 @@ export const partners: z.input<typeof partner>[] = [
       },
     ],
   },
+  {
+    slug: "spherion",
+    name: "Spherion Staffing & Recruiting",
+    logo: logoImg(
+      "partner.spherion.logo",
+      "Spherion Staffing & Recruiting logo",
+    ),
+    url: "https://www.spherion.com/",
+    description:
+      "Corporate supporter (logo found in the Bread of Hope media archive).",
+    tier: "corporate",
+    order: 7,
+    todos: [
+      {
+        field: "partner",
+        note: "Found in the client's Drive archive (2024/05), not on the live site. Confirm Spherion is a current supporter and which office/franchise.",
+      },
+    ],
+  },
 ];

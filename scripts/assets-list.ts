@@ -52,7 +52,7 @@ const lines: string[] = [
   "",
   `**${have} of ${unique.size}** image slots have a real file. The rest render as branded placeholders.`,
   "",
-  `Status key: ✅ old site = same photo in the same place on breadhopelife.org (${count("live")}) · 🟡 picked = an old-site photo chosen for a slot that had none (${count("pick")}) · 🟠 stock = Unsplash/Pixabay photo the old site used; replace with a real one if possible (${count("stock")}) · 🔴 confirm = origin or consent needs checking before launch (${count("check")}) · ⬜ = still needed. Supplied files override any of these.`,
+  `Status key: ✅ old site = same photo in the same place on breadhopelife.org (${count("live")}) · 🟡 picked = an old-site photo chosen for a slot that had none (${count("pick")}) · 🟠 stock = Unsplash/Pixabay photo the old site used; replace with a real one if possible (${count("stock")}) · 🔴 confirm = origin or consent needs checking before launch (${count("check")}) · ✅ supplied = from the client's Google Drive archive (${count("supplied")}) · ⬜ = still needed.`,
   "",
   "**For every photo:** highest resolution available (at least the minimum width below), no filters or text baked in, EXIF/GPS location data removed, and **written consent for any identifiable child** (see REBUILD-PLAN §10 Q7). Logos: SVG preferred, otherwise transparent PNG.",
   "",

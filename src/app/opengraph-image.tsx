@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { OgMark, ogFonts } from "@/lib/og";
+import { ogFonts, ogLogoWhite } from "@/lib/og";
 
 export const alt = "Bread of Hope: feeding the body, soul, and spirit";
 export const size = { width: 1200, height: 630 };
@@ -10,6 +10,7 @@ export const contentType = "image/png";
  * Placeholder until real photography exists (P9 can add a photo variant).
  */
 export default async function OpengraphImage() {
+  const logo = await ogLogoWhite();
   return new ImageResponse(
     <div
       style={{
@@ -36,20 +37,8 @@ export default async function OpengraphImage() {
           border: "64px solid rgba(19,137,153,0.35)",
         }}
       />
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <OgMark size={72} />
-        <div
-          style={{
-            display: "flex",
-            fontSize: 40,
-            fontWeight: 800,
-            letterSpacing: -1,
-          }}
-        >
-          Bread <span style={{ color: "#F0AB24", margin: "0 12px" }}>of</span>{" "}
-          Hope
-        </div>
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse (Satori) renders plain <img> */}
+      <img src={logo} width={290} height={120} alt="" />
       <div
         style={{
           display: "flex",

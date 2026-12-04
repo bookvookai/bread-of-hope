@@ -23,7 +23,7 @@ export function FocusAreas({ areas }: { areas: FocusArea[] }) {
               imgClassName="transition-transform duration-700 ease-out-expo group-hover:scale-105"
             />
             <span className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/35 to-ink/5" />
-            <span className="absolute top-5 left-5 grid size-12 place-items-center rounded-2xl bg-white/15 text-amber backdrop-blur-md">
+            <span className="absolute top-5 left-5 grid size-12 place-items-center rounded-2xl bg-ink/45 text-amber">
               <Icon name={area.icon} className="size-6" />
             </span>
             {area.href && (

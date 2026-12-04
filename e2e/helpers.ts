@@ -12,7 +12,8 @@ export async function gotoReady(page: Page, path: string) {
 /** Text elements extending past the viewport (carousels, marquees, decoration excluded). */
 export async function offscreenText(page: Page) {
   await page.addStyleTag({
-    content: "[data-reveal]{opacity:1!important;transform:none!important}",
+    content:
+      "[data-reveal]{opacity:1!important;translate:none!important;transform:none!important;transition:none!important}",
   });
   return page.evaluate(() => {
     const w = document.documentElement.clientWidth;
@@ -41,7 +42,8 @@ export async function offscreenText(page: Page) {
 export async function seriousViolations(page: Page) {
   const { default: AxeBuilder } = await import("@axe-core/playwright");
   await page.addStyleTag({
-    content: "[data-reveal]{opacity:1!important;transform:none!important}",
+    content:
+      "[data-reveal]{opacity:1!important;translate:none!important;transform:none!important;transition:none!important}",
   });
   const r = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

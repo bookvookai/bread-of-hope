@@ -1,7 +1,3 @@
-"use client";
-
-import { m } from "motion/react";
-import { duration, ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type ProgressBarProps = {
@@ -18,7 +14,7 @@ type ProgressBarProps = {
 
 const fills = { red: "bg-red", teal: "bg-teal", amber: "bg-amber" } as const;
 
-/** Fundraising progress. Fills when scrolled into view; caps visually at 100%. */
+/** Fundraising progress. Fills when scrolled into view (CSS, see [data-reveal="bar"]); caps at 100%. */
 export function ProgressBar({
   value,
   max,
@@ -43,14 +39,10 @@ export function ProgressBar({
         className,
       )}
     >
-      <m.div
-        data-reveal=""
+      <div
+        data-reveal="bar"
         className={cn("h-full origin-left rounded-pill", fills[tone])}
         style={{ width: `${pct}%` }}
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true, amount: 0.8 }}
-        transition={{ duration: duration.slow * 1.5, ease: ease.outExpo }}
       />
     </div>
   );

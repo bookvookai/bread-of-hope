@@ -17,6 +17,8 @@ type MarqueeProps = {
   /** Show the pause/play control (required by WCAG 2.2.2 for informative content). */
   showControl?: boolean;
   controlTone?: "light" | "dark";
+  /** Soft edge fade, drawn with static gradient overlays (cheap). Match the section background. */
+  fade?: "none" | "white";
 };
 
 /**
@@ -33,6 +35,7 @@ export function Marquee({
   className,
   showControl = true,
   controlTone = "light",
+  fade = "none",
 }: MarqueeProps) {
   const [paused, setPaused] = useState(false);
 
@@ -48,14 +51,13 @@ export function Marquee({
         {
           "--marquee-duration": `${duration}s`,
           "--marquee-gap": gap,
-          maskImage:
-            "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
         } as React.CSSProperties
       }
     >
       <div
         className={cn(
-          "flex w-max shrink-0 animate-marquee motion-reduce:animate-none",
+          // Own GPU layer; no mask-image (masks force a repaint every frame).
+          "flex w-max shrink-0 animate-marquee will-change-transform motion-reduce:animate-none",
           "group-focus-within/marquee:[animation-play-state:paused] group-hover/marquee:[animation-play-state:paused]",
           reverse && "[animation-direction:reverse]",
           paused && "[animation-play-state:paused]!",
@@ -74,6 +76,18 @@ export function Marquee({
           {children}
         </div>
       </div>
+      {fade === "white" && (
+        <>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-linear-to-r from-white to-transparent"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-linear-to-l from-white to-transparent"
+          />
+        </>
+      )}
       {showControl && (
         <button
           type="button"
@@ -83,7 +97,7 @@ export function Marquee({
           }
           aria-pressed={paused}
           className={cn(
-            "absolute right-1 bottom-1 grid size-7 place-items-center rounded-pill opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 motion-reduce:hidden",
+            "absolute right-1 bottom-1 z-20 grid size-7 place-items-center rounded-pill opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 motion-reduce:hidden",
             controlTone === "light"
               ? "bg-white/90 text-ink shadow-card"
               : "bg-white/15 text-white",

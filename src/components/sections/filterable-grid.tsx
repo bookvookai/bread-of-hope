@@ -1,10 +1,8 @@
 "use client";
 
-import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { duration, ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type FilterOption = { value: string; label: string; count: number };
@@ -27,7 +25,7 @@ type FilterableGridProps = {
 };
 
 /**
- * Category chips + animated grid. Filtering reads `?category=` on the client
+ * Category chips + grid (items fade/scale in via CSS when the filter changes). Filtering reads `?category=` on the client
  * (inside Suspense, so the page itself stays static); the server-rendered
  * fallback shows everything, so content is never hidden without JS.
  */
@@ -139,20 +137,15 @@ function GridView({
             gridClassName,
           )}
         >
-          <AnimatePresence mode="popLayout" initial={false}>
-            {visible.map((item) => (
-              <m.li
-                key={item.id}
-                layout
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: duration.base, ease: ease.outExpo }}
-              >
-                {item.node}
-              </m.li>
-            ))}
-          </AnimatePresence>
+          {visible.map((item) => (
+            // CSS fade/scale-in when items appear after a filter change (no animation library).
+            <li
+              key={item.id}
+              className="animate-[grid-in_450ms_var(--ease-out-expo)_both]"
+            >
+              {item.node}
+            </li>
+          ))}
         </ul>
       ) : (
         <p className="rounded-card bg-mist p-8 text-lead text-muted">

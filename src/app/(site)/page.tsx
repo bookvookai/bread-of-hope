@@ -262,7 +262,12 @@ export default async function HomePage() {
             <p className="mb-8 text-center font-display text-eyebrow font-bold text-muted uppercase">
               {page.supporters.heading}
             </p>
-            <Marquee label={page.supporters.heading} duration={32} gap="1.5rem">
+            <Marquee
+              label={page.supporters.heading}
+              fade="white"
+              duration={32}
+              gap="1.5rem"
+            >
               {partners.map((p) => (
                 <div
                   key={p.slug}

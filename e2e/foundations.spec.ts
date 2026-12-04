@@ -44,7 +44,8 @@ test.describe("Phase 0 foundations", () => {
     // Measure the settled state: a reveal caught mid-fade has partial opacity,
     // which axe would report as low contrast.
     await page.addStyleTag({
-      content: "[data-reveal]{opacity:1!important;transform:none!important}",
+      content:
+        "[data-reveal]{opacity:1!important;translate:none!important;transform:none!important;transition:none!important}",
     });
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

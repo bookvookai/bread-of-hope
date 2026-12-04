@@ -1,6 +1,5 @@
 "use client";
 
-import { animate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { formatNumber } from "@/lib/utils";
 
@@ -13,10 +12,12 @@ type CountUpProps = {
   className?: string;
 };
 
+const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - 2 ** (-10 * t));
+
 /**
- * Counts from 0 to `value` when scrolled into view.
- * The final value is server-rendered (SEO, no-JS) and exposed to assistive
- * tech via a visually hidden copy, so screen readers never hear the count.
+ * Counts from 0 to `value` when scrolled into view (requestAnimationFrame,
+ * no animation library). The final value is server-rendered (SEO, no-JS) and
+ * exposed to assistive tech via a visually hidden copy.
  */
 export function CountUp({
   value,
@@ -26,30 +27,39 @@ export function CountUp({
   className,
 }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const reduce = useReducedMotion();
   const final = `${prefix}${formatNumber(value)}${suffix}`;
-
-  // Before it's seen, show the start value (only once JS is running).
-  useEffect(() => {
-    if (reduce || !ref.current || inView) return;
-    ref.current.textContent = `${prefix}0${suffix}`;
-    // Only on mount; later changes are handled by the animation effect.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !inView || reduce) return;
-    const controls = animate(0, value, {
-      duration,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => {
-        el.textContent = `${prefix}${formatNumber(Math.round(v))}${suffix}`;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const render = (n: number) =>
+      (el.textContent = `${prefix}${formatNumber(Math.round(n))}${suffix}`);
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) return; // already visible on load: keep final value
+    render(0);
+    let frame = 0;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / (duration * 1000));
+          render(value * easeOutExpo(t));
+          if (t < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
       },
-    });
-    return () => controls.stop();
-  }, [inView, reduce, value, prefix, suffix, duration]);
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(frame);
+      el.textContent = final;
+    };
+  }, [value, prefix, suffix, duration, final]);
 
   return (
     <span className={className}>

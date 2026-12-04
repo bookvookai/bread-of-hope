@@ -5,7 +5,8 @@ import { expect, test, type Page } from "@playwright/test";
 const seriousViolations = async (page: Page) => {
   // Settle scroll-reveal animations so contrast is measured on final colours.
   await page.addStyleTag({
-    content: "[data-reveal]{opacity:1!important;transform:none!important}",
+    content:
+      "[data-reveal]{opacity:1!important;translate:none!important;transform:none!important;transition:none!important}",
   });
   const r = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
@@ -180,7 +181,8 @@ test.describe("Phase 2 pages", () => {
     ]) {
       await gotoReady(page, path);
       await page.addStyleTag({
-        content: "[data-reveal]{opacity:1!important;transform:none!important}",
+        content:
+          "[data-reveal]{opacity:1!important;translate:none!important;transform:none!important;transition:none!important}",
       });
       // body has overflow-x: clip, so check content directly: no visible text may
       // extend past the viewport (carousels, marquees and decoration excluded).

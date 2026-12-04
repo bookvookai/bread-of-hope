@@ -1,6 +1,13 @@
 "use client";
 
-import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
+import {
+  LazyMotion,
+  domAnimation,
+  m,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +18,7 @@ type ParallaxProps = {
   className?: string;
 };
 
-/** Subtle vertical parallax for decorative imagery. Disabled for reduced motion. */
+/** Subtle vertical parallax for decorative imagery. Disabled for reduced motion. Loads Motion locally. */
 export function Parallax({
   children,
   distance = 40,
@@ -26,13 +33,12 @@ export function Parallax({
   const y = useTransform(scrollYProgress, [0, 1], [-distance, distance]);
 
   return (
-    <div ref={ref} className={cn("overflow-hidden", className)}>
-      <m.div
-        style={{ y: reduce ? 0 : y }}
-        className="h-full w-full will-change-transform"
-      >
-        {children}
-      </m.div>
-    </div>
+    <LazyMotion features={domAnimation} strict>
+      <div ref={ref} className={cn("overflow-hidden", className)}>
+        <m.div style={{ y: reduce ? 0 : y }} className="h-full w-full">
+          {children}
+        </m.div>
+      </div>
+    </LazyMotion>
   );
 }

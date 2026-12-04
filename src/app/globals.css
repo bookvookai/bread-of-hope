@@ -205,6 +205,58 @@
   animation: 260ms var(--ease-out-expo) 80ms both vt-fade-up;
 }
 
+/* ------------------------------------------------------------------ */
+/* Scroll reveals (see <Reveal>, <Stagger>, <RevealObserver>)          */
+/* CSS-only animation; one shared IntersectionObserver adds            */
+/* [data-revealed]. Without JS a <noscript> rule shows everything.     */
+/* ------------------------------------------------------------------ */
+
+[data-reveal] {
+  transition:
+    opacity 800ms var(--ease-out-expo),
+    translate 800ms var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal]:not([data-revealed]) {
+  opacity: 0;
+}
+[data-reveal="up"]:not([data-revealed]) {
+  translate: 0 24px;
+}
+[data-reveal="down"]:not([data-revealed]) {
+  translate: 0 -24px;
+}
+[data-reveal="left"]:not([data-revealed]) {
+  translate: 24px 0;
+}
+[data-reveal="right"]:not([data-revealed]) {
+  translate: -24px 0;
+}
+/* Progress bars fill instead of fading. */
+[data-reveal="bar"] {
+  transition: transform 1200ms var(--ease-out-expo);
+}
+[data-reveal="bar"]:not([data-revealed]) {
+  opacity: 1;
+  transform: scaleX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Filter grids: items appearing after a category change. */
+@keyframes grid-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
 /* Home hero: slide text rising in when a slide becomes active. */
 @keyframes hero-rise {
   from {

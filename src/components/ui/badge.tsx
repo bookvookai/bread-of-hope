@@ -12,7 +12,7 @@ export const badgeVariants = cva(
         violet: "bg-violet-soft text-violet-strong",
         neutral: "bg-mist text-muted",
         solid: "bg-ink text-white",
-        glass: "bg-ink/55 text-white ring-1 ring-white/20 backdrop-blur-md",
+        glass: "bg-ink/65 text-white ring-1 ring-white/20",
       },
       size: {
         sm: "h-6 px-2.5 text-xs",

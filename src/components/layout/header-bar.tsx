@@ -22,7 +22,7 @@ export function HeaderBar({ children }: { children: React.ReactNode }) {
       className={cn(
         "group/header sticky top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-300",
         scrolled
-          ? "border-transparent bg-white/90 shadow-card backdrop-blur-xl"
+          ? "border-transparent bg-white shadow-card"
           : "border-line bg-white",
       )}
     >

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { HydrationMarker } from "@/components/hydration-marker";
-import { MotionProvider } from "@/components/motion/motion-provider";
+import { RevealObserver } from "@/components/motion/reveal-observer";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -57,11 +57,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Without JS, scroll-reveal content must still be visible. */}
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;translate:none!important;transform:none!important}`}</style>
         </noscript>
       </head>
       <body className="flex min-h-dvh flex-col">
-        <MotionProvider>{children}</MotionProvider>
+        {children}
+        <RevealObserver />
         <HydrationMarker />
       </body>
     </html>

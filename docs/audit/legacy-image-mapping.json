@@ -1,5 +1,5 @@
 {
-  "_legend": "source: live = same photo in the same place on breadhopelife.org; pick = chosen by Claude from the site's own photos (slot had no live equivalent); stock = Unsplash/Pixabay stock used on the live site; check = live-site photo whose origin/consent should be confirmed",
+  "_legend": "source: live = same photo in the same place on breadhopelife.org; pick = chosen by Claude from the site's own photos (slot had no live equivalent); stock = Unsplash/Pixabay stock used on the live site; check = live-site photo whose origin/consent should be confirmed; supplied = from the client's Google Drive archive (4 Dec 2026)",
   "home.hero.1": [
     "revslider__slider-1__slider-5.jpg",
     "live"
@@ -149,36 +149,36 @@
     "live"
   ],
   "programme.hope-meal-initiative.gallery-1": [
-    "2024__04__WhatsApp-Image-2023-04-22-at-9.51.18-AM.jpeg",
-    "check"
+    "2021__04__IMG_8887-scaled.jpg",
+    "supplied"
   ],
   "programme.hope-meal-initiative.gallery-2": [
-    "2024__04__WhatsApp-Image-2023-04-21-at-11.42.36-AM.jpeg",
-    "check"
+    "2024__04__WhatsApp-Image-2022-12-13-at-11.15.58-PM-1.jpeg",
+    "supplied"
   ],
   "programme.hope-meal-initiative.gallery-3": [
     "2024__04__IMG-20221007-WA0024.jpg",
     "live"
   ],
   "programme.hope-meal-initiative.video-poster": [
-    "2024__04__WhatsApp-Image-2023-04-11-at-10.04.58-AM.jpeg",
-    "check"
+    "2024__04__WhatsApp-Image-2022-12-13-at-11.16.11-PM.jpeg",
+    "supplied"
   ],
   "programme.hope-for-learning.hero": [
     "2021__04__IMG-20221113-WA0021.jpg",
     "live"
   ],
   "programme.hope-for-learning.gallery-1": [
-    "2021__04__fatima-yusuf-0sljWIZH4IQ-unsplash.jpg",
-    "stock"
+    "2024__04__WhatsApp-Image-2023-09-29-at-6.37.26-PM.jpeg",
+    "supplied"
   ],
   "programme.hope-for-learning.gallery-2": [
-    "2021__04__emmanuel-ikwuegbu-Z-KCM4gK8C8-unsplash.jpg",
-    "stock"
+    "2024__04__WhatsApp-Image-2023-09-29-at-6.37.24-PM-1.jpeg",
+    "supplied"
   ],
   "programme.hope-for-learning.gallery-3": [
-    "2021__04__emmanuel-ikwuegbu-h5xEHzfepNk-unsplash.jpg",
-    "stock"
+    "2024__04__WhatsApp-Image-2023-09-29-at-6.37.25-PM-1.jpeg",
+    "supplied"
   ],
   "programme.hope-for-learning.video-poster": [
     "2021__04__IMG-20221121-WA0790.jpg",
@@ -237,8 +237,8 @@
     "live"
   ],
   "campaign.feed-a-child.hero": [
-    "2024__04__WhatsApp-Image-2023-04-22-at-9.51.18-AM.jpeg",
-    "check"
+    "2021__04__IMG_8902-scaled.jpg",
+    "supplied"
   ],
   "campaign.off-the-street-back-to-school.hero": [
     "2024__04__IMG_20220517_123505_617.webp",
@@ -269,8 +269,8 @@
     "live"
   ],
   "event.breakfast-and-a-book-2024.image": [
-    "2021__04__md-duran-4k6kHq3k_rM-unsplash.jpg",
-    "stock"
+    "2024__05__WhatsApp-Image-2024-06-22-at-1.40.40-PM.jpeg",
+    "live"
   ],
   "event.innovatex-2024.image": [
     "2024__05__438088127_754714373482136_3837148593685547593_n.jpg",
@@ -447,5 +447,37 @@
   "site.logo.light": [
     "2021__08__Bread-of-Hope-logo-light-mode.png",
     "live"
+  ],
+  "site.logo.dark": [
+    "2024__04__BH_horiz.png",
+    "supplied"
+  ],
+  "campaign.feed-a-child.gallery-1": [
+    "2024__04__WhatsApp-Image-2022-12-13-at-11.15.58-PM-1.jpeg",
+    "supplied"
+  ],
+  "campaign.feed-a-child.gallery-2": [
+    "2021__04__IMG_8603-Copy-scaled.jpg",
+    "supplied"
+  ],
+  "campaign.help-us-build-the-hopefull-app.gallery-1": [
+    "2022__08__HopeFull-Logo_pattern-copy-5-scaled.jpg",
+    "supplied"
+  ],
+  "campaign.help-us-build-the-hopefull-app.gallery-2": [
+    "2022__08__HopeFull-Logo_icon-whitw-scaled.jpg",
+    "supplied"
+  ],
+  "campaign.breakfast-and-a-book-summer-program.gallery-2": [
+    "2024__04__IMG-20221007-WA0019.jpg",
+    "supplied"
+  ],
+  "page.impact.report-cover": [
+    "2024__05__1.png",
+    "supplied"
+  ],
+  "partner.spherion.logo": [
+    "2024__05__Untitled-design-18.png",
+    "supplied"
   ]
 }

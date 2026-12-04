@@ -1,8 +1,7 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import { Pause, Play } from "lucide-react";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, useSyncExternalStore } from "react";
 import { Container } from "@/components/layout/container";
 import { MediaImage } from "@/components/media/media-image";
 import { Button } from "@/components/ui/button";
@@ -26,6 +25,21 @@ type Hero = Pages["home"]["hero"];
  *   region only announces changes the visitor makes (not auto-rotation).
  * - One stable <h1> (slide 1); the other slides use <h2>.
  */
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+const subscribeReducedMotion = (onChange: () => void) => {
+  const mq = window.matchMedia(reducedMotionQuery);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+/** prefers-reduced-motion without pulling an animation library onto the page. */
+function useReducedMotion() {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(reducedMotionQuery).matches,
+    () => false,
+  );
+}
+
 export function HeroSlider({ hero }: { hero: Hero }) {
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
@@ -79,11 +93,12 @@ export function HeroSlider({ hero }: { hero: Hero }) {
               inert={!active}
               data-active={active || undefined}
               className={cn(
-                "group/slide absolute inset-0 transition-opacity duration-1000 ease-out-expo",
-                active ? "z-10 opacity-100" : "z-0 opacity-0",
+                // Inactive slides end up `invisible`, so the browser stops compositing them.
+                "group/slide absolute inset-0 transition-[opacity,visibility] duration-1000 ease-out-expo",
+                active ? "visible z-10 opacity-100" : "invisible z-0 opacity-0",
               )}
             >
-              {/* Background photo with the original's teal duotone treatment */}
+              {/* Background photo with the original's teal tint (plain overlay: blend modes are expensive to animate) */}
               <div
                 className={cn(
                   "absolute inset-0 transition-transform ease-linear",
@@ -101,7 +116,7 @@ export function HeroSlider({ hero }: { hero: Hero }) {
               </div>
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-teal-strong/70 mix-blend-multiply"
+                className="absolute inset-0 bg-teal-deep/60"
               />
               <div
                 aria-hidden="true"
