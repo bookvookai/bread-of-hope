@@ -101,15 +101,15 @@ export function HeroSlider({ hero }: { hero: Hero }) {
               </div>
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-teal-deep/80 mix-blend-multiply"
+                className="absolute inset-0 bg-teal-strong/70 mix-blend-multiply"
               />
               <div
                 aria-hidden="true"
                 className={cn(
                   "absolute inset-0",
                   slide.layout === "spark"
-                    ? "bg-radial from-pine-deep/30 to-pine-deep/75"
-                    : "bg-linear-to-r from-pine-deep/85 via-pine-deep/45 to-transparent",
+                    ? "bg-radial from-pine-deep/10 to-pine-deep/55"
+                    : "bg-linear-to-r from-pine-deep/70 via-pine-deep/25 to-transparent",
                 )}
               />
 

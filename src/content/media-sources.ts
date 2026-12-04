@@ -11,8 +11,13 @@
  *      e.g. programme.hopetour.hero → /public/images/programme/hopetour/hero.jpg
  *   3. Add an entry below. Run `bun run assets:list` to update docs/ASSETS-NEEDED.md.
  *
+ * Photos imported from the old site live in media-sources.generated.ts
+ * (scripts/import-legacy-images.mjs); anything added to `supplied` wins.
+ *
  * Phase 8 replaces this file with Sanity image assets.
  */
+import { legacyMediaSources } from "./media-sources.generated";
+
 export type MediaSource = {
   src: string;
   width: number;
@@ -20,8 +25,21 @@ export type MediaSource = {
   credit?: string;
   /** Consent for identifiable children confirmed (§10 Q7). */
   consent?: boolean;
+  /**
+   * Where the file came from: "live" (same place on the old site), "pick"
+   * (old-site photo chosen for this slot), "stock" (stock photo the old site
+   * used), "check" (old-site photo whose origin/consent needs confirming),
+   * "supplied" (provided by Bread of Hope for the new site).
+   */
+  origin?: "live" | "pick" | "stock" | "check" | "supplied";
+};
+
+/** Files supplied for the new site. These override the imported legacy photos. */
+const supplied: Record<string, MediaSource> = {
+  // "programme.hope-tour.hero": { src: "/images/programme/hope-tour/hero.jpg", width: 2400, height: 1350, consent: true, origin: "supplied" },
 };
 
 export const mediaSources: Record<string, MediaSource> = {
-  // "programme.hopetour.hero": { src: "/images/programme/hopetour/hero.jpg", width: 2400, height: 1350, consent: true },
+  ...legacyMediaSources,
+  ...supplied,
 };

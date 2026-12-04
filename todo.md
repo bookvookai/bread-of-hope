@@ -119,7 +119,15 @@ Read first: `getting-started/project-structure.md`, `server-and-client-component
 - [x] `<Placeholder>`: brand-tinted gradient + dot texture + icon. In dev only, it shows a label with the slot id, aspect and minimum width. Decorative images (empty alt) get a quiet dark tone and no icon
 - [x] Variants: person ➜ initials, logo ➜ wordmark, video ➜ play poster
 - [x] `bun run assets:list` ➜ `docs/ASSETS-NEEDED.md` (currently 0 of 92 slots supplied)
-- [ ] When assets arrive: follow the steps at the top of `media-sources.ts` (strip EXIF/GPS, consent, add an entry)
+- [x] **Old-site photos imported (4 Dec 2026):**
+  - `scripts/import-legacy-images.mjs` downloaded every photo from breadhopelife.org at full size, auto-rotated it and **stripped all metadata, including GPS** (verified 0 files with EXIF/XMP/IPTC)
+  - output is `public/images/legacy/` (81 files, 18 MB) plus `src/content/media-sources.generated.ts`
+  - each slot was mapped from its place on the live page (`docs/audit/legacy-image-mapping.json`)
+  - **105 of 114 slots now have real photos** plus 7 programme video posters, and the real Bread of Hope logo (header; on a white badge in the footer, because the old site has no white version)
+  - every file is tagged `origin`: live (68), picked (21), **stock (9)** or **confirm (6)**. `content:check` warns about stock/confirm; `ASSETS-NEEDED.md` shows the status per slot
+- [ ] Remaining 9 slots: dark/white logo, 5 campaign gallery photos, Michael Okojie portrait, Greene County Libraries logo, Impact report cover
+- [ ] Google Drive folder from the client (images + documentation): not yet accessible (private; the connected Drive account can't see it). Import its photos as `supplied`, overriding legacy ones where better
+- [ ] Before launch: replace the 9 stock photos (HopeFull, Hope for Learning, Breakfast and a Book event) and confirm origin/consent for the 6 flagged (Hope Meal, Feed a Child, Hamza/Favor portraits, Nutrition4Winners logo); confirm consent for identifiable children
 
 ### P0.7 Core components (`src/components/ui`, `layout`, `sections`, `cards`)
 - [x] Button (`primary`, `donate` with heart, `secondary`, `dark`, `outline`, `light`, `outline-light`, `ghost`, `link`; sm/md/lg/icon; renders a Link or button), Badge, Icon (curated lucide registry for content-driven icons)

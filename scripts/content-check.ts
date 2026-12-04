@@ -81,6 +81,15 @@ if (missing)
     `${missing} of ${refs.length} image slots still use placeholders (bun run assets:list)`,
   );
 
+// Images that are stock photos or still need origin/consent confirmed.
+const flagged = [...new Set(refs.map((r) => r.ref.slot))].filter((slot) =>
+  ["stock", "check"].includes(mediaSources[slot]?.origin ?? ""),
+);
+if (flagged.length)
+  warnings.push(
+    `${flagged.length} images are stock photos or need origin/consent confirmed: ${flagged.join(", ")}`,
+  );
+
 // Stats
 for (const s of collections.impactStats.stats)
   if (s.unconfirmed)

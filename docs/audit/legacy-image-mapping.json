@@ -1,0 +1,451 @@
+{
+  "_legend": "source: live = same photo in the same place on breadhopelife.org; pick = chosen by Claude from the site's own photos (slot had no live equivalent); stock = Unsplash/Pixabay stock used on the live site; check = live-site photo whose origin/consent should be confirmed",
+  "home.hero.1": [
+    "revslider__slider-1__slider-5.jpg",
+    "live"
+  ],
+  "home.hero.2": [
+    "revslider__slider-2__slider-2.jpg",
+    "live"
+  ],
+  "home.hero.3": [
+    "revslider__slider-1__slider-6.jpg",
+    "live"
+  ],
+  "home.who-we-serve": [
+    "2024__04__IMG-20221007-WA0014.jpg",
+    "pick"
+  ],
+  "home.giving": [
+    "2024__04__IMG_20230108_114234_827.jpg",
+    "pick"
+  ],
+  "home.hopefull.video-poster": [
+    "2022__08__child-eating-881200_1280.jpg",
+    "stock"
+  ],
+  "focus.healthcare": [
+    "2021__04__IMG_6211.jpg",
+    "pick"
+  ],
+  "focus.skills": [
+    "2021__04__DSC0298.jpg",
+    "pick"
+  ],
+  "focus.shelter": [
+    "2021__04__IMG_8393-Copy.jpg",
+    "pick"
+  ],
+  "focus.food": [
+    "2021__04__IMG_9083.jpg",
+    "pick"
+  ],
+  "focus.education": [
+    "2024__04__IMG-20221007-WA0004.jpg",
+    "pick"
+  ],
+  "programme.hope-tour.hero": [
+    "2022__08__387048673_639151841705057_7627357982611704091_n.jpg",
+    "live"
+  ],
+  "programme.hope-tour.gallery-1": [
+    "2024__04__WhatsApp-Image-2022-12-13-at-10.58.31-PM.jpeg",
+    "live"
+  ],
+  "programme.hope-tour.gallery-2": [
+    "2024__04__WhatsApp-Image-2023-09-11-at-8.31.22-AM.jpeg",
+    "live"
+  ],
+  "programme.hope-tour.gallery-3": [
+    "2024__04__WhatsApp-Image-2023-09-11-at-8.31.25-AM.jpeg",
+    "live"
+  ],
+  "programme.hope-tour.video-poster": [
+    "2024__04__WhatsApp-Image-2023-09-10-at-12.04.50-AM.jpeg",
+    "live"
+  ],
+  "programme.hopefull.hero": [
+    "2021__04__md-duran-4k6kHq3k_rM-unsplash.jpg",
+    "stock"
+  ],
+  "programme.hopefull.gallery-1": [
+    "2021__04__cdc-CCofbL9nLd8-unsplash.jpg",
+    "stock"
+  ],
+  "programme.hopefull.gallery-2": [
+    "2021__04__julian-scagliola-h617fzyvIR0-unsplash.jpg",
+    "stock"
+  ],
+  "programme.hopefull.gallery-3": [
+    "2021__04__girl-846357_1280.jpg",
+    "stock"
+  ],
+  "programme.hopefull.video-poster": [
+    "2022__08__cooking-4283413_1280.jpg",
+    "stock"
+  ],
+  "programme.techxcite.hero": [
+    "2021__04__techxcite.jpg",
+    "live"
+  ],
+  "programme.techxcite.gallery-1": [
+    "2021__04__0c471263-343a-49ef-b18a-cb24d2626acb.jpg",
+    "live"
+  ],
+  "programme.techxcite.gallery-2": [
+    "2021__04__b5dfbb4c-b84f-421f-acdd-296fc5b342a8.jpg",
+    "live"
+  ],
+  "programme.techxcite.gallery-3": [
+    "2021__04__a768bf1e-68e2-48d0-b722-ed223666ee83.jpg",
+    "live"
+  ],
+  "programme.techxcite.video-poster": [
+    "2024__04__65cabf90-bb2f-43e6-9472-be85cf1b459a.jpg",
+    "live"
+  ],
+  "programme.children-of-the-slum.hero": [
+    "2021__04__IMG_8529-Copy.jpg",
+    "live"
+  ],
+  "programme.children-of-the-slum.gallery-1": [
+    "2021__04__IMG-20221113-WA0162.jpg",
+    "live"
+  ],
+  "programme.children-of-the-slum.gallery-2": [
+    "2021__04__IMG_8404-Copy.jpg",
+    "live"
+  ],
+  "programme.children-of-the-slum.gallery-3": [
+    "2021__04__IMG_8700-Copy.jpg",
+    "live"
+  ],
+  "programme.children-of-the-slum.video-poster": [
+    "2024__04__405469723_669354158684825_143927386801031081_n.jpg",
+    "live"
+  ],
+  "programme.off-the-street-back-to-school.hero": [
+    "2024__04__IMG-20221007-WA0004.jpg",
+    "live"
+  ],
+  "programme.off-the-street-back-to-school.gallery-1": [
+    "2024__04__IMG-20221202-WA0003.jpg",
+    "live"
+  ],
+  "programme.off-the-street-back-to-school.gallery-2": [
+    "2024__04__IMG-20221007-WA0014.jpg",
+    "live"
+  ],
+  "programme.off-the-street-back-to-school.gallery-3": [
+    "2024__04__WhatsApp-Image-2023-09-26-at-10.33.20-AM.jpeg",
+    "live"
+  ],
+  "programme.innovatex.hero": [
+    "2021__04__2cc14c66-780f-4782-b786-68fef7a31711.jpg",
+    "live"
+  ],
+  "programme.hope-meal-initiative.hero": [
+    "2024__04__WhatsApp-Image-2022-12-13-at-11.16.31-PM.jpeg",
+    "live"
+  ],
+  "programme.hope-meal-initiative.gallery-1": [
+    "2024__04__WhatsApp-Image-2023-04-22-at-9.51.18-AM.jpeg",
+    "check"
+  ],
+  "programme.hope-meal-initiative.gallery-2": [
+    "2024__04__WhatsApp-Image-2023-04-21-at-11.42.36-AM.jpeg",
+    "check"
+  ],
+  "programme.hope-meal-initiative.gallery-3": [
+    "2024__04__IMG-20221007-WA0024.jpg",
+    "live"
+  ],
+  "programme.hope-meal-initiative.video-poster": [
+    "2024__04__WhatsApp-Image-2023-04-11-at-10.04.58-AM.jpeg",
+    "check"
+  ],
+  "programme.hope-for-learning.hero": [
+    "2021__04__IMG-20221113-WA0021.jpg",
+    "live"
+  ],
+  "programme.hope-for-learning.gallery-1": [
+    "2021__04__fatima-yusuf-0sljWIZH4IQ-unsplash.jpg",
+    "stock"
+  ],
+  "programme.hope-for-learning.gallery-2": [
+    "2021__04__emmanuel-ikwuegbu-Z-KCM4gK8C8-unsplash.jpg",
+    "stock"
+  ],
+  "programme.hope-for-learning.gallery-3": [
+    "2021__04__emmanuel-ikwuegbu-h5xEHzfepNk-unsplash.jpg",
+    "stock"
+  ],
+  "programme.hope-for-learning.video-poster": [
+    "2021__04__IMG-20221121-WA0790.jpg",
+    "live"
+  ],
+  "programme.hope-medical-intervention.hero": [
+    "2024__04__IMG_6209-scaled.jpg",
+    "live"
+  ],
+  "programme.hope-medical-intervention.gallery-1": [
+    "2021__04__IMG_6226.jpg",
+    "live"
+  ],
+  "programme.hope-medical-intervention.gallery-2": [
+    "2021__04__IMG_6211.jpg",
+    "live"
+  ],
+  "programme.hope-medical-intervention.gallery-3": [
+    "2021__04__IMG_6217.jpg",
+    "live"
+  ],
+  "programme.hope-medical-intervention.video-poster": [
+    "2021__04__IMG_6234-scaled.jpg",
+    "live"
+  ],
+  "campaign.support-all-our-programs.hero": [
+    "2024__04__405469723_669354158684825_143927386801031081_n.jpg",
+    "live"
+  ],
+  "campaign.summer-fundraising-campaign.hero": [
+    "2024__05__bread-of-hope-program.png",
+    "live"
+  ],
+  "campaign.hope-tour-2025.hero": [
+    "2022__08__315449463_446368170983426_7295050866037067659_n.jpg",
+    "live"
+  ],
+  "campaign.hope-tour-2025.gallery-1": [
+    "2022__08__IMG-20221113-WA0162.jpg",
+    "live"
+  ],
+  "campaign.hope-tour-2025.gallery-2": [
+    "2022__08__317657383_462190586067851_272851770185825332_n.jpg",
+    "live"
+  ],
+  "campaign.breakfast-and-a-book-summer-program.hero": [
+    "2024__05__WhatsApp-Image-2024-06-22-at-1.40.40-PM-1.jpeg",
+    "live"
+  ],
+  "campaign.breakfast-and-a-book-summer-program.gallery-1": [
+    "2024__05__WhatsApp-Image-2024-06-22-at-1.40.40-PM.jpeg",
+    "live"
+  ],
+  "campaign.help-us-build-the-hopefull-app.hero": [
+    "2022__08__rm442-04-01-02-g-mockup.jpg",
+    "live"
+  ],
+  "campaign.feed-a-child.hero": [
+    "2024__04__WhatsApp-Image-2023-04-22-at-9.51.18-AM.jpeg",
+    "check"
+  ],
+  "campaign.off-the-street-back-to-school.hero": [
+    "2024__04__IMG_20220517_123505_617.webp",
+    "live"
+  ],
+  "campaign.off-the-street-back-to-school.gallery-1": [
+    "2024__04__IMG-20221007-WA0015.jpg",
+    "live"
+  ],
+  "campaign.off-the-street-back-to-school.gallery-2": [
+    "2024__04__405469723_669354158684825_143927386801031081_n.jpg",
+    "live"
+  ],
+  "post.off-the-streets-back-to-school-transforming-lives-in-nigeria.main": [
+    "2022__08__IMG-20221113-WA0162.jpg",
+    "live"
+  ],
+  "post.breakfast-and-a-book-summer-with-greene-county-library.main": [
+    "2024__05__WhatsApp-Image-2024-06-22-at-1.40.40-PM-1.jpeg",
+    "live"
+  ],
+  "post.vital-link-between-healthy-meals-education-and-school-retention-in-africa.main": [
+    "2021__04__IMG_9083.jpg",
+    "live"
+  ],
+  "post.techxcite-igniting-innovation-and-opportunity-for-the-next-generation.main": [
+    "2021__04__65cabf90-bb2f-43e6-9472-be85cf1b459a.jpg",
+    "live"
+  ],
+  "event.breakfast-and-a-book-2024.image": [
+    "2021__04__md-duran-4k6kHq3k_rM-unsplash.jpg",
+    "stock"
+  ],
+  "event.innovatex-2024.image": [
+    "2024__05__438088127_754714373482136_3837148593685547593_n.jpg",
+    "live"
+  ],
+  "event.techxcite-nigeria-2024.image": [
+    "2021__04__65cabf90-bb2f-43e6-9472-be85cf1b459a.jpg",
+    "live"
+  ],
+  "event.hope-tour-2024.image": [
+    "2024__04__WhatsApp-Image-2022-12-13-at-10.58.31-PM.jpeg",
+    "live"
+  ],
+  "event.techxcite-dayton-2024.image": [
+    "2021__04__3f6f4d82-bbcb-48cc-8c00-44374fc982bc.jpg",
+    "live"
+  ],
+  "person.vivian-elebiyo-okojie": [
+    "2024__04__355864991_10160645964457768_8424210861509538546_n-1.jpg",
+    "live"
+  ],
+  "person.taiye-edeni": [
+    "2024__05__1676150303835.jpg",
+    "live"
+  ],
+  "person.abdulkudus-bello": [
+    "2024__04__1699036147656.jpg",
+    "live"
+  ],
+  "person.gibson-okojie": [
+    "2024__04__1682220396590.jpg",
+    "live"
+  ],
+  "person.joel-elebiyo": [
+    "2024__04__IMG_20230706_023122_323.jpg",
+    "live"
+  ],
+  "person.kehinde-daramola": [
+    "2024__04__kehinde-1024x1024-1.jpg",
+    "live"
+  ],
+  "person.ayodeji-atta": [
+    "2024__05__WhatsApp-Image-2024-05-07-at-8.32.47-AM-1.jpeg",
+    "live"
+  ],
+  "person.ali-abdullahi": [
+    "2024__05__429642376_722563570030550_3768394589988298185_n.jpg",
+    "live"
+  ],
+  "person.hamza-sallau": [
+    "2024__04__FB_IMG_16848865447103408.jpg",
+    "check"
+  ],
+  "person.favor-adah-paul": [
+    "2024__04__FB_IMG_1684601893289.jpg",
+    "check"
+  ],
+  "partner.school-of-power.logo": [
+    "2024__04__HopeGivers-1.jpeg",
+    "live"
+  ],
+  "partner.the-ark.logo": [
+    "2024__04__HopeGivers-2.jpeg",
+    "live"
+  ],
+  "partner.caring-partners-international.logo": [
+    "2024__04__HopeGivers-3.jpeg",
+    "live"
+  ],
+  "partner.step-in-doctors.logo": [
+    "2024__04__Untitled-design-16.png",
+    "live"
+  ],
+  "partner.nutrition4winners.logo": [
+    "2024__04__WhatsApp-Image-2024-04-04-at-2.23.35-PM.jpeg",
+    "check"
+  ],
+  "gallery.hope-tour-2022-benin-republic.cover": [
+    "2021__04__IMG-20221113-WA0021.jpg",
+    "live"
+  ],
+  "gallery.hospital-refurbishment-kogi-state.cover": [
+    "2021__04__IMG_6235.jpg",
+    "live"
+  ],
+  "gallery.medical-mission-kogi-state.cover": [
+    "2021__04__IMG_20231208_094603.jpg",
+    "live"
+  ],
+  "gallery.children-of-the-slum-movie-day.cover": [
+    "2021__04__IMG_8642-Copy.jpg",
+    "live"
+  ],
+  "gallery.children-of-the-slum-makoko-lagos.cover": [
+    "2021__04__IMG_8404-Copy.jpg",
+    "live"
+  ],
+  "gallery.hope-tour-2022-gambia.cover": [
+    "2024__04__WhatsApp-Image-2022-12-13-at-10.58.31-PM.jpeg",
+    "live"
+  ],
+  "gallery.hope-tour-2023-kenya.cover": [
+    "2022__08__387048673_639151841705057_7627357982611704091_n.jpg",
+    "live"
+  ],
+  "gallery.techxcite-abuja.cover": [
+    "2021__04__2cc14c66-780f-4782-b786-68fef7a31711.jpg",
+    "live"
+  ],
+  "gallery.child-education.cover": [
+    "2024__04__WhatsApp-Image-2023-09-10-at-12.04.50-AM.jpeg",
+    "live"
+  ],
+  "page.about.hero": [
+    "2021__04__IMG_8529-Copy.jpg",
+    "pick"
+  ],
+  "page.about.story": [
+    "2024__04__IMG_20220517_123505_617.webp",
+    "live"
+  ],
+  "page.about.video-poster": [
+    "2021__04__IMG_8642-Copy.jpg",
+    "pick"
+  ],
+  "page.impact.hero": [
+    "2021__04__IMG_9078.jpg",
+    "pick"
+  ],
+  "page.contact.hero": [
+    "2022__08__315449463_446368170983426_7295050866037067659_n.jpg",
+    "pick"
+  ],
+  "page.gallery.hero": [
+    "2022__08__387048673_639151841705057_7627357982611704091_n.jpg",
+    "pick"
+  ],
+  "page.careers.hero": [
+    "2021__04__0c471263-343a-49ef-b18a-cb24d2626acb.jpg",
+    "pick"
+  ],
+  "page.volunteer.hero": [
+    "2024__04__WhatsApp-Image-2023-09-11-at-8.31.22-AM.jpeg",
+    "pick"
+  ],
+  "page.volunteer.join": [
+    "2021__04__IMG_8700-Copy.jpg",
+    "pick"
+  ],
+  "page.volunteer.video-poster": [
+    "2021__04__IMG_6217.jpg",
+    "pick"
+  ],
+  "page.partner.hero": [
+    "2021__04__IMG_20231208_102312.jpg",
+    "pick"
+  ],
+  "page.partner.products": [
+    "2021__04__IMG-20221113-WA0162.jpg",
+    "pick"
+  ],
+  "page.programs.hero": [
+    "2021__04__IMG_8393-Copy.jpg",
+    "pick"
+  ],
+  "page.news.hero": [
+    "2024__05__WhatsApp-Image-2024-06-22-at-1.40.40-PM.jpeg",
+    "pick"
+  ],
+  "page.events.hero": [
+    "2021__04__techxcite.jpg",
+    "pick"
+  ],
+  "site.logo.light": [
+    "2021__08__Bread-of-Hope-logo-light-mode.png",
+    "live"
+  ]
+}

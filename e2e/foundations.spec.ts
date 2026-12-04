@@ -29,10 +29,9 @@ test.describe("Phase 0 foundations", () => {
         page.getByRole("heading", { name, exact: true }),
       ).toBeVisible();
     }
-    // Placeholders stand in for every image.
-    expect(await page.locator("[data-placeholder]").count()).toBeGreaterThan(
-      10,
-    );
+    // Every image slot renders: a real photo where one exists, else a placeholder.
+    const media = await page.locator("[data-placeholder], main img").count();
+    expect(media).toBeGreaterThan(10);
   });
 
   test("component library has no serious accessibility violations", async ({

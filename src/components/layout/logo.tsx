@@ -11,18 +11,21 @@ type LogoProps = {
 };
 
 /**
- * Site logo. Uses the real file once `site.logo.light` / `site.logo.dark`
- * exists in media-sources.ts; until then, a typographic wordmark with a
- * heart-and-bread mark in brand colours.
+ * Site logo: the real Bread of Hope logo from media-sources (imported from
+ * the old site). Falls back to a typographic wordmark if no file exists.
  */
 export function Logo({
   variant = "light",
   className,
   name = "Bread of Hope",
 }: LogoProps) {
-  const source =
-    mediaSources[variant === "light" ? "site.logo.light" : "site.logo.dark"];
   const dark = variant === "dark";
+  const darkSource = mediaSources["site.logo.dark"];
+  const lightSource = mediaSources["site.logo.light"];
+  // The old site only has a light-mode logo. On dark backgrounds, use the
+  // dark version if one is supplied, else show the light logo on a white badge.
+  const source = dark ? (darkSource ?? lightSource) : lightSource;
+  const onBadge = dark && !darkSource && !!lightSource;
 
   return (
     <Link
@@ -31,14 +34,17 @@ export function Logo({
       className={cn("inline-flex shrink-0 items-center gap-2.5", className)}
     >
       {source ? (
-        <Image
-          src={source.src}
-          alt=""
-          width={source.width}
-          height={source.height}
-          className="h-10 w-auto md:h-12"
-          preload
-        />
+        <span className={cn(onBadge && "rounded-2xl bg-white px-3 py-2")}>
+          <Image
+            src={source.src}
+            alt=""
+            width={source.width}
+            height={source.height}
+            sizes="160px"
+            className={cn("w-auto", onBadge ? "h-12" : "h-14 md:h-16")}
+            preload={!dark}
+          />
+        </span>
       ) : (
         <>
           <svg
