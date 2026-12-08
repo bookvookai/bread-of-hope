@@ -63,6 +63,7 @@ export const programmes: z.input<typeof programme>[] = [
       "We have served over 5000 children across 12 countries and counting.",
     donateBlurb:
       "Give towards our yearly missions trip or join us on a life-changing mission trip to serve children in underserved communities.",
+    donateTitle: "Donate or Join us",
     video: "SwZVirOWQ04",
     externalSite: "https://tour.breadhopelife.org",
     relatedCampaigns: ["hope-tour-2025"],
@@ -151,6 +152,7 @@ export const programmes: z.input<typeof programme>[] = [
       "We have several stories of children whose lives have been impacted by our off-the-street program.",
     donateBlurb:
       "Make a monthly or one-time donation to educate a child in Nigeria. Every dollar counts and can get a child off the street and back to school.",
+    donateTitle: "Donate and Educate",
     video: "_aSHirzUn1w",
     relatedCampaigns: ["off-the-street-back-to-school"],
     order: 2,
@@ -226,6 +228,7 @@ export const programmes: z.input<typeof programme>[] = [
       "HopeFull app and program launches in August in Dayton. We are currently creating partnerships across Dayton.",
     donateBlurb:
       "Give towards the development of the app or partner with us to feed children in Dayton.",
+    donateTitle: "Donate or Partner",
     video: "TSBsBAQhg_E",
     relatedCampaigns: ["help-us-build-the-hopefull-app"],
     order: 3,
@@ -308,6 +311,7 @@ export const programmes: z.input<typeof programme>[] = [
       "Last year, through our TechXcite program, we impacted over 200 young college students with tech education and donated 12 laptops to students who needed them most.",
     donateBlurb:
       "Support our TechXcite program by donating a laptop or used desktop. Your donation can provide modern digital resources that empower students to succeed academically, professionally, and socially in the digital age.",
+    donateTitle: "Donate Today",
     video: "CiWeqv-tKpg",
     relatedCampaigns: [],
     order: 4,
@@ -383,6 +387,7 @@ export const programmes: z.input<typeof programme>[] = [
       "Last year, we took 200 children living in the slums of Makoko, Lagos, to the movies, to get pizza and ice cream, and to the park for the first time.",
     donateBlurb:
       "Whether you can offer educational skills, medical knowledge, financial donation, or just your time and compassion, your contribution is invaluable.",
+    donateTitle: "Donate",
     video: "i5isNvkLUMA",
     externalSite: "https://childrenoftheslum.com",
     relatedCampaigns: [],
@@ -503,20 +508,17 @@ export const programmes: z.input<typeof programme>[] = [
       "Over the years, we have provided food to children around the world through our Hope Tours and other events. Thousands of children have been impacted in the past two years.",
     donateBlurb:
       "Support our feeding program in select Nigerian schools to help feed more children.",
+    donateTitle: "Donate and Feed",
     video: "bSu2Qp7iZ6g",
     relatedCampaigns: ["feed-a-child"],
     order: 7,
-    listed: false,
+    listed: true,
     seo: {
       title: "Hope Meal Initiative",
       description:
         "Daily breakfasts for children in adopted schools, made with bread from local bakeries, so children can learn on a full stomach.",
     },
     todos: [
-      {
-        field: "listed",
-        note: "Hidden from the programme grid on the live site. Should it be listed?",
-      },
       {
         field: "impactLine",
         note: '"Over 5000 meals served" here vs 4,875 meals on the About page. Confirm.',
@@ -584,20 +586,17 @@ export const programmes: z.input<typeof programme>[] = [
       "Maria, a 12-year-old in a rural community, discovered her passion for science with the help of dedicated tutors from the Turtle Tutoring program and access to essential resources.",
     donateBlurb:
       "Give towards the cause or become a Turtle Tutor in your community.",
+    donateTitle: "Donate or Volunteer",
     video: "HnR6nYM8gUo",
     relatedCampaigns: [],
     order: 8,
-    listed: false,
+    listed: true,
     seo: {
       title: "Hope for Learning and Turtle Tutoring",
       description:
         "Schools, reading programmes and Turtle Tutoring in STEAM subjects for children in underserved communities in Nigeria.",
     },
     todos: [
-      {
-        field: "listed",
-        note: "Hidden from the programme grid on the live site. Should it be listed?",
-      },
       {
         field: "impactStory",
         note: 'Is "Maria" a real (consented) beneficiary or an illustrative example? Replace with a real story if illustrative.',
@@ -669,20 +668,17 @@ export const programmes: z.input<typeof programme>[] = [
       "In December, we provided critical care to over 600 individuals and refurbished a community hospital in Kogi State, Nigeria.",
     donateBlurb:
       "Give towards our efforts to provide immediate healthcare to children in Nigeria.",
+    donateTitle: "Donate",
     video: "lsy8189yRag",
     relatedCampaigns: [],
     order: 9,
-    listed: false,
+    listed: true,
     seo: {
       title: "Hope Medical Intervention",
       description:
         "Medical missions and the Hope Mobile Children’s Clinic bring care to children in rural and underserved communities in Nigeria.",
     },
     todos: [
-      {
-        field: "listed",
-        note: "Hidden from the programme grid on the live site. Should it be listed?",
-      },
       {
         field: "impactStory",
         note: '"In December" has no year. Confirm the year of the Kogi State medical mission.',

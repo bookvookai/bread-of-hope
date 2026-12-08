@@ -22,6 +22,11 @@ type FilterableGridProps = {
   pageSize?: number;
   className?: string;
   gridClassName?: string;
+  /**
+   * "chips": rounded pills (News). "tabs": the original Programs filter, a
+   * centred row of plain words with a superscript count and a red underline.
+   */
+  variant?: "chips" | "tabs";
 };
 
 /**
@@ -61,6 +66,7 @@ function GridView({
   basePath,
   className,
   gridClassName,
+  variant = "chips",
 }: FilterableGridProps & {
   active: string | null;
   page: number;
@@ -87,6 +93,34 @@ function GridView({
 
   const chip = (value: string | null, text: string, count: number) => {
     const isActive = active === value;
+    if (variant === "tabs")
+      return (
+        <li key={value ?? "all"}>
+          <Link
+            href={href(value)}
+            scroll={false}
+            aria-current={isActive ? "true" : undefined}
+            className={cn(
+              "group/tab relative inline-flex items-start py-2 font-display text-[0.9375rem] font-semibold transition-colors",
+              isActive ? "text-pine" : "text-muted hover:text-pine",
+            )}
+          >
+            {text}
+            <span className="ml-0.5 text-[0.6875rem] leading-none font-bold text-red-strong">
+              {count}
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-x-0 bottom-0 h-0.5 origin-left bg-red transition-transform duration-300 ease-out-expo",
+                isActive
+                  ? "scale-x-100"
+                  : "scale-x-0 group-hover/tab:scale-x-100 group-hover/tab:opacity-40",
+              )}
+            />
+          </Link>
+        </li>
+      );
     return (
       <li key={value ?? "all"}>
         <Link
@@ -117,7 +151,12 @@ function GridView({
   return (
     <div className={className} data-filter-ready={ready || undefined}>
       <nav aria-label={label} className="mb-10">
-        <ul className="flex flex-wrap gap-2">
+        <ul
+          className={cn(
+            "flex flex-wrap",
+            variant === "tabs" ? "justify-center gap-x-7 gap-y-1" : "gap-2",
+          )}
+        >
           {chip(null, allLabel, items.length)}
           {options
             .filter((o) => o.count > 0)

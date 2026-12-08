@@ -467,37 +467,29 @@ export const pages: z.input<typeof pagesSchema> = {
         "Bread of Hope programs bring food, education, healthcare, skills and missions to children in Nigeria, across Africa and in Dayton, Ohio.",
     },
     hero: {
-      eyebrow: "Our work",
-      title: "Initiatives and programs",
-      intro:
-        "Food, education, healthcare, skills and missions: every programme brings hope to children who need it most.",
+      title: "Initiatives and Programs",
+      intro: "Our programs are designed to serve children holistically.",
       image: heroImg(
         "page.programs.hero",
         "Children taking part in a Bread of Hope programme activity",
       ),
     },
     intro: {
-      eyebrow: "What we do",
-      heading: "Programs that bring hope",
-      body: "Filter by focus area to see how we serve children in Nigeria, across Africa and at home in Ohio.",
+      eyebrow: "Initiatives and Programs",
+      heading: "Explore Our Programs",
     },
-    stats: {
-      eyebrow: "Our reach",
-      heading: "We have served more than 18,000 children globally",
+    mission: {
+      eyebrow: "Our mission",
+      heading: "Our Mission is to Serve Children in Underserved Communities.",
+      primary: { label: "About us", href: "/about" },
+      secondary: { label: "Donate", href: "/donate" },
     },
-    cta: {
-      eyebrow: "Support a program",
-      heading: "Help us reach the next child",
-      body: "Give to the programme that moves you most, or where it is needed most.",
-      primary: { label: "Donate", href: "/donate" },
-      secondary: {
-        label: "Volunteer with us",
-        href: "/get-involved/volunteer",
-      },
+    reach: {
+      heading: "We Have Served More Than 18,000 Children Globally.",
     },
     todos: [
       {
-        field: "stats.heading",
+        field: "reach.heading",
         note: 'Live page says "18000+" children; Home says 18,356 and About 16,151. Heading will follow the confirmed impactStats.childrenServed figure.',
       },
     ],

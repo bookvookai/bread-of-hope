@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { gotoReady, offscreenText, seriousViolations } from "./helpers";
 
 const pages = [
-  { path: "/programs", h1: "Initiatives and programs" },
+  { path: "/programs", h1: "Initiatives and Programs" },
   { path: "/programs/hope-tour", h1: "Hope Tour" },
   { path: "/programs/innovatex", h1: "InnovateX" }, // sparse content must still render cleanly
   { path: "/programs/hope-meal-initiative", h1: "Hope Meal Initiative" }, // unlisted but has a page
@@ -59,7 +59,7 @@ test.describe("Phase 3 pages", () => {
     });
     const cards = page.locator("main article h3");
     const all = await cards.count();
-    expect(all).toBe(6);
+    expect(all).toBe(9);
     await filters.getByRole("link", { name: /^Missions/ }).click();
     await expect(page).toHaveURL(/\?category=missions$/, { timeout: 20_000 });
     await expect(cards).toHaveCount(1);
@@ -74,20 +74,29 @@ test.describe("Phase 3 pages", () => {
   test("programs: filter deep link works on load", async ({ page }) => {
     await gotoReady(page, "/programs?category=food");
     await page.locator("[data-filter-ready]").waitFor();
-    await expect(page.locator("main article h3")).toHaveText(["HopeFull"]);
+    await expect(page.locator("main article h3")).toHaveText([
+      "HopeFull",
+      "Hope Meal Initiative",
+    ]);
   });
 
-  test("programme page: info bar, related campaign and more programs", async ({
+  test("programme page: info card, open campaigns and more programs", async ({
     page,
   }) => {
     await gotoReady(page, "/programs/hope-tour");
     await expect(page.getByText("Over 6000 children impacted")).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "More programs" }),
+      page.getByRole("region", {
+        name: "Learn more about our Events and Programs",
+      }),
     ).toBeVisible();
     await expect(
+      page.getByRole("link", { name: /Visit the website/ }),
+    ).toHaveAttribute("href", "https://tour.breadhopelife.org");
+    // The 2025 Hope Tour campaign has closed, so it is not offered here.
+    await expect(
       page.getByRole("link", { name: /Support our 2025 Hope Tour/ }),
-    ).toBeVisible();
+    ).toHaveCount(0);
   });
 
   test("news: article has share links and related stories", async ({

@@ -291,6 +291,8 @@ export const programme = z.object({
   mission: z.string(),
   impactStory: z.string(),
   donateBlurb: z.string(),
+  /** Title of the third ticked point (the original varies it per programme). */
+  donateTitle: z.string().default("Donate or join us"),
   video: youtubeId.optional(),
   externalSite: z.url().optional(),
   relatedCampaigns: z.array(slug).default([]),
@@ -598,8 +600,10 @@ export const partnerPage = z.object({
 export const programsPage = z.object({
   ...pageBase,
   intro: sectionCopy,
-  stats: sectionCopy,
-  cta: ctaBlock,
+  /** Light band after the grid (the original's mission statement + About us). */
+  mission: ctaBlock,
+  /** Red band with the partner logos ("We have served more than…"). */
+  reach: sectionCopy,
 });
 
 export const newsPage = z.object({
