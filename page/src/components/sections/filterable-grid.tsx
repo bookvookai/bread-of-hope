@@ -27,6 +27,11 @@ type FilterableGridProps = {
    * centred row of plain words with a superscript count and a red underline.
    */
   variant?: "chips" | "tabs";
+  /**
+   * Filters live elsewhere (e.g. the blog sidebar links to `?category=`).
+   * The chips are hidden; an active filter shows as a "Showing … · Show all" line.
+   */
+  hideFilters?: boolean;
 };
 
 /**
@@ -67,6 +72,7 @@ function GridView({
   className,
   gridClassName,
   variant = "chips",
+  hideFilters = false,
 }: FilterableGridProps & {
   active: string | null;
   page: number;
@@ -150,19 +156,37 @@ function GridView({
 
   return (
     <div className={className} data-filter-ready={ready || undefined}>
-      <nav aria-label={label} className="mb-10">
-        <ul
-          className={cn(
-            "flex flex-wrap",
-            variant === "tabs" ? "justify-center gap-x-7 gap-y-1" : "gap-2",
-          )}
-        >
-          {chip(null, allLabel, items.length)}
-          {options
-            .filter((o) => o.count > 0)
-            .map((o) => chip(o.value, o.label, o.count))}
-        </ul>
-      </nav>
+      {hideFilters ? (
+        active && (
+          <p className="mb-8 flex flex-wrap items-center gap-3 text-muted">
+            Showing{" "}
+            <span className="font-bold text-pine">
+              {options.find((o) => o.value === active)?.label}
+            </span>
+            <Link
+              href={href(null)}
+              scroll={false}
+              className="font-semibold text-red-strong underline-offset-4 hover:underline"
+            >
+              Show all
+            </Link>
+          </p>
+        )
+      ) : (
+        <nav aria-label={label} className="mb-10">
+          <ul
+            className={cn(
+              "flex flex-wrap",
+              variant === "tabs" ? "justify-center gap-x-7 gap-y-1" : "gap-2",
+            )}
+          >
+            {chip(null, allLabel, items.length)}
+            {options
+              .filter((o) => o.count > 0)
+              .map((o) => chip(o.value, o.label, o.count))}
+          </ul>
+        </nav>
+      )}
 
       <p role="status" className="sr-only">
         {filtered.length} {filtered.length === 1 ? "result" : "results"}

@@ -6,12 +6,12 @@ const pages = [
   { path: "/programs/hope-tour", h1: "Hope Tour" },
   { path: "/programs/innovatex", h1: "InnovateX" }, // sparse content must still render cleanly
   { path: "/programs/hope-meal-initiative", h1: "Hope Meal Initiative" }, // unlisted but has a page
-  { path: "/news", h1: "Stories from the field" },
+  { path: "/news", h1: "Blog" },
   {
     path: "/news/techxcite-igniting-innovation-and-opportunity-for-the-next-generation",
     h1: /TechXcite/,
   },
-  { path: "/events", h1: "Join us at an event" },
+  { path: "/events", h1: "Events" },
   { path: "/events/hope-tour-2024", h1: /Hope Tour/ },
 ];
 
@@ -99,7 +99,7 @@ test.describe("Phase 3 pages", () => {
     ).toHaveCount(0);
   });
 
-  test("news: article has share links and related stories", async ({
+  test("news: article has share links and the blog sidebar", async ({
     page,
   }) => {
     await gotoReady(
@@ -111,7 +111,7 @@ test.describe("Phase 3 pages", () => {
     ).toHaveAttribute("href", /facebook\.com\/sharer/);
     await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "More stories" }),
+      page.getByRole("heading", { name: "Recent posts" }),
     ).toBeVisible();
   });
 
@@ -128,9 +128,9 @@ test.describe("Phase 3 pages", () => {
   test("events: dates show in the event's own timezone", async ({ page }) => {
     await gotoReady(page, "/events/breakfast-and-a-book-2024");
     await expect(
-      page.getByText("Saturday, June 1, 2024 · 12 pm – 1 pm EDT"),
+      page.getByText("Saturday, June 1, 2024 · 12 pm – 1 pm EDT").first(),
     ).toBeVisible();
-    await expect(page.getByText("This event has ended")).toBeVisible();
+    await expect(page.getByText("This event has passed.")).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Add to calendar" }),
     ).toHaveCount(0);

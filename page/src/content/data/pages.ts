@@ -502,10 +502,9 @@ export const pages: z.input<typeof pagesSchema> = {
         "News, stories and updates from Bread of Hope's programmes: back-to-school, Breakfast and a Book, school meals, TechXcite and Hope Tours.",
     },
     hero: {
-      eyebrow: "News",
-      title: "Stories from the field",
+      title: "Blog",
       intro:
-        "Updates from our programmes, partners and the children and families we serve.",
+        "Stories and updates from our programmes, partners and the children and families we serve.",
       image: heroImg(
         "page.news.hero",
         "A Bread of Hope volunteer reading a story to a group of children",
@@ -518,10 +517,9 @@ export const pages: z.input<typeof pagesSchema> = {
     empty:
       "No articles in this category yet. Try another category or view all news.",
     cta: {
-      eyebrow: "Stay in the loop",
-      heading: "Every story starts with someone who gave",
-      body: "Your support makes the next story possible.",
-      primary: { label: "Donate", href: "/donate" },
+      heading: "Let’s make a difference in the lives of others",
+      body: "Every gift helps write the next story.",
+      primary: { label: "Start donating", href: "/donate" },
       secondary: { label: "See our programs", href: "/programs" },
     },
     todos: [],
@@ -534,19 +532,18 @@ export const pages: z.input<typeof pagesSchema> = {
         "Upcoming and past Bread of Hope events: Hope Tours, TechXcite workshops, Breakfast and a Book and InnovateX, in Ohio, Nigeria and beyond.",
     },
     hero: {
-      eyebrow: "Events",
-      title: "Join us at an event",
+      title: "Events",
       intro:
-        "Tours, workshops, reading programmes and fundraisers in Ohio, Nigeria and beyond.",
+        "We have numerous activities throughout the year. Please refer to our calendar for upcoming event details.",
       image: heroImg(
         "page.events.hero",
         "Students at a TechXcite workshop working together on laptops",
       ),
     },
-    upcoming: { eyebrow: "Coming up", heading: "Upcoming events" },
+    upcoming: { eyebrow: "Coming up", heading: "Upcoming Events" },
     past: {
-      eyebrow: "Archive",
-      heading: "Past events",
+      eyebrow: "2024 Events",
+      heading: "Past Events",
       body: "A look back at recent tours, workshops and programmes.",
     },
     empty: {
@@ -554,11 +551,10 @@ export const pages: z.input<typeof pagesSchema> = {
       body: "We are planning our next tours and workshops. Sign up to our newsletter below or follow us on social media to hear first.",
     },
     cta: {
-      eyebrow: "Host or sponsor",
-      heading: "Bring an event to your community",
-      body: "Partner with us on a reading programme, tech workshop or fundraiser.",
-      primary: { label: "Partner with us", href: "/get-involved/partner" },
-      secondary: { label: "Contact us", href: "/contact" },
+      heading: "Let’s make a difference in the lives of children.",
+      body: "Host an event with us, sponsor one, or give towards the next.",
+      primary: { label: "Donate", href: "/donate" },
+      secondary: { label: "Partner with us", href: "/get-involved/partner" },
     },
     todos: [
       {

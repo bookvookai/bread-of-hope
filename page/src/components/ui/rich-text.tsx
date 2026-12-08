@@ -1,3 +1,4 @@
+import { Quote } from "lucide-react";
 import Link from "next/link";
 import type { Block, RichText as RichTextValue } from "@/content/schema";
 import { cn } from "@/lib/utils";
@@ -68,13 +69,24 @@ export function RichText({
             );
           case "blockquote":
             return (
+              // The original's boxed quote: a tinted panel, red rule, big mark.
               <blockquote
                 key={b._key}
                 className={cn(
-                  "border-l-4 pl-5 font-display text-xl font-semibold italic",
-                  invert ? "border-amber text-white" : "border-red text-ink",
+                  "my-2 border-l-4 px-7 py-6 font-display text-xl leading-relaxed font-semibold italic",
+                  invert
+                    ? "border-amber bg-white/10 text-white"
+                    : "border-red bg-mist text-pine",
                 )}
               >
+                <Quote
+                  aria-hidden="true"
+                  className={cn(
+                    "mb-3 size-8 rotate-180 fill-current",
+                    invert ? "text-amber" : "text-red",
+                  )}
+                  strokeWidth={0}
+                />
                 <Spans block={b} invert={invert} />
               </blockquote>
             );
