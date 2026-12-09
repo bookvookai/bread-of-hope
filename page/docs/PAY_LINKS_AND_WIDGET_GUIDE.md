@@ -149,6 +149,37 @@ The page is a server component:
 - A "Secured by <logo>" footer.
 - Do **not** set `X-Frame-Options: DENY` or `frame-ancestors 'none'` on `/pay/*/embed`, or the iframe will not render. Keep those headers on every other route.
 
+### 8a. Customising the widget (style tokens in the iframe URL)
+
+The site embedding the widget styles it through query parameters on the iframe `src`. Nothing is stored on the server, and every merchant can use them immediately.
+
+```html
+<iframe src="https://bridgepay.com.ng/pay/<token>/embed?accent=2f6b3a&bg=fffaf0&radius=8&font=lora&button=donate"
+        title="Payment progress" width="100%" height="360"
+        style="border:0;max-width:480px" loading="lazy"></iframe>
+<!-- optional: resizes the iframe to fit the card (useful with a custom font) -->
+<script src="https://bridgepay.com.ng/embed.js" async></script>
+```
+
+| Token | Accepts | Effect |
+|---|---|---|
+| `theme` | `light` (default), `dark`, `auto` | Preset palette. `auto` follows the visitor's system, but only when no colour tokens other than `accent` are given |
+| `accent` | hex (`2f6b3a`, `#2f6b3a`, `2f6`) | Button and progress bar. Also tints the track and avatar |
+| `accent_text` | hex | Button text. Picked automatically (black or white) when missing or unreadable |
+| `bg` | hex, or `transparent` | Card background. Border, track and avatar are derived from it |
+| `text`, `muted` | hex | Main and secondary text. Ignored if contrast with `bg` is below 3:1 |
+| `border` | hex, or `none` | Card border |
+| `track` | hex | Empty part of the progress bar |
+| `radius` | 0–32 | Card corner radius in px (default 24). The button stays a pill when this is ≥16, otherwise it matches |
+| `button_radius` | 0–32, or `full` | Button corners |
+| `font` | `inter, poppins, montserrat, lato, open-sans, roboto, nunito, raleway, lora, merriweather, playfair-display, dm-sans, work-sans, source-sans-3, manrope, outfit, plus-jakarta-sans, mulish, figtree`, or `system` | Loaded from Google Fonts |
+| `button` | `pay, pay-now (default), donate, donate-now, give, give-now, support, contribute` | Button label |
+
+Rules (see `bridgepay-client/lib/embed-theme.ts`):
+- Anything invalid is ignored and the default is used. Colours must be hex, numbers are bounded, and fonts and labels come from allowlists. A value reaches CSS only after it passes these checks, so the URL cannot inject CSS or put arbitrary text on the card.
+- "Secured by BridgePay" always shows, and the logo turns light on dark backgrounds. The button always opens BridgePay's own pay page in a new tab.
+- Auto-height: the card (`components/pay-link/EmbedHeight.tsx`) posts `{type:"bridgepay:embed:height", height}` to the parent page. `public/embed.js` accepts the message only from its own origin and only resizes the iframe that sent it. Without the script, the iframe keeps its fixed height.
+
 ---
 
 ## 9. Merchant app UI

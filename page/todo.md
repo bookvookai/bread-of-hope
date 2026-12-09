@@ -395,11 +395,11 @@ Read first: `guides/draft-mode.md`, `guides/how-revalidation-works.md`, `functio
 - [ ] **P8.10 Studio "Donations" panel** on each campaign: link URL with a copy button, downloadable QR code, live raised / goal / donor count from the ledger, CSV export link, and a warning if the link is inactive
 - [ ] **P8.11 "Match widget with Bread of Hope style" checkbox** (campaign document, directly below the "BridgePay embed code" field; **on by default**)
   - Purpose: a non-technical editor pastes the embed code and ticks one box; they never edit iframe code or know parameter names
-  - When ticked, the site adds Bread of Hope's styling to the widget URL it builds (the pasted code itself is never edited). Values come from the existing design tokens in `globals.css` / one `bridgepayTheme` map in code, mapped onto whatever BridgePay's Business app makes editable (e.g. button colour = red `#e93624`, accent / progress bar = teal `#138999`, text and headings = pine `#144047`, font = Manrope / Inter, corner radius = square). Exact parameter names follow BridgePay's styling spec once it ships
+  - When ticked, the site adds Bread of Hope's styling to the widget URL it builds (the pasted code itself is never edited), using BridgePay's style tokens (guide §8a). One `bridgepayTheme` map in code, built from the design tokens in `globals.css`: `accent=d02b1a` (red-strong: button + progress bar; white button text passes AA), `bg=ffffff`, `text=144047` (pine), `muted=55656a`, `track=f1f6f7` (mist), `border=dde8ea` (line), `radius=0` (square cards, like ours), `button_radius=full` (pill, like our buttons), `font=manrope`, `button=donate`
   - When unticked: BridgePay's default card
   - Studio shows a small live preview of the widget under the checkbox, so the editor sees the result before publishing
   - Change the brand colours in one place (the tokens) and every campaign's widget follows; no re-pasting
-  - **Depends on:** BridgePay supporting styling through the embed URL
+  - Auto-height: BridgePay's card posts `{type:"bridgepay:embed:height", height}`. Rather than loading their `embed.js`, add our own small listener that accepts the message only from `https://bridgepay.com.ng` and only resizes the iframe that sent it (no third-party script, no `script-src` change)
 - [ ] **Done when:** an editor can add a programme, **create a campaign and immediately get a working donation link + QR code**, end a campaign (link switches off automatically), post news, update a stat and add a redirect, all with no deploy
 
 ---
