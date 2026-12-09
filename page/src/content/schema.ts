@@ -332,7 +332,16 @@ export const campaign = z
     /** Cheques/cash recorded manually (and, if agreed, the GiveWP opening balance). */
     offlineRaisedAdjustment: z.number().min(0).default(0),
     showProgress: z.boolean().default(true),
-    showDonorWall: z.boolean().default(true),
+    /** Recent donors list. Off until Bread of Hope decides on names / amounts (§10). */
+    showDonorWall: z.boolean().default(false),
+    /**
+     * Naira giving: the embed code staff copy from the BridgePay Business app
+     * ("Website embed" ➜ Copy embed code). A plain pay link or embed URL also
+     * works. Never rendered as HTML; see src/lib/bridgepay.ts.
+     */
+    bridgepayEmbed: z.string().optional(),
+    /** "Match widget with Bread of Hope style" (Phase 8 checkbox in Studio). */
+    bridgepayMatchStyle: z.boolean().default(true),
     featured: z.boolean().default(false),
     seo: seo.optional(),
     todos: z.array(clientTodo).default([]),

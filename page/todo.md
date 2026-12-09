@@ -325,21 +325,22 @@ Read first: `guides/forms.md`, `getting-started/mutating-data.md`, `guides/serve
 
 ---
 
-## Phase 6: Give hub + campaigns (read-only fundraising) ●●●●○
+## Phase 6: Give hub + campaigns (read-only fundraising) ●●●●○ ✅ built 2026-12-09
 
-- [ ] **P6.1 `/give`.** Ref: `screenshots/all-donations.jpg`, `screenshots/donations-2.jpg`. 3 ways to give, offline/cheque/ACH instructions (from `givePage`; replaces the placeholder Offline text), active campaign grid, FAQ accordion
-- [ ] **P6.2 `/campaigns/[slug]`.** Refs: `screenshots/donations__*.jpg`. Story, gallery (fix the broken overlap layout), goal + animated progress, share buttons, related campaigns, programme link. Clean slugs (`feed-a-child`, …) with 301s from old ones
-- [ ] **P6.3 Progress data.** Accessor `getCampaignTotals()`, starting from `offlineRaisedAdjustment` plus an optional GiveWP opening balance (`TODO(client)`), with a seam for the P7 ledger
-- [ ] **P6.4 Temporary Donate targets.** Link to the existing GiveWP forms (cutover option B, §9.6) so P1–P6 could launch without P7
-- [ ] **P6.5** Campaign `status`/`endDate` logic: closed campaigns show a "This campaign has ended" state and suggest active ones
-- [ ] **P6.6 GoFundMe-style UI (data stubbed until P7).** Campaign page shows raised / goal / %, donor count, days left, and a **recent donors** list ("Ada O. · $50 · 2 hours ago"; anonymous donors appear as "Anonymous"). Build against `getCampaignStats(slug)` with fixture data so the UI is done before the ledger exists
-- [ ] **P6.8 Naira giving: BridgePay widget (spec in REBUILD-PLAN §9.7 + `docs/PAY_LINKS_AND_WIDGET_GUIDE.md`).**
+- [x] **P6.1 `/give`.** Ref: `screenshots/all-donations.jpg`, `screenshots/donations-2.jpg`. 3 ways to give, offline/cheque/ACH instructions (from `givePage`; replaces the placeholder Offline text), active campaign grid, FAQ accordion
+- [x] **P6.2 `/campaigns/[slug]`.** Refs: `screenshots/donations__*.jpg`. Story, gallery (fix the broken overlap layout), goal + animated progress, share buttons, related campaigns, programme link. Clean slugs (`feed-a-child`, …) with 301s from old ones
+- [x] **P6.3 Progress data.** (Built as `getCampaignStats()`: offline adjustment + days left / ended; `CAMPAIGN_FIXTURES=1` shows sample figures in dev.) Accessor `getCampaignTotals()`, starting from `offlineRaisedAdjustment` plus an optional GiveWP opening balance (`TODO(client)`), with a seam for the P7 ledger
+- [x] **P6.4 Temporary Donate targets.** (Built: `/donate` → campaign page or `/give#causes`; the campaign page's card form finishes on the campaign's GiveWP form.) Link to the existing GiveWP forms (cutover option B, §9.6) so P1–P6 could launch without P7
+- [x] **P6.5** Campaign `status`/`endDate` logic: closed campaigns show a "This campaign has ended" state and suggest active ones
+- [x] **P6.6 GoFundMe-style UI (data stubbed until P7).** Campaign page shows raised / goal / %, donor count, days left, and a **recent donors** list ("Ada O. · $50 · 2 hours ago"; anonymous donors appear as "Anonymous"). Build against `getCampaignStats(slug)` with fixture data so the UI is done before the ledger exists
+- [x] **P6.8 Naira giving: BridgePay widget (spec in REBUILD-PLAN §9.7 + `docs/PAY_LINKS_AND_WIDGET_GUIDE.md`).**
   - `campaign.bridgepayEmbed` in the schema and content: the embed code staff copy from the BridgePay Business app ("Website embed" ➜ Copy embed code). Never rendered as HTML: parse the `src`, require `https://bridgepay.com.ng/pay/<22-char token>/embed`, keep the token (also accept a plain pay link or embed URL); unreadable ➜ block hidden
-  - campaign page "Give in naira" block: the BridgePay widget iframe (`https://bridgepay.com.ng/pay/<token>/embed`, height 360, max-width 480, lazy, titled) + a plain link to `/pay/<token>` as a fallback; only on active campaigns with a token
-  - BridgePay's default styling for now; later pass our styling through the embed URL once BridgePay supports it
-  - CSP: `frame-src https://bridgepay.com.ng`
+  - campaign page "Give in naira" block: the BridgePay widget iframe (`https://bridgepay.com.ng/pay/<token>/embed`, height 360, max-width 480, lazy, titled); only on active campaigns with a token
+  - Styled to match the site already (BridgePay shipped style tokens): `bridgepayTheme` in `src/lib/bridgepay.ts`, per-campaign `bridgepayMatchStyle` (default on). Auto-height via our own postMessage listener (`bridgepay-frame.tsx`), no BridgePay script
+  - Hosts accepted: `app.bridgepay.com.ng` (what the app issues), `bridgepay.com.ng`, `www.`
+  - CSP (P7.8): `frame-src https://app.bridgepay.com.ng https://bridgepay.com.ng`
   - **Needs from Bread of Hope:** per campaign, a BridgePay purpose with progress switched on under "Website embed", and its copied embed code
-- [ ] **P6.7 Share block.** Copy-link button, WhatsApp, Facebook, X, email, plus a "Show QR code" dialog. The main QR code always encodes the campaign page (it reaches card, monthly and naira donors); a second "card only, fastest" QR to the Stripe Payment Link is added in P7.13
+- [x] **P6.7 Share block.** Copy-link button, WhatsApp, Facebook, X, email, plus a "Show QR code" dialog. The main QR code always encodes the campaign page (it reaches card, monthly and naira donors); a second "card only, fastest" QR to the Stripe Payment Link is added in P7.13
 
 ---
 
@@ -394,12 +395,9 @@ Read first: `guides/draft-mode.md`, `guides/how-revalidation-works.md`, `functio
 - [ ] **P8.9 Campaign publish ➜ Payment Link.** The Sanity webhook on `campaign` publish/unpublish/update calls `syncCampaignPaymentLinks()` for that campaign and writes `{ url, id, active, syncedAt }` back to a **read-only** `stripeLink` field on the document
 - [ ] **P8.10 Studio "Donations" panel** on each campaign: link URL with a copy button, downloadable QR code, live raised / goal / donor count from the ledger, CSV export link, and a warning if the link is inactive
 - [ ] **P8.11 "Match widget with Bread of Hope style" checkbox** (campaign document, directly below the "BridgePay embed code" field; **on by default**)
-  - Purpose: a non-technical editor pastes the embed code and ticks one box; they never edit iframe code or know parameter names
-  - When ticked, the site adds Bread of Hope's styling to the widget URL it builds (the pasted code itself is never edited), using BridgePay's style tokens (guide §8a). One `bridgepayTheme` map in code, built from the design tokens in `globals.css`: `accent=d02b1a` (red-strong: button + progress bar; white button text passes AA), `bg=ffffff`, `text=144047` (pine), `muted=55656a`, `track=f1f6f7` (mist), `border=dde8ea` (line), `radius=0` (square cards, like ours), `button_radius=full` (pill, like our buttons), `font=manrope`, `button=donate`
-  - When unticked: BridgePay's default card
-  - Studio shows a small live preview of the widget under the checkbox, so the editor sees the result before publishing
-  - Change the brand colours in one place (the tokens) and every campaign's widget follows; no re-pasting
-  - Auto-height: BridgePay's card posts `{type:"bridgepay:embed:height", height}`. Rather than loading their `embed.js`, add our own small listener that accepts the message only from `https://bridgepay.com.ng` and only resizes the iframe that sent it (no third-party script, no `script-src` change)
+  - The behaviour already exists (P6.8): the Studio checkbox maps to the campaign's `bridgepayMatchStyle`, and the site adds `bridgepayTheme` (built from our design tokens) to the widget URL. Editors only paste and tick; they never edit iframe code
+  - Studio validates the pasted code with `parseBridgepay()` and shows an error if it isn't a BridgePay widget
+  - Studio shows a small live preview of the widget under the checkbox
 - [ ] **Done when:** an editor can add a programme, **create a campaign and immediately get a working donation link + QR code**, end a campaign (link switches off automatically), post news, update a stat and add a redirect, all with no deploy
 
 ---

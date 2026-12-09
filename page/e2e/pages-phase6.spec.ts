@@ -69,3 +69,96 @@ test.describe("Phase 6: Give hub", () => {
     expect(closed.headers().location).toMatch(/\/give#causes$/);
   });
 });
+
+test.describe("Phase 6: campaign pages", () => {
+  test("live campaign: progress, give by card, naira, share", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/campaigns/feed-a-child");
+    await expect(page).toHaveTitle("Feed a Child | Bread of Hope");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Feed a Child",
+    );
+    await expect(
+      page.getByRole("progressbar", { name: "Feed a Child: amount raised" }),
+    ).toHaveAttribute("aria-valuemax", "6500");
+    await expect(
+      page.getByRole("heading", { name: "Give by card" }),
+    ).toBeVisible();
+    // Until Phase 7, card gifts finish on the campaign's current GiveWP form.
+    await expect(
+      page.getByRole("link", { name: /^Donate \$/ }),
+    ).toHaveAttribute("href", /\/donations\/feedachild-2\/$/);
+    await expect(
+      page.getByRole("heading", { name: "Give in naira" }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("link", { name: "Hope Meal Initiative" })
+        .or(page.getByRole("link", { name: /Hope Meal Initiative/ })),
+    ).toHaveAttribute("href", "/programs/hope-meal-initiative");
+    // Other live campaigns, not this one.
+    const others = page.getByRole("region", { name: "More causes to support" });
+    await expect(others.getByRole("article")).toHaveCount(3);
+  });
+
+  test("QR code opens with PNG and SVG downloads", async ({
+    page,
+    request,
+  }) => {
+    await gotoReady(page, "/campaigns/feed-a-child");
+    await page.getByRole("button", { name: "Show QR code" }).click();
+    const dialog = page.getByRole("dialog", { name: "QR code" });
+    await expect(dialog.getByRole("img")).toBeVisible();
+    await expect(
+      dialog.getByRole("link", { name: "Download PNG" }),
+    ).toHaveAttribute("href", "/campaigns/feed-a-child/qr.png");
+
+    const svg = await request.get("/campaigns/feed-a-child/qr.svg");
+    expect(svg.headers()["content-type"]).toContain("image/svg+xml");
+    const png = await request.get("/campaigns/feed-a-child/qr.png");
+    expect(png.headers()["content-type"]).toBe("image/png");
+  });
+
+  test("ended campaign points to live ones and takes no gifts", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/campaigns/hope-tour-2025");
+    await expect(page.getByText("This campaign has ended.")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Give by card" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Give in naira" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "See live campaigns" }),
+    ).toHaveAttribute("href", "/give#causes");
+    await expect(
+      page.getByRole("heading", { name: "Campaigns you can still support" }),
+    ).toBeVisible();
+  });
+
+  test("unknown campaign is a real 404; old URLs redirect", async ({
+    request,
+  }) => {
+    expect((await request.get("/campaigns/nope")).status()).toBe(404);
+    const old = await request.get("/donations/feedachild-2/", {
+      maxRedirects: 0,
+    });
+    expect(old.status()).toBe(301);
+    expect(old.headers().location).toMatch(/\/campaigns\/feed-a-child$/);
+  });
+
+  test("campaign pages have no serious accessibility violations", async ({
+    page,
+  }) => {
+    for (const path of [
+      "/campaigns/feed-a-child",
+      "/campaigns/hope-tour-2025",
+    ]) {
+      await gotoReady(page, path);
+      expect(await seriousViolations(page), path).toEqual([]);
+    }
+  });
+});

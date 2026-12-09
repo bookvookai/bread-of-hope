@@ -9,6 +9,7 @@
  * Imports the raw data files (no zod) to keep the proxy light. Phase 8 swaps
  * this for a cached slug list from Sanity.
  */
+import { campaigns } from "@/content/data/campaigns";
 import { events } from "@/content/data/events";
 import { jobs } from "@/content/data/jobs";
 import { posts } from "@/content/data/posts";
@@ -19,6 +20,14 @@ const dynamicRoutes: { prefix: string; slugs: Set<string> }[] = [
   { prefix: "/programs/", slugs: new Set(programmes.map((p) => p.slug)) },
   { prefix: "/news/", slugs: new Set(posts.map((p) => p.slug)) },
   { prefix: "/events/", slugs: new Set(events.map((e) => e.slug)) },
+  {
+    prefix: "/campaigns/",
+    slugs: new Set(
+      campaigns
+        .filter((c) => c.status === "active" || c.status === "closed")
+        .map((c) => c.slug),
+    ),
+  },
 ];
 
 /** `false` when the path is a known dynamic route but the slug doesn't exist. */

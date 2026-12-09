@@ -23,7 +23,7 @@ test.describe("Phase 0 foundations", () => {
       "News",
       "Events",
       "People",
-      "What people say",
+      "What are they saying about us?",
     ]) {
       await expect(
         page.getByRole("heading", { name, exact: true }),
@@ -76,15 +76,15 @@ test.describe("Phase 0 foundations", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("carousel moves with the next button", async ({ page }) => {
+  test("testimonial slider moves with the next button", async ({ page }) => {
     await gotoReady(page, "/dev/components");
-    const carousel = page.getByRole("region", { name: "Testimonials" });
-    const next = carousel.getByRole("button", { name: "Next slide" });
+    const slider = page.getByRole("region", { name: "Testimonials" });
+    const next = slider.getByRole("button", { name: "Next testimonial" });
     await next.scrollIntoViewIfNeeded();
     await next.click();
     await expect(
-      carousel.getByRole("button", { name: "Go to slide 2" }),
-    ).toHaveAttribute("aria-current", "true");
+      slider.locator("[aria-roledescription=slide]:not([inert])"),
+    ).toHaveAttribute("aria-label", /^2 of /);
   });
 });
 

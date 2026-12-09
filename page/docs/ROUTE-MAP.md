@@ -46,20 +46,27 @@ Every original URL below redirects to the new page beside it in one hop (301), e
 | [`/privacy`](http://localhost:3000/privacy), [`/terms`](http://localhost:3000/terms), [`/donation-policy`](http://localhost:3000/donation-policy) | Draft legal pages; the original has none |
 | [`/dev/components`](http://localhost:3000/dev/components) | Internal component library (dev only) |
 
+## Give and campaigns (Phase 6)
+
+| New site | Original |
+|---|---|
+| [`/give`](http://localhost:3000/give) | [`/all-donations/`](https://breadhopelife.org/all-donations/), [`/donations-2/`](https://breadhopelife.org/donations-2/), [`/donations-grid/`](https://breadhopelife.org/donations-grid/), donation categories (`/donations/category/*`) |
+| [`/campaigns/support-all-our-programs`](http://localhost:3000/campaigns/support-all-our-programs) | [`/donations/support-all-our-programs/`](https://breadhopelife.org/donations/support-all-our-programs/) |
+| [`/campaigns/off-the-street-back-to-school`](http://localhost:3000/campaigns/off-the-street-back-to-school) | [`/donations/off-the-streets-back-to-school/`](https://breadhopelife.org/donations/off-the-streets-back-to-school/) |
+| [`/campaigns/feed-a-child`](http://localhost:3000/campaigns/feed-a-child) | [`/donations/feedachild-2/`](https://breadhopelife.org/donations/feedachild-2/) |
+| [`/campaigns/help-us-build-the-hopefull-app`](http://localhost:3000/campaigns/help-us-build-the-hopefull-app) | [`/donations/help-us-build-the-hopefull-app-2/`](https://breadhopelife.org/donations/help-us-build-the-hopefull-app-2/) |
+| [`/campaigns/breakfast-and-a-book-summer-program`](http://localhost:3000/campaigns/breakfast-and-a-book-summer-program) | [`/donations/breakfast-and-a-book-summer-program-2/`](https://breadhopelife.org/donations/breakfast-and-a-book-summer-program-2/) |
+| [`/campaigns/hope-tour-2025`](http://localhost:3000/campaigns/hope-tour-2025) | [`/donations/hope-tour2025/`](https://breadhopelife.org/donations/hope-tour2025/) |
+| [`/campaigns/summer-fundraising-campaign`](http://localhost:3000/campaigns/summer-fundraising-campaign) | [`/donations/summer/`](https://breadhopelife.org/donations/summer/) |
+
+Campaign QR codes: `/campaigns/<slug>/qr.png` and `/campaigns/<slug>/qr.svg` (new). Until Phase 7, `/donate` redirects to the chosen campaign or `/give#causes`.
+
 ## Not built yet (Phase 7, donations)
 
 The old URLs already redirect to these addresses, but the pages don't exist yet, so they show a 404 for now.
 
 | New site (planned) | Original |
 |---|---|
-| `/give` | [`/all-donations/`](https://breadhopelife.org/all-donations/), [`/donations-2/`](https://breadhopelife.org/donations-2/), [`/donations-grid/`](https://breadhopelife.org/donations-grid/), donation categories (`/donations/category/*`) |
-| `/campaigns/support-all-our-programs` | [`/donations/support-all-our-programs/`](https://breadhopelife.org/donations/support-all-our-programs/) |
-| `/campaigns/off-the-street-back-to-school` | [`/donations/off-the-streets-back-to-school/`](https://breadhopelife.org/donations/off-the-streets-back-to-school/) |
-| `/campaigns/feed-a-child` | [`/donations/feedachild-2/`](https://breadhopelife.org/donations/feedachild-2/) |
-| `/campaigns/help-us-build-the-hopefull-app` | [`/donations/help-us-build-the-hopefull-app-2/`](https://breadhopelife.org/donations/help-us-build-the-hopefull-app-2/) |
-| `/campaigns/breakfast-and-a-book-summer-program` | [`/donations/breakfast-and-a-book-summer-program-2/`](https://breadhopelife.org/donations/breakfast-and-a-book-summer-program-2/) |
-| `/campaigns/hope-tour-2025` | [`/donations/hope-tour2025/`](https://breadhopelife.org/donations/hope-tour2025/) |
-| `/campaigns/summer-fundraising-campaign` | [`/donations/summer/`](https://breadhopelife.org/donations/summer/) |
 | `/donate/thank-you` | `/donation-confirmation/`, `/donation-confirmation-2/`, `/donation-success-page/` |
 | `/donate/cancelled` | `/donation-failed/`, `/donation-failed-2/`, `/donation-failed-3/`, `/failed-donation-page/` |
 | `/donor` | `/donor-dashboard/`, `/donor-dashboard-page/`, `/donation-history-page/` |

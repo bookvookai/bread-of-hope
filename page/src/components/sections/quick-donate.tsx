@@ -12,6 +12,13 @@ type QuickDonateProps = {
   allowRecurring: boolean;
   /** Pre-selected amount (the original pre-selects $100). */
   defaultAmount?: number;
+  /** Panel colour: dark (home "Hope Giver") or light (campaign page). */
+  tone?: "dark" | "light";
+  /**
+   * Until Phase 7: send the donor to this checkout (the campaign's current
+   * GiveWP form) instead of /donate. The amount is not carried over.
+   */
+  checkoutHref?: string;
   className?: string;
 };
 
@@ -41,8 +48,11 @@ export function QuickDonate({
   minAmount,
   allowRecurring,
   defaultAmount,
+  tone = "dark",
+  checkoutHref,
   className,
 }: QuickDonateProps) {
+  const light = tone === "light";
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const initial =
@@ -58,11 +68,13 @@ export function QuickDonate({
   const level = amounts.find((a) => a === value);
   const selected: number | "custom" = level ?? "custom";
   const frequency = monthly ? "monthly" : "once";
-  const href = `/donate?${new URLSearchParams({
-    campaign: campaignSlug,
-    amount: String(valid ? value : ""),
-    frequency,
-  }).toString()}`;
+  const href =
+    checkoutHref ??
+    `/donate?${new URLSearchParams({
+      campaign: campaignSlug,
+      amount: String(valid ? value : ""),
+      frequency,
+    }).toString()}`;
 
   const chip =
     "flex h-9 cursor-pointer items-center justify-center rounded-[3px] px-3.5 font-display text-[0.8125rem] font-bold tracking-wide transition-[background-color,color,scale] duration-200 active:scale-95 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-amber";
@@ -74,7 +86,14 @@ export function QuickDonate({
         <label htmlFor={`${id}-amount`} className="sr-only">
           Donation amount in US dollars
         </label>
-        <div className="flex h-11 w-48 overflow-hidden rounded-[3px] bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-amber">
+        <div
+          className={cn(
+            "flex h-11 w-48 overflow-hidden rounded-[3px] bg-white focus-within:outline-2 focus-within:outline-offset-2",
+            light
+              ? "border border-line focus-within:outline-teal-strong"
+              : "focus-within:outline-amber",
+          )}
+        >
           <span
             aria-hidden="true"
             className="grid w-10 shrink-0 place-items-center bg-red-strong font-display text-lg font-bold text-white"
@@ -111,7 +130,9 @@ export function QuickDonate({
                 chip,
                 selected === a
                   ? "bg-red-strong text-white"
-                  : "bg-mist text-ink hover:bg-white",
+                  : light
+                    ? "bg-mist text-ink hover:bg-line"
+                    : "bg-mist text-ink hover:bg-white",
               )}
             >
               <input
@@ -131,7 +152,9 @@ export function QuickDonate({
               "uppercase",
               selected === "custom"
                 ? "bg-red-strong text-white"
-                : "bg-mist text-ink hover:bg-white",
+                : light
+                  ? "bg-mist text-ink hover:bg-line"
+                  : "bg-mist text-ink hover:bg-white",
             )}
           >
             <input
@@ -152,7 +175,12 @@ export function QuickDonate({
       </fieldset>
 
       {allowRecurring && (
-        <label className="inline-flex w-fit cursor-pointer items-center gap-2.5 text-sm font-medium text-white/85 select-none">
+        <label
+          className={cn(
+            "inline-flex w-fit cursor-pointer items-center gap-2.5 text-sm font-medium select-none",
+            light ? "text-body" : "text-white/85",
+          )}
+        >
           <input
             type="checkbox"
             checked={monthly}
@@ -165,7 +193,10 @@ export function QuickDonate({
 
       <p
         id={`${id}-hint`}
-        className={cn("text-sm", valid ? "sr-only" : "text-amber")}
+        className={cn(
+          "text-sm",
+          valid ? "sr-only" : light ? "text-red-strong" : "text-amber",
+        )}
       >
         Minimum donation is {formatCurrency(minAmount)}.
       </p>
@@ -190,10 +221,17 @@ export function QuickDonate({
             ? `Donate ${formatCurrency(value)}${monthly ? " a month" : ""}`
             : "Enter an amount"}
         </a>
-        <p className="text-xs text-white/70">
+        <p className={cn("text-xs", light ? "text-muted" : "text-white/70")}>
           Giving to{" "}
-          <span className="font-semibold text-white">{campaignTitle}</span>.
-          Secure checkout.
+          <span
+            className={cn("font-semibold", light ? "text-ink" : "text-white")}
+          >
+            {campaignTitle}
+          </span>
+          .{" "}
+          {checkoutHref
+            ? "You’ll choose your amount again on our secure donation form."
+            : "Secure checkout."}
         </p>
       </div>
     </div>

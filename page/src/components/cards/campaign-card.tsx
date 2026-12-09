@@ -29,7 +29,7 @@ type CampaignCardProps = {
  * background, with a darker shade wherever the colour carries small text
  * (white on the tag, or the percentage on white) so it passes WCAG AA.
  */
-const ACCENTS = {
+export const CAMPAIGN_ACCENTS = {
   red: { line: "#e93624", tag: "#d02b1a", on: "#ffffff", text: "#d02b1a" },
   orange: { line: "#df5311", tag: "#c2470e", on: "#ffffff", text: "#c2470e" },
   green: { line: "#17a714", tag: "#13870f", on: "#ffffff", text: "#13870f" },
@@ -58,7 +58,7 @@ export function CampaignCard({
       : 0;
   const pctLabel = `${pct.toFixed(1).replace(/\.0$/, "")}%`;
   const closed = campaign.status !== "active";
-  const accent = ACCENTS[campaign.accent ?? "orange"];
+  const accent = CAMPAIGN_ACCENTS[campaign.accent ?? "orange"];
   const category = campaign.categories[0] ?? "Campaign";
   const photos = campaign.gallery.length;
 

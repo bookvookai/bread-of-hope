@@ -86,12 +86,23 @@ export const campaigns: z.input<typeof campaign>[] = [
       ),
     ],
     goalAmount: 6500,
+    // TEST widget from another BridgePay organisation, so the layout can be
+    // reviewed. Replace with Bread of Hope's own embed code before launch.
+    bridgepayEmbed:
+      '<iframe src="https://app.bridgepay.com.ng/pay/KQbhGcAG_TDQhs1wT4SfQA/embed" title="Payment progress" width="100%" height="360" style="border:0;max-width:480px" loading="lazy"></iframe>',
     seo: {
       title: "Feed a Child",
       description:
         "Provide daily breakfasts for children in underserved communities through the Hope Meal Initiative.",
     },
-    todos: [confirmStatus("active"), openingBalance],
+    todos: [
+      confirmStatus("active"),
+      openingBalance,
+      {
+        field: "bridgepayEmbed",
+        note: "TEST embed code from another BridgePay organisation (for layout review only). Replace with this campaign's code from Bread of Hope's BridgePay Business app before launch.",
+      },
+    ],
   },
   {
     slug: "off-the-street-back-to-school",
