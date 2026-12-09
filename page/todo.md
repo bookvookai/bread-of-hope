@@ -333,11 +333,21 @@ Read first: `guides/forms.md`, `getting-started/mutating-data.md`, `guides/serve
 - [ ] **P6.4 Temporary Donate targets.** Link to the existing GiveWP forms (cutover option B, §9.6) so P1–P6 could launch without P7
 - [ ] **P6.5** Campaign `status`/`endDate` logic: closed campaigns show a "This campaign has ended" state and suggest active ones
 - [ ] **P6.6 GoFundMe-style UI (data stubbed until P7).** Campaign page shows raised / goal / %, donor count, days left, and a **recent donors** list ("Ada O. · $50 · 2 hours ago"; anonymous donors appear as "Anonymous"). Build against `getCampaignStats(slug)` with fixture data so the UI is done before the ledger exists
-- [ ] **P6.7 Share block.** Copy-link button, WhatsApp, Facebook, X, email, plus a "Show QR code" dialog. Until P7 the QR code encodes the campaign page URL; after P7 it encodes the campaign's Stripe Payment Link (see P7.13)
+- [ ] **P6.8 Naira giving: BridgePay widget (spec in REBUILD-PLAN §9.7 + `docs/PAY_LINKS_AND_WIDGET_GUIDE.md`).**
+  - `campaign.bridgepayEmbed` in the schema and content: the embed code staff copy from the BridgePay Business app ("Website embed" ➜ Copy embed code). Never rendered as HTML: parse the `src`, require `https://bridgepay.com.ng/pay/<22-char token>/embed`, keep the token (also accept a plain pay link or embed URL); unreadable ➜ block hidden
+  - campaign page "Give in naira" block: the BridgePay widget iframe (`https://bridgepay.com.ng/pay/<token>/embed`, height 360, max-width 480, lazy, titled) + a plain link to `/pay/<token>` as a fallback; only on active campaigns with a token
+  - BridgePay's default styling for now; later pass our styling through the embed URL once BridgePay supports it
+  - CSP: `frame-src https://bridgepay.com.ng`
+  - **Needs from Bread of Hope:** per campaign, a BridgePay purpose with progress switched on under "Website embed", and its copied embed code
+- [ ] **P6.7 Share block.** Copy-link button, WhatsApp, Facebook, X, email, plus a "Show QR code" dialog. The main QR code always encodes the campaign page (it reaches card, monthly and naira donors); a second "card only, fastest" QR to the Stripe Payment Link is added in P7.13
 
 ---
 
 ## Phase 7: Donations ●●●●● (hardest; last)
+
+**Decisions for this phase:**
+- **Naira in the dollar progress bar?** If yes: an editable `ngnPerUsd` rate in site settings, read BridgePay's public `GET /pay-links/:token/progress` server-side (cached, needs BridgePay's API host URL) and fold the converted amount into `getCampaignStats`. If no: the naira progress stays inside the BridgePay widget only.
+- Monthly giving, donor wall (names / amounts), PayPal (see "Waiting on the client")
 
 Read first: `getting-started/route-handlers.md`, `guides/server-actions.md`, `guides/content-security-policy.md`, `guides/data-security.md`, `functions/revalidateTag.md`, `guides/how-revalidation-works.md`. Full spec: §9. Needs Stripe admin + legal copy (§10 Q3, Q4, Q12).
 
@@ -350,7 +360,7 @@ Read first: `getting-started/route-handlers.md`, `guides/server-actions.md`, `gu
 - [ ] **P7.7 Donor portal** `/donor`: email magic link ➜ Stripe Customer Portal
 - [ ] **P7.8 Security.** CSP allowing only the Stripe domains needed, no Stripe.js sitewide, secrets server-only
 - [ ] **P7.9 Payment test matrix** (§9.5): every case passes in test mode (including the Payment Link cases), including the Stripe CLI webhook replay and a renewal driven by a test clock
-- [ ] **P7.10 (optional)** PayPal rail; **P7.11 (optional, Phase 7c)** NGN via Paystack/Flutterwave (§9.7)
+- [ ] **P7.10 (optional)** PayPal rail. (NGN is handled by BridgePay in P6.8; there's no Paystack/Flutterwave)
 - [ ] **P7.12 GiveWP migration** (needs admin): CSV export, confirm no live subscriptions, opening balances, same Stripe account with a new restricted key and webhook endpoint
 
 **Per-campaign Payment Links (GoFundMe-style tracking; spec in §9.8)**
@@ -383,6 +393,13 @@ Read first: `guides/draft-mode.md`, `guides/how-revalidation-works.md`, `functio
 - [ ] **P8.8** Remove the local content files (or keep them as seed/fixtures for tests)
 - [ ] **P8.9 Campaign publish ➜ Payment Link.** The Sanity webhook on `campaign` publish/unpublish/update calls `syncCampaignPaymentLinks()` for that campaign and writes `{ url, id, active, syncedAt }` back to a **read-only** `stripeLink` field on the document
 - [ ] **P8.10 Studio "Donations" panel** on each campaign: link URL with a copy button, downloadable QR code, live raised / goal / donor count from the ledger, CSV export link, and a warning if the link is inactive
+- [ ] **P8.11 "Match widget with Bread of Hope style" checkbox** (campaign document, directly below the "BridgePay embed code" field; **on by default**)
+  - Purpose: a non-technical editor pastes the embed code and ticks one box; they never edit iframe code or know parameter names
+  - When ticked, the site adds Bread of Hope's styling to the widget URL it builds (the pasted code itself is never edited). Values come from the existing design tokens in `globals.css` / one `bridgepayTheme` map in code, mapped onto whatever BridgePay's Business app makes editable (e.g. button colour = red `#e93624`, accent / progress bar = teal `#138999`, text and headings = pine `#144047`, font = Manrope / Inter, corner radius = square). Exact parameter names follow BridgePay's styling spec once it ships
+  - When unticked: BridgePay's default card
+  - Studio shows a small live preview of the widget under the checkbox, so the editor sees the result before publishing
+  - Change the brand colours in one place (the tokens) and every campaign's widget follows; no re-pasting
+  - **Depends on:** BridgePay supporting styling through the embed URL
 - [ ] **Done when:** an editor can add a programme, **create a campaign and immediately get a working donation link + QR code**, end a campaign (link switches off automatically), post news, update a stat and add a redirect, all with no deploy
 
 ---
@@ -417,7 +434,7 @@ Read first: `guides/draft-mode.md`, `guides/how-revalidation-works.md`, `functio
 - [ ] Monthly giving yes/no — blocks P7.1
 - [ ] Donor wall: show names? show amounts? (client unsure as of 2026-12-09; build it switchable, default off) — blocks P6.6, P7.14
 - [x] ~~QR codes~~ — decided 2026-12-09: **yes, wanted.** Each campaign gets a downloadable QR code (PNG + SVG) for flyers, banners and slides. Default target: the campaign page (works for card, monthly and naira/BridgePay donors); also offer a "card only, fastest" QR straight to the Stripe Payment Link — P6.7, P7.17
-- [x] ~~Payment rails, NGN~~ — decided 2026-12-09: **Stripe** for global (USD etc.) gifts, **BridgePay** (bridgepay.com.ng) for naira. BridgePay has no public API/webhook docs: its Business product offers payment links (bank transfer/USSD, a fresh account number per payment) and an embeddable "amount raised" widget. Ask BridgePay for API/webhook access; until then naira gifts = link out to a BridgePay payment link per campaign, totals added via `offlineRaisedAdjustment`. Replaces the Paystack/Flutterwave idea in P7.11
+- [x] ~~Payment rails, NGN~~ — decided 2026-12-09: **Stripe** for global (USD etc.) gifts, **BridgePay** (bridgepay.com.ng) for naira. How it works: `docs/PAY_LINKS_AND_WIDGET_GUIDE.md` + REBUILD-PLAN §9.7. Bread of Hope already has a BridgePay Business account; each campaign = one BridgePay purpose, shown on its campaign page through the BridgePay widget (P6.8). Whether naira also counts toward the dollar bar is decided in Phase 7
 - [ ] Admin access: WP, Stripe, PayPal, DNS — blocks P5.7, P7.12, P9.5
 - [ ] Current programmes and campaigns + end dates — blocks P3.2, P6
 - [ ] Team list, titles, photos — P2.5, P3.4

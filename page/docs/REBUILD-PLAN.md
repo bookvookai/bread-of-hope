@@ -90,7 +90,7 @@ The site *looks* polished (a purchased ThemeForest charity theme, "Paroti" by Ga
 | Earlier plan said | Audit result |
 |---|---|
 | "Payment provider unverified; don't assume Stripe/PayPal" | **Now verified from the public form:** GiveWP is connected to a **live Stripe account** (Stripe Elements + Stripe Checkout) **and** PayPal (Standard + PayPal Donations/Commerce). Offline/cheque is the default. **Still needed (admin):** who owns the Stripe and PayPal accounts, historical transaction volume, and whether any PayPal or Stripe subscriptions exist outside GiveWP. |
-| "Bachs" as a provider | No trace of it on the site. Ask the client exactly what they mean. Possibly a Nigerian processor (Paystack/Flutterwave) for NGN giving, or ACH bank transfer ("ACH" sounds like "Bachs"). **ACH is already available through Stripe** (US bank debit), so this may already be covered. |
+| "Bachs" as a provider | **Resolved 2026-12-09: naira goes through BridgePay (§9.7).** Original note: No trace of it on the site. Ask the client exactly what they mean. Possibly a Nigerian processor (Paystack/Flutterwave) for NGN giving, or ACH bank transfer ("ACH" sounds like "Bachs"). **ACH is already available through Stripe** (US bank debit), so this may already be covered. |
 | Sitemap: Our Story / Mission & Vision / Team / Impact as separate pages | Today these are **all on one About page**. "Team" is the **Volunteers ("Hope Dealers")** page. The "Impact Report" nav item actually goes to a testimonials page. My recommendation is in §6. |
 | Partners page | `/our-partner/` is an empty demo page. Partners exist only as a homepage logo strip (School of Power / Queen Belemzy Ministries, Step In Doctors, Caring Partners International, Nutrition4Winners, plus others). |
 | Gallery: photos + videos | The gallery is **9 photo tiles** (title + location), not albums. Videos are **YouTube links** scattered on Home, About and programme pages, plus a YouTube channel. |
@@ -485,6 +485,7 @@ Implementation: Server Actions (read `docs/app/guides/forms.md` + `mutating-data
 
 - `/give` (ways to give, offline/cheque/ACH instructions, active campaigns), `/campaigns/[slug]` (story, gallery, goal, progress, share, related).
 - Progress data starts as a **read-only Stripe aggregation** (sum of succeeded PaymentIntents with `metadata.campaign = slug`, plus `offlineRaisedAdjustment`), cached and revalidated by webhook in Phase 7.
+- **Naira giving ships here, not in Phase 7.** BridgePay needs no keys and no webhook on our side: each campaign stores its BridgePay pay-link token, and the campaign page embeds BridgePay's widget (`/pay/<token>/embed`), which shows the naira progress and its own Pay now button (see §9.7).
 - Decide with the client whether historical GiveWP totals are carried over as an "opening balance" adjustment.
 - The Donate buttons still point to the **existing GiveWP form URLs** until Phase 7 ships. This lets the rest of the site launch **without waiting on payments** if needed (see the cutover option in §9.6).
 
@@ -609,9 +610,52 @@ Stripe ──(signed webhook)──▶ /api/webhooks/stripe   (route handler, ra
 - **A (recommended):** launch the new site with Phase 7 complete. Turn off GiveWP gateways at DNS cutover.
 - **B (if payments slip):** launch Phases 1–6. Donate buttons deep-link to the old GiveWP forms on a subdomain (e.g. `give.breadhopelife.org`) until Phase 7 ships. This needs the WP site kept alive and themed acceptably, and it's slightly worse for donor trust. It is a contingency only.
 
-### 9.7 NGN / Nigerian giving ("Bachs"?)
+### 9.7 Naira giving through BridgePay (decided 2026-12-09)
 
-If the client wants naira donations from Nigerian supporters, Stripe can't settle NGN to a US nonprofit. A Nigerian processor (Paystack or Flutterwave) would need a **Nigerian entity and bank account** (the SCUML registration suggests a Nigerian presence exists). Treat this as a **separate, optional Phase 7c**, priced after the client confirms the entity, provider and docs. The design above is provider-agnostic: add a provider adapter plus its own webhook.
+**Decision:** Stripe takes global gifts (USD and other currencies). **BridgePay** (bridgepay.com.ng) takes naira. Bread of Hope already has a BridgePay Business account. This replaces the earlier Paystack/Flutterwave idea. Full BridgePay spec: [`PAY_LINKS_AND_WIDGET_GUIDE.md`](PAY_LINKS_AND_WIDGET_GUIDE.md).
+
+**How BridgePay works (summary):**
+
+- In the BridgePay Business app each organisation has **purposes** (buckets). Staff create one purpose per campaign and tap **Share link**. That returns (and always re-returns) a public pay link `https://bridgepay.com.ng/pay/<token>` (22-character token) and a narration code such as `BP-7K2QXM`.
+- **Paying through the link** happens entirely on BridgePay's page, in one of two ways:
+  - *Static account + code (always on):* all purposes share one account number. The payer puts the code in the transfer narration and the credit is matched to the purpose. Matching ignores case, hyphens and spaces. A transfer **without** the code lands in the General purpose, not the campaign.
+  - *One-time account (feature flag):* the payer enters an amount and gets a SafeHaven account valid for 30 minutes for that exact total. The payer pays a 1.7% fee on top (minimum ₦10, maximum ₦200), and Bread of Hope receives the full amount.
+- **Public, no-login endpoints** (on BridgePay's API host):
+  - `GET /pay-links/:token` returns the organisation, purpose name, account details and code, and never balances. Rate limit: 30 per minute per IP.
+  - `GET /pay-links/:token/progress` returns `raised_kobo`, `contributors`, `target_kobo`, `percent`, `ends_at` and `pay_url`. Rate limit: 60 per minute per IP. It returns **404 until an owner or admin turns progress on** for that purpose in the app ("Website embed").
+  - Every "unusable" case gets the same 404: an invalid token, an unknown token, a deleted purpose, an inactive merchant.
+- **Totals:** `raised` is the lifetime sum of what payers sent, before fees and with withdrawals not subtracted. That's the right figure for campaign progress. Donor names are never exposed, only a count.
+- **Widget:** an iframe card at `/pay/<token>/embed` shows the purpose name, raised / target with a progress bar, contributors, days left and a **Pay now** button. Pay now opens the pay page in a new tab, so payment never happens inside our page. The card refreshes itself every 60 s while visible. **This is what we use** (decided 2026-12-09).
+- **No webhooks to us** and **no API keys**. The integration is read-only: link out, then read progress.
+
+**How the site uses it (decided 2026-12-09): the widget, not our own figures**
+
+The widget already has everything a campaign page needs for naira: the campaign detail, the progress and the pay button. So we embed it rather than linking out or reading the API ourselves.
+
+```
+campaign content ── bridgepayEmbed: "<iframe src=…/pay/<token>/embed …>"   (what staff copy from the BridgePay Business app; Sanity field from Phase 8)
+        │   we never inject the pasted HTML: parse out the src, require host bridgepay.com.ng and path /pay/<22-char token>/embed,
+        │   keep only the token (a plain pay link or embed URL is accepted too), and render our own iframe from it
+        │
+        └─ campaign page, "Give in naira" block:
+             <iframe src="https://bridgepay.com.ng/pay/<token>/embed"
+                     title="Give in naira through BridgePay" width="100%" height="360"
+                     style="border:0;max-width:480px" loading="lazy">
+             + a plain "Open the naira payment page" link to /pay/<token> under it (fallback if the iframe is blocked)
+```
+
+- **Styling:** BridgePay's default card for now (Phases 6–7). **Later (BridgePay side):** the embed URL will accept styling for whatever the Business app makes editable (button colour, accent, text, font, radius…).
+- **"Match widget with Bread of Hope style" (Phase 8, Studio):** a checkbox directly under the "BridgePay embed code" field, **on by default**. Editors aren't expected to know iframe code, so they only paste and tick. When ticked, the site appends Bread of Hope's styling to the widget URL it builds from the pasted code (the paste itself is never edited). The values come from our existing design tokens through one `bridgepayTheme` map (button = red `#e93624`, accent / progress = teal `#138999`, text = pine `#144047`, Manrope / Inter, square corners). When unticked, BridgePay's default card shows. Studio previews the widget live under the checkbox. Brand colour changes happen in one place and every campaign follows.
+- **Pasted code is never trusted as HTML.** We extract and validate the token (`/^[A-Za-z0-9_-]{22}$/`, host `bridgepay.com.ng`) and build the iframe ourselves, so a bad paste can't put arbitrary code on the site. If the paste can't be read, the block is hidden (and Studio shows a validation error from Phase 8). The block only shows on **active** campaigns.
+- **CSP:** allow `frame-src https://bridgepay.com.ng`.
+- **Height:** fixed at 360 px, as BridgePay's snippet. If the styled version reports its height (postMessage), we can resize to fit later.
+- **Progress switched off in the app:** the widget shows just the name and Pay now. That's fine, but staff should switch progress on under "Website embed" so the figures show.
+- **Separate from the dollar figures:** the naira progress lives inside the widget. Our own raised / goal / donor count is Stripe + offline gifts. Whether naira should also count toward the dollar bar is a **Phase 7 decision** (it needs an exchange rate and server-side reading of BridgePay's progress endpoint; see P7 decisions in todo.md).
+- **Closed campaigns:** we hide the widget. Staff should also archive the purpose in BridgePay (a deleted purpose makes the link 404 everywhere).
+- **Donor wall:** naira donors aren't named (BridgePay exposes no names).
+- **Receipts:** BridgePay sends its own transfer receipt. US tax receipts apply only to the Stripe side.
+- **QR codes:** the campaign-page QR (P6.7) reaches the widget too.
+- **Staff setup per campaign:** in the BridgePay Business app, create the purpose → **Website embed** → switch progress on (optionally a naira target and number of days) → save → **Copy embed code** → paste it into the campaign's "BridgePay embed code" field.
 
 ### 9.8 Per-campaign Payment Links and GoFundMe-style tracking
 
@@ -651,7 +695,7 @@ Amount settings changed ──▶ new link, old one deactivated (history kept)
 
 1. **Canonical impact numbers** for every stat in §5.1, with an as-of date. Is there a 2023 (or later) **Impact Report PDF**?
 2. **Monthly giving:** confirm it's wanted (the site already promises it). Preferred default frequency?
-3. **Payment rails:** Stripe only, or Stripe + PayPal? What's the PayPal volume? What is "Bachs"? Is NGN giving needed?
+3. ~~**Payment rails**~~ — decided 2026-12-09: Stripe (global) + BridgePay (naira), see §9.7. Still open: PayPal yes/no; and, for Phase 7, should naira count toward the dollar progress bar (needs a set exchange rate)?
 4. **Admin access:** WP admin (GiveWP export, newsletter destination, any un-crawled drafts), the Stripe dashboard (subscriptions, webhooks, payout entity), the PayPal account, hosting/DNS registrar.
 5. Which **programmes** are current? (InnovateX page is empty; 3 programmes are hidden from the grid.) Which **campaigns** are open, and what are their end dates? Are the 2024 Summer and 2025 Hope Tour campaigns closed?
 6. Team list: current people, titles and photos. Who should be public? Is there a board list?
@@ -690,6 +734,6 @@ Amount settings changed ──▶ new link, old one deactivated (history kept)
 | 3 | News, Programmes, Events, People (list + detail) | ●●●○○ | 2 |
 | 4 | Home | ●●●○○ | 3 |
 | 5 | Forms + email + newsletter | ●●●○○ | 1 (can run in parallel with 3–4) |
-| 6 | Give hub + campaign pages (read-only progress) | ●●●●○ | 3, Stripe read access |
-| 7 | Donations: Checkout, monthly, ACH, webhooks, ledger, receipts, donor portal, per-campaign Payment Links + QR + donor wall (+ PayPal / NGN options) | ●●●●● | 6, Stripe admin, legal copy |
+| 6 | Give hub + campaign pages (read-only progress) + naira giving via BridgePay links | ●●●●○ | 3, BridgePay pay links for each campaign |
+| 7 | Donations: Checkout, monthly, ACH, webhooks, ledger, receipts, donor portal, per-campaign Payment Links + QR + donor wall (+ PayPal option) | ●●●●● | 6, Stripe admin, legal copy |
 | 8 | Migration, SEO, QA, launch, training | ●●●○○ | all |
