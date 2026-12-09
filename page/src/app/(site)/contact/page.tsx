@@ -1,5 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
+import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
@@ -9,6 +10,7 @@ import { FormPlaceholder } from "@/components/sections/form-placeholder";
 import { MapEmbed } from "@/components/sections/map-embed";
 import { SocialIcon, platformLabel } from "@/components/ui/social-icon";
 import { getPage, getSiteSettings } from "@/lib/content/site";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPage("contact");
@@ -31,6 +33,7 @@ export default async function ContactPage() {
     {
       icon: Mail,
       title: "Email",
+      tone: "bg-red-strong text-white",
       items: contact.emails.map((e) => ({
         label: e.label,
         value: e.address,
@@ -40,6 +43,7 @@ export default async function ContactPage() {
     {
       icon: Phone,
       title: "Phone",
+      tone: "bg-amber text-ink",
       items: contact.phones.map((p) => ({
         label: p.label,
         value: p.number,
@@ -49,6 +53,7 @@ export default async function ContactPage() {
     {
       icon: MapPin,
       title: "Office",
+      tone: "bg-teal-strong text-white",
       items: [
         {
           label: "United States",
@@ -73,44 +78,50 @@ export default async function ContactPage() {
           breadcrumb={[{ label: "Home", href: "/" }, { label: "Contact" }]}
         />
 
-        <Section>
-          <SectionHeading
-            eyebrow={page.intro.eyebrow}
-            title={page.intro.heading}
-            intro={page.intro.body}
-          />
-          <div className="grid gap-5 md:grid-cols-3">
-            {cards.map(({ icon: CardIcon, title, items }, i) => (
-              <Reveal
-                key={title}
-                delay={i * 0.08}
-                className="flex flex-col gap-5 rounded-card bg-mist p-7"
-              >
-                <span className="grid size-12 place-items-center rounded-2xl bg-red-strong text-white">
-                  <CardIcon aria-hidden="true" className="size-6" />
-                </span>
-                <h3 className="font-display text-xl font-extrabold">{title}</h3>
-                <ul className="flex flex-col gap-4">
-                  {items.map((item) => (
-                    <li key={item.value} className="flex flex-col">
-                      <span className="text-sm text-muted">{item.label}</span>
-                      <a
-                        href={item.href}
-                        {...(item.href.startsWith("http")
-                          ? { target: "_blank", rel: "noopener noreferrer" }
-                          : {})}
-                        className="font-semibold break-words text-ink underline-offset-4 hover:text-teal-strong hover:underline"
-                      >
-                        {item.value}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            ))}
-          </div>
-          <div className="mt-10 flex flex-wrap items-center gap-3">
-            <span className="mr-2 font-display font-bold text-ink">
+        {/* The original's contact strip: three columns with coloured round
+            icons, set over the foot of the banner. */}
+        <Container className="relative z-10 -mt-10 md:-mt-14">
+          <h2 className="sr-only">{page.intro.heading}</h2>
+          <Reveal className="grid bg-white shadow-lift md:grid-cols-3 md:divide-x md:divide-line">
+            {[cards[0], cards[2], cards[1]].map(
+              ({ icon: CardIcon, title, items, tone }) => (
+                <div
+                  key={title}
+                  className="group/info flex flex-col items-center gap-3 border-b border-line px-6 py-9 text-center last:border-0 md:border-b-0"
+                >
+                  <span
+                    className={cn(
+                      "mb-2 grid size-14 place-items-center rounded-full transition-transform duration-500 ease-spring group-hover/info:-translate-y-1 group-hover/info:rotate-[8deg]",
+                      tone,
+                    )}
+                  >
+                    <CardIcon aria-hidden="true" className="size-6" />
+                  </span>
+                  <h3 className="font-display text-lg font-extrabold text-pine">
+                    {title}
+                  </h3>
+                  <ul className="flex flex-col gap-2">
+                    {items.map((item) => (
+                      <li key={item.value} className="flex flex-col">
+                        <span className="text-xs text-muted">{item.label}</span>
+                        <a
+                          href={item.href}
+                          {...(item.href.startsWith("http")
+                            ? { target: "_blank", rel: "noopener noreferrer" }
+                            : {})}
+                          className="font-semibold break-words text-body underline-offset-4 hover:text-red-strong hover:underline"
+                        >
+                          {item.value}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ),
+            )}
+          </Reveal>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 pb-4">
+            <span className="mr-2 font-display font-bold text-pine">
               Follow us
             </span>
             {socials.map((s) => (
@@ -119,17 +130,16 @@ export default async function ContactPage() {
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-pill bg-mist px-4 text-sm font-semibold text-ink transition-colors [--li-fg:var(--color-mist)] hover:bg-ink hover:text-white hover:[--li-fg:var(--color-ink)]"
+                aria-label={`${platformLabel[s.platform]} (opens in a new tab)`}
+                className="grid size-11 place-items-center rounded-full bg-mist text-pine transition-colors [--li-fg:var(--color-mist)] hover:bg-red-strong hover:text-white hover:[--li-fg:var(--color-red-strong)]"
               >
                 <SocialIcon platform={s.platform} />
-                {platformLabel[s.platform]}
-                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             ))}
           </div>
-        </Section>
+        </Container>
 
-        <Section tone="mist">
+        <Section tone="mist" className="mt-12 md:mt-16">
           <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start">
             <div>
               <SectionHeading

@@ -4,11 +4,11 @@ import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { MediaImage } from "@/components/media/media-image";
-import { Marquee } from "@/components/motion/marquee";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Reveal } from "@/components/motion/reveal";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { FormPlaceholder } from "@/components/sections/form-placeholder";
+import { PartnerStrip } from "@/components/sections/partner-strip";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { getPartners } from "@/lib/content/people";
@@ -112,30 +112,12 @@ export default async function PartnerPage() {
         </Section>
 
         {partners.length > 0 && (
-          <Section space="sm">
-            <p className="mb-8 text-center font-display text-eyebrow font-bold text-muted uppercase">
+          <div className="pt-14 md:pt-20">
+            <p className="mb-8 text-center font-display text-sm font-bold tracking-[0.14em] text-muted uppercase">
               {page.supporters.heading}
             </p>
-            <Marquee
-              label={page.supporters.heading}
-              fade="white"
-              duration={32}
-              gap="1.5rem"
-            >
-              {partners.map((p) => (
-                <div
-                  key={p.slug}
-                  className="w-48 overflow-hidden rounded-2xl border border-line"
-                >
-                  <MediaImage
-                    media={p.logo}
-                    placeholderLabel={p.name}
-                    sizes="192px"
-                  />
-                </div>
-              ))}
-            </Marquee>
-          </Section>
+            <PartnerStrip partners={partners} label={page.supporters.heading} />
+          </div>
         )}
 
         <Section tone="mist" id="start" className="scroll-mt-24">

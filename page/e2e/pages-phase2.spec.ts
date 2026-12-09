@@ -4,17 +4,17 @@ import { gotoReady, seriousViolations } from "./helpers";
 const pages = [
   {
     path: "/contact",
-    h1: "We would love to hear from you",
+    h1: "Contact us",
     title: "Contact us | Bread of Hope",
   },
   {
     path: "/gallery",
-    h1: "Some of our activities",
+    h1: "Gallery",
     title: "Gallery | Bread of Hope",
   },
   {
     path: "/careers",
-    h1: "Ready to make a difference?",
+    h1: "Careers",
     title: "Careers | Bread of Hope",
   },
   {
@@ -24,7 +24,7 @@ const pages = [
   },
   {
     path: "/impact",
-    h1: "Learn more about our global impact",
+    h1: "Impact",
     title: "Our impact | Bread of Hope",
   },
   {
@@ -34,7 +34,7 @@ const pages = [
   },
   {
     path: "/get-involved/volunteer",
-    h1: "Become a Hope Dealer",
+    h1: "Volunteers",
     title: "Volunteer | Bread of Hope",
   },
   {

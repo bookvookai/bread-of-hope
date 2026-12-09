@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
-import { SectionHeading } from "@/components/layout/section-heading";
 import { PageTransition } from "@/components/motion/page-transition";
 import { CtaBand } from "@/components/sections/cta-band";
 import { GalleryGrid } from "@/components/sections/gallery-grid";
@@ -42,15 +41,14 @@ export default async function GalleryPage() {
           image={page.hero.image}
           breadcrumb={[{ label: "Home", href: "/" }, { label: "Gallery" }]}
         />
-        <Section>
-          <SectionHeading
-            eyebrow={page.intro.eyebrow}
-            title={page.intro.heading}
-            intro={page.intro.body}
-          />
+        <Section space="lg" aria-labelledby="gallery-title">
+          {/* The original grid has no heading; keep one for screen readers. */}
+          <h2 id="gallery-title" className="sr-only">
+            {page.intro.heading}
+          </h2>
           <GalleryGrid albums={albums} sources={sources} />
         </Section>
-        <CtaBand cta={page.cta} />
+        <CtaBand cta={page.cta} tone="violet" />
       </main>
     </PageTransition>
   );
