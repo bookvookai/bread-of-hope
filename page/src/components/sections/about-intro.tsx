@@ -3,12 +3,10 @@ import Link from "next/link";
 import { CheckCircle } from "@/components/icons/check-circle";
 import { Container } from "@/components/layout/container";
 import { Tagline } from "@/components/layout/tagline";
-import { MediaImage } from "@/components/media/media-image";
+import { PhotoCollage } from "@/components/media/photo-collage";
 import { Reveal } from "@/components/motion/reveal";
 import { VideoModal } from "@/components/ui/video-modal";
 import type { Pages } from "@/content/schema";
-
-const GOLD = "#fdbe44";
 
 /**
  * The original About opener (Paroti "about" skin): a two-photo collage with a
@@ -33,44 +31,7 @@ export function AboutIntro({ page }: { page: Pages["about"] }) {
       className="overflow-x-clip bg-white py-20 md:py-28"
     >
       <Container className="grid items-start gap-14 lg:grid-cols-[1fr_1.08fr] lg:gap-16 xl:gap-20">
-        {/* Collage */}
-        <div className="group/collage relative mx-auto aspect-[550/535] w-full max-w-[34.5rem]">
-          <Reveal
-            direction="up"
-            className="absolute inset-y-0 left-0 w-[72.7%] overflow-hidden"
-          >
-            <MediaImage
-              media={page.collageImage}
-              fill
-              sizes="(min-width: 1024px) 25rem, 70vw"
-              imgClassName="transition-transform duration-[1500ms] ease-out-expo group-hover/collage:scale-105"
-            />
-          </Reveal>
-          {/* Gold bar */}
-          <Reveal
-            direction="down"
-            delay={0.3}
-            aria-hidden="true"
-            className="absolute top-0 left-[76.4%] h-[52%] w-[2.6%]"
-          >
-            <span
-              className="block h-[77%] w-full origin-top transition-[height] duration-700 ease-spring group-hover/collage:h-full"
-              style={{ backgroundColor: GOLD }}
-            />
-          </Reveal>
-          {/* Overlapping square photo */}
-          <Reveal
-            direction="left"
-            delay={0.15}
-            className="absolute right-0 bottom-0 w-[54.5%] overflow-hidden shadow-[0_24px_50px_-24px_rgb(12_42_47/0.55)]"
-          >
-            <MediaImage
-              media={{ ...page.storyImage, aspect: "1/1" }}
-              sizes="(min-width: 1024px) 19rem, 55vw"
-              imgClassName="transition-transform duration-[1500ms] ease-out-expo group-hover/collage:scale-105"
-            />
-          </Reveal>
-        </div>
+        <PhotoCollage tall={page.collageImage} square={page.storyImage} />
 
         {/* Copy */}
         <div className="flex flex-col lg:pt-2">

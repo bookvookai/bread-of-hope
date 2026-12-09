@@ -6,7 +6,7 @@ type RevealProps = React.HTMLAttributes<HTMLElement> & {
   direction?: Direction;
   /** Seconds. */
   delay?: number;
-  as?: "div" | "section" | "li" | "article" | "header" | "span";
+  as?: "div" | "section" | "li" | "article" | "header" | "span" | "figure";
 };
 
 /**

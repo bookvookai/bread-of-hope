@@ -45,6 +45,31 @@ const supplied: Record<string, MediaSource> = {
       "Existing breadhopelife.org photo (chosen for this slot; swap if preferred)",
     origin: "pick",
   },
+  // Give page: the live hero and collage are theme demo stock, so use real photos.
+  "page.give.hero": {
+    src: "/images/legacy/2021-04-img-8603-copy-scaled.jpg",
+    width: 2400,
+    height: 1600,
+    credit:
+      "Existing breadhopelife.org photo (chosen for this slot; swap if preferred)",
+    origin: "pick",
+  },
+  "page.give.collage": {
+    src: "/images/legacy/2021-04-img-20221113-wa0021.jpg",
+    width: 1080,
+    height: 726,
+    credit:
+      "Existing breadhopelife.org photo (chosen for this slot; swap if preferred)",
+    origin: "pick",
+  },
+  "page.give.square": {
+    src: "/images/legacy/2024-04-img-20221007-wa0015.jpg",
+    width: 1024,
+    height: 768,
+    credit:
+      "Existing breadhopelife.org photo (chosen for this slot; swap if preferred)",
+    origin: "pick",
+  },
   // "programme.hope-tour.hero": { src: "/images/programme/hope-tour/hero.jpg", width: 2400, height: 1350, consent: true, origin: "supplied" },
 };
 

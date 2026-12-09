@@ -554,6 +554,192 @@ export const pages: z.input<typeof pagesSchema> = {
     ],
   },
 
+  // The original "Donation" page (/all-donations + /donations-2), built on.
+  give: {
+    seo: {
+      title: "Give",
+      description:
+        "Give to Bread of Hope: support a campaign, give monthly, give in naira, or give by cheque or bank transfer. Your tax-deductible gift provides hope to children.",
+    },
+    hero: {
+      title: "Donation",
+      intro: "Your tax-deductible donation helps to provide hope to children.",
+      image: {
+        ...heroImg(
+          "page.give.hero",
+          "Children in Bread of Hope T-shirts smiling together on a bus",
+        ),
+        focal: "50% 25%",
+      },
+    },
+    ways: {
+      eyebrow: "Ready to join us?",
+      heading: "Help children in underserved communities",
+      collage: {
+        slot: "page.give.collage",
+        alt: "Children in a classroom in Benin Republic listening during a Bread of Hope visit",
+        aspect: "4/5",
+        kind: "photo",
+        minWidth: 800,
+      },
+      square: {
+        slot: "page.give.square",
+        alt: "Pupils holding up their papers in a classroom during a Bread of Hope visit",
+        aspect: "1/1",
+        kind: "photo",
+        minWidth: 800,
+      },
+      items: [
+        {
+          title: "Monetary Donation",
+          body: "Give and donate on a monthly basis or make a one-time donation.",
+          link: { label: "Choose a cause", href: "#causes" },
+        },
+        {
+          title: "Give in naira",
+          body: "Supporters in Nigeria can give to any campaign in naira through BridgePay, by bank transfer or USSD.",
+          link: { label: "Choose a cause", href: "#causes" },
+        },
+        {
+          title: "Partner with us",
+          body: "We love to collaborate with other change agents and nonprofit organizations, including civic organizations, schools, groups, fraternities, sororities, clubs, community groups, associations, etc.",
+          link: { label: "Partner with us", href: "/get-involved/partner" },
+        },
+        {
+          title: "Donate Products",
+          body: "Companies can donate products or items to Bread of Hope and make us a part of their social responsibility initiative, or invite their customers to round up their bill, donate change, or give a percentage of the total bill at the point of sale.",
+          link: { label: "Donate products", href: "/get-involved/partner" },
+        },
+      ],
+    },
+    causes: {
+      eyebrow: "Start donating today",
+      heading: "Donate to our causes",
+      body: "Choose a cause close to your heart. 100% of the dollars you donate go to serve the children we serve.",
+    },
+    ended: {
+      heading: "Past campaigns",
+      body: "These campaigns have closed. Thank you to everyone who gave.",
+    },
+    saveLives: {
+      eyebrow: "Become a Hope Giver",
+      heading: "We can save more lives.",
+      body: "Please consider donating to help improve the lives of children in underserved communities worldwide. Your contribution will provide essential resources including education, food, shelter and healthcare. Thank you for your generosity.",
+      tiles: [
+        {
+          title: "Support",
+          subtitle: "Partner with us",
+          href: "/get-involved/partner",
+          icon: "hand-heart",
+          tone: "red",
+        },
+        {
+          title: "Pray",
+          subtitle: "Prayers needed",
+          href: "/contact",
+          icon: "sun",
+          tone: "amber",
+        },
+        {
+          title: "Volunteer",
+          subtitle: "Join our team",
+          href: "/get-involved/volunteer",
+          icon: "globe",
+          tone: "teal",
+        },
+        {
+          title: "Donate",
+          subtitle: "Start donating now",
+          href: "#causes",
+          icon: "heart",
+          tone: "violet",
+        },
+      ],
+    },
+    offline: {
+      eyebrow: "Other ways to give",
+      heading: "Give by cheque or bank transfer",
+      body: "Prefer not to give online? These gifts count towards our campaigns too. Tell us which cause you'd like to support.",
+      items: [
+        {
+          title: "By cheque",
+          icon: "mail",
+          lines: [
+            "Payable to Bread of Hope Inc.",
+            "70 Birch Alley, Suite 240",
+            "Beavercreek, OH 45440, USA",
+          ],
+          note: "Write the campaign name on the memo line.",
+        },
+        {
+          title: "Bank transfer (US)",
+          icon: "landmark",
+          lines: ["Account details to be supplied by Bread of Hope."],
+          note: "Email us after you give so we can send your receipt.",
+        },
+        {
+          title: "In naira",
+          icon: "banknote",
+          lines: [
+            "Use the BridgePay box on any campaign page.",
+            "Bank transfer and USSD are accepted.",
+          ],
+          note: "Add the campaign code to your transfer narration.",
+        },
+      ],
+    },
+    faq: {
+      eyebrow: "Questions",
+      heading: "Frequently asked questions",
+      items: [
+        {
+          question: "Is my donation tax-deductible?",
+          answer:
+            "Yes, for US taxpayers. Bread of Hope Inc. is a 501(c)(3) not-for-profit organization (EIN 88-0791190), and gifts are tax-deductible to the extent allowed by law. You'll receive a receipt for your records.",
+        },
+        {
+          question: "How much of my gift goes to the children?",
+          answer:
+            "100% of the dollars you donate go to serve the children we serve, through our feeding, education, healthcare, skills and outreach programs.",
+        },
+        {
+          question: "Can I give every month?",
+          answer:
+            "Yes. Monthly giving lets us plan meals, school fees and medical care ahead. You can change or cancel a monthly gift at any time.",
+        },
+        {
+          question: "Can I give from Nigeria?",
+          answer:
+            "Yes. Every active campaign has a “Give in naira” box powered by BridgePay. Pay by bank transfer or USSD, and your gift is counted towards that campaign.",
+        },
+        {
+          question: "Can I choose where my money goes?",
+          answer:
+            "Yes. Give to a specific campaign below, or choose “Support all our programs” to let us use your gift where it is needed most.",
+        },
+        {
+          question: "Who do I contact about a gift?",
+          answer:
+            "Email hello@breadhopelife.org or call +1 (937) 999-7439, and we'll be happy to help.",
+        },
+      ],
+    },
+    cta: {
+      heading: "Let’s make a difference in the lives of children.",
+      primary: { label: "Start donating", href: "#causes" },
+    },
+    todos: [
+      {
+        field: "offline",
+        note: "Supply the US bank transfer / ACH details (or confirm we should only say “email us”), and confirm cheques go to the Beavercreek address.",
+      },
+      {
+        field: "faq",
+        note: "Review the FAQ answers, especially monthly giving (depends on Phase 7) and the 100% statement.",
+      },
+    ],
+  },
+
   home: {
     seo: {
       title: "Bread of Hope | Feeding the body, soul, and spirit",

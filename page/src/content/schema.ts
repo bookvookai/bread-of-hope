@@ -622,6 +622,56 @@ export const eventsPage = z.object({
   cta: ctaBlock,
 });
 
+/** /give: the original "Donation" page (all-donations + donations-2), built on. */
+export const givePage = z.object({
+  ...pageBase,
+  /** Collage + ticked "ways to give" (original: Monetary / Partner / Products). */
+  ways: sectionCopy.extend({
+    collage: mediaRef,
+    square: mediaRef,
+    items: z.array(
+      z.object({
+        title: z.string(),
+        body: z.string(),
+        link: link.optional(),
+      }),
+    ),
+  }),
+  /** Active campaign grid. */
+  causes: sectionCopy,
+  /** Closed campaigns, shown smaller. */
+  ended: sectionCopy,
+  /** "We can save more lives" + founder quote + four colour tiles. */
+  saveLives: sectionCopy.extend({
+    tiles: z
+      .array(
+        z.object({
+          title: z.string(),
+          subtitle: z.string(),
+          href: z.string(),
+          icon: z.string(),
+          tone: z.enum(["red", "amber", "teal", "violet"]),
+        }),
+      )
+      .length(4),
+  }),
+  /** Cheque, bank transfer and other offline ways. */
+  offline: sectionCopy.extend({
+    items: z.array(
+      z.object({
+        title: z.string(),
+        icon: z.string(),
+        lines: z.array(z.string()),
+        note: z.string().optional(),
+      }),
+    ),
+  }),
+  faq: sectionCopy.extend({
+    items: z.array(z.object({ question: z.string(), answer: z.string() })),
+  }),
+  cta: ctaBlock,
+});
+
 export const homePage = z.object({
   ...pageBase,
   /** The rotating hero (mirrors the original Slider Revolution slides). */
@@ -712,6 +762,7 @@ export const pages = z.object({
   programs: programsPage,
   news: newsPage,
   events: eventsPage,
+  give: givePage,
   home: homePage,
 });
 export type Pages = z.infer<typeof pages>;

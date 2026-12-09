@@ -99,6 +99,27 @@ const PAGES = [
   ["27-impact", "/impact", "/impact/"],
   ["28-volunteer", "/get-involved/volunteer", "/volunteers/"],
   ["29-partner", "/get-involved/partner", "/our-partner/"],
+  // Phase 6: the Give hub and campaign pages
+  ["30-give", "/give", "/all-donations/"],
+  ["31-give-donations-2", "/give", "/donations-2/"],
+  ["32-give-grid", "/give", "/donations-grid/"],
+  [
+    "33-campaign-support-all",
+    "/campaigns/support-all-our-programs",
+    "/donations/support-all-our-programs/",
+  ],
+  ["34-campaign-feed-a-child", "/campaigns/feed-a-child", "/donations/feedachild-2/"],
+  [
+    "35-campaign-off-the-street",
+    "/campaigns/off-the-street-back-to-school",
+    "/donations/off-the-streets-back-to-school/",
+  ],
+  [
+    "36-campaign-hopefull",
+    "/campaigns/help-us-build-the-hopefull-app",
+    "/donations/help-us-build-the-hopefull-app-2/",
+  ],
+  ["37-campaign-hope-tour", "/campaigns/hope-tour-2025", "/donations/hope-tour2025/"],
 ];
 
 const filters = process.argv.slice(2);

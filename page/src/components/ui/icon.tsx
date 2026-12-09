@@ -1,4 +1,5 @@
 import {
+  Banknote,
   BookOpen,
   Building2,
   CalendarHeart,
@@ -11,9 +12,11 @@ import {
   HeartPulse,
   Home,
   HouseHeart,
+  Landmark,
   Laptop,
   Leaf,
   Lightbulb,
+  Mail,
   MapPin,
   Megaphone,
   PiggyBank,
@@ -36,6 +39,7 @@ import {
  * Curated so we don't ship the whole icon set. Add here when content needs more.
  */
 const registry = {
+  banknote: Banknote,
   "book-open": BookOpen,
   building: Building2,
   "calendar-heart": CalendarHeart,
@@ -48,9 +52,11 @@ const registry = {
   "heart-pulse": HeartPulse,
   home: Home,
   "house-heart": HouseHeart,
+  landmark: Landmark,
   laptop: Laptop,
   leaf: Leaf,
   lightbulb: Lightbulb,
+  mail: Mail,
   "map-pin": MapPin,
   megaphone: Megaphone,
   "piggy-bank": PiggyBank,
