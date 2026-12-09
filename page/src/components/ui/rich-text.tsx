@@ -11,10 +11,13 @@ export function RichText({
   value,
   className,
   invert = false,
+  anchors = false,
 }: {
   value: RichTextValue;
   className?: string;
   invert?: boolean;
+  /** Give each h2 an id (from its text) so a contents list can link to it. */
+  anchors?: boolean;
 }) {
   const groups: { list?: "bullet" | "number"; blocks: Block[] }[] = [];
   for (const block of value) {
@@ -56,7 +59,14 @@ export function RichText({
         switch (b.style) {
           case "h2":
             return (
-              <h2 key={b._key} className="mt-6 text-h3 font-extrabold">
+              <h2
+                key={b._key}
+                id={anchors ? headingId(b) : undefined}
+                className={cn(
+                  "mt-6 text-h3 font-extrabold",
+                  anchors && "scroll-mt-28",
+                )}
+              >
                 <Spans block={b} invert={invert} />
               </h2>
             );
@@ -100,6 +110,16 @@ export function RichText({
       })}
     </div>
   );
+}
+
+/** Anchor id for a heading block, from its text ("Who we are" ➜ "who-we-are"). */
+export function headingId(block: Block) {
+  return block.children
+    .map((c) => c.text)
+    .join("")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 function Spans({ block, invert }: { block: Block; invert: boolean }) {

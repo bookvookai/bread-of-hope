@@ -413,11 +413,11 @@ Read first: `guides/draft-mode.md`, `guides/how-revalidation-works.md`, `functio
 
 ## Waiting on the client (track here)
 
-- [ ] Canonical impact numbers + as-of dates (§5.1) — blocks the final copy for P2.4, P2.5, P4.2
+- [x] ~~Canonical impact numbers + as-of dates (§5.1)~~ — decided 2026-12-09: the team will keep these up to date themselves in Sanity (P8); the site ships with the current figures
 - [ ] Monthly giving yes/no — blocks P7.1
-- [ ] Donor wall: show names? show amounts? — blocks P6.6, P7.14
-- [ ] Should the QR codes on printed material go to the Stripe Payment Link (fastest, one-time only) or to the campaign page (supports monthly)? — P6.7, P7.17
-- [ ] Payment rails, what "Bachs" means, NGN — blocks P7.2, P7.10–11
+- [ ] Donor wall: show names? show amounts? (client unsure as of 2026-12-09; build it switchable, default off) — blocks P6.6, P7.14
+- [x] ~~QR codes~~ — decided 2026-12-09: **yes, wanted.** Each campaign gets a downloadable QR code (PNG + SVG) for flyers, banners and slides. Default target: the campaign page (works for card, monthly and naira/BridgePay donors); also offer a "card only, fastest" QR straight to the Stripe Payment Link — P6.7, P7.17
+- [x] ~~Payment rails, NGN~~ — decided 2026-12-09: **Stripe** for global (USD etc.) gifts, **BridgePay** (bridgepay.com.ng) for naira. BridgePay has no public API/webhook docs: its Business product offers payment links (bank transfer/USSD, a fresh account number per payment) and an embeddable "amount raised" widget. Ask BridgePay for API/webhook access; until then naira gifts = link out to a BridgePay payment link per campaign, totals added via `offlineRaisedAdjustment`. Replaces the Paystack/Flutterwave idea in P7.11
 - [ ] Admin access: WP, Stripe, PayPal, DNS — blocks P5.7, P7.12, P9.5
 - [ ] Current programmes and campaigns + end dates — blocks P3.2, P6
 - [ ] Team list, titles, photos — P2.5, P3.4

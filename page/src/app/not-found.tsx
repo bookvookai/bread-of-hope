@@ -88,7 +88,7 @@ export default function NotFound() {
               <li key={s.href}>
                 <Link
                   href={s.href}
-                  className="group flex h-full flex-col gap-2 rounded-card bg-white p-6 shadow-card transition-shadow duration-300 hover:shadow-lift"
+                  className="group flex h-full flex-col gap-2 border-b-4 border-transparent bg-white p-6 shadow-card transition-[box-shadow,border-color,translate] duration-300 hover:-translate-y-1 hover:border-red hover:shadow-lift"
                 >
                   <span className="flex items-center justify-between font-display text-lg font-extrabold text-ink">
                     {s.label}
