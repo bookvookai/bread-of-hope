@@ -14,11 +14,6 @@ type QuickDonateProps = {
   defaultAmount?: number;
   /** Panel colour: dark (home "Hope Giver") or light (campaign page). */
   tone?: "dark" | "light";
-  /**
-   * Until Phase 7: send the donor to this checkout (the campaign's current
-   * GiveWP form) instead of /donate. The amount is not carried over.
-   */
-  checkoutHref?: string;
   className?: string;
 };
 
@@ -49,7 +44,6 @@ export function QuickDonate({
   allowRecurring,
   defaultAmount,
   tone = "dark",
-  checkoutHref,
   className,
 }: QuickDonateProps) {
   const light = tone === "light";
@@ -68,13 +62,11 @@ export function QuickDonate({
   const level = amounts.find((a) => a === value);
   const selected: number | "custom" = level ?? "custom";
   const frequency = monthly ? "monthly" : "once";
-  const href =
-    checkoutHref ??
-    `/donate?${new URLSearchParams({
-      campaign: campaignSlug,
-      amount: String(valid ? value : ""),
-      frequency,
-    }).toString()}`;
+  const href = `/donate?${new URLSearchParams({
+    campaign: campaignSlug,
+    amount: String(valid ? value : ""),
+    frequency,
+  }).toString()}`;
 
   const chip =
     "flex h-9 cursor-pointer items-center justify-center rounded-[3px] px-3.5 font-display text-[0.8125rem] font-bold tracking-wide transition-[background-color,color,scale] duration-200 active:scale-95 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-amber";
@@ -228,10 +220,7 @@ export function QuickDonate({
           >
             {campaignTitle}
           </span>
-          .{" "}
-          {checkoutHref
-            ? "You’ll choose your amount again on our secure donation form."
-            : "Secure checkout."}
+          . Secure checkout.
         </p>
       </div>
     </div>

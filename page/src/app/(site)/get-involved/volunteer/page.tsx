@@ -89,7 +89,7 @@ export default async function VolunteerPage() {
                   title={page.video.title}
                   poster={{ ...page.video.poster, aspect: "4/3" }}
                   label="Watch video"
-                  className="rounded-none lg:absolute lg:inset-0 lg:[&>*:first-child]:h-full lg:[&>*:first-child]:[aspect-ratio:auto]!"
+                  className="rounded-none lg:absolute lg:inset-0 lg:[&>*:first-child]:[aspect-ratio:auto]! lg:[&>*:first-child]:h-full"
                 />
               ) : (
                 <MediaImage

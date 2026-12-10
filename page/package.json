@@ -12,11 +12,14 @@
     "format:check": "prettier --check .",
     "content:check": "bun scripts/content-check.ts",
     "assets:list": "bun scripts/assets-list.ts",
+    "stripe:sync-links": "bun --conditions=react-server scripts/stripe-sync-links.ts",
+    "donations:import-givewp": "bun --conditions=react-server scripts/import-givewp.ts",
     "test:e2e": "playwright test",
     "check": "bun run lint && bun run typecheck && bun run content:check && bun run build"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
+    "@sanity/client": "^8.18.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "embla-carousel-react": "8.6.0",
@@ -27,7 +30,9 @@
     "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "simple-icons": "16.39.0",
+    "stripe": "^23.3.0",
     "tailwind-merge": "3.7.3",
     "yet-another-react-lightbox": "3.33.1",
     "zod": "4.6.7"

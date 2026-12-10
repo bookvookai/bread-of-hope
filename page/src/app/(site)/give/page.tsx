@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CampaignCard } from "@/components/cards/campaign-card";
+import { LiveCampaignCard } from "@/components/cards/live-campaign-card";
 import { CheckCircle } from "@/components/icons/check-circle";
 import { ThemeIcon } from "@/components/icons/theme-icons";
 import { Container } from "@/components/layout/container";
@@ -16,10 +16,10 @@ import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { CtaBand } from "@/components/sections/cta-band";
 import { Accordion } from "@/components/ui/accordion";
 import { Icon } from "@/components/ui/icon";
-import { getCampaigns, getCampaignStats } from "@/lib/content/campaigns";
+import { getCampaigns } from "@/lib/content/campaigns";
 import { getPage } from "@/lib/content/site";
 import { getTestimonials } from "@/lib/content/stories";
-import { cn, formatCurrency, initials } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPage("give");
@@ -54,15 +54,8 @@ export default async function GivePage() {
     getCampaigns({ status: ["active", "closed"] }),
     getTestimonials({ featuredOn: "give" }),
   ]);
-  const stats = await Promise.all(
-    campaigns.map((c) => getCampaignStats(c.slug)),
-  );
-  const withStats = campaigns.map((c, i) => ({
-    campaign: c,
-    raised: stats[i]?.raised ?? 0,
-  }));
-  const active = withStats.filter((c) => c.campaign.status === "active");
-  const ended = withStats.filter((c) => c.campaign.status === "closed");
+  const active = campaigns.filter((c) => c.status === "active");
+  const ended = campaigns.filter((c) => c.status === "closed");
   const quote = quotes[0];
 
   return (
@@ -170,9 +163,9 @@ export default async function GivePage() {
                 : "lg:grid-cols-3",
             )}
           >
-            {active.map(({ campaign, raised }) => (
+            {active.map((campaign) => (
               <StaggerItem as="li" key={campaign.slug}>
-                <CampaignCard campaign={campaign} raised={raised} />
+                <LiveCampaignCard campaign={campaign} />
               </StaggerItem>
             ))}
           </Stagger>
@@ -186,7 +179,7 @@ export default async function GivePage() {
                 <p className="mt-2 text-muted">{page.ended.body}</p>
               )}
               <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {ended.map(({ campaign, raised }) => (
+                {ended.map((campaign) => (
                   <li key={campaign.slug}>
                     <Link
                       href={`/campaigns/${campaign.slug}`}
@@ -209,9 +202,6 @@ export default async function GivePage() {
                         </span>
                         <span className="mt-1 block text-sm text-muted">
                           Ended
-                          {campaign.showProgress && raised > 0
-                            ? ` · ${formatCurrency(raised)} raised`
-                            : ""}
                         </span>
                       </span>
                     </Link>

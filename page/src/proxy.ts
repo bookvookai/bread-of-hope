@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isKnownDynamicPath } from "@/lib/known-routes";
-import { resolveDonatePlaceholder, resolveLegacyPath } from "@/lib/redirects";
+import { resolveLegacyPath } from "@/lib/redirects";
 
 /**
  * Runs before routing (Next 16 "proxy", formerly middleware).
@@ -18,10 +18,6 @@ import { resolveDonatePlaceholder, resolveLegacyPath } from "@/lib/redirects";
  */
 export function proxy(request: NextRequest) {
   const { pathname, search, searchParams } = request.nextUrl;
-
-  // Until Phase 7: /donate → the campaign page or the /give grid (307, temporary).
-  const donate = resolveDonatePlaceholder(pathname, searchParams);
-  if (donate) return NextResponse.redirect(new URL(donate, request.url), 307);
 
   const hit = resolveLegacyPath(pathname);
   if (hit?.kind === "gone") {

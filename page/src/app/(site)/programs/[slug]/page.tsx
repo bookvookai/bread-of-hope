@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
-import { CampaignCard } from "@/components/cards/campaign-card";
+import { LiveCampaignCard } from "@/components/cards/live-campaign-card";
 import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
@@ -15,7 +15,7 @@ import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/ui/rich-text";
 import { VideoModal } from "@/components/ui/video-modal";
-import { getCampaign, getCampaignStats } from "@/lib/content/campaigns";
+import { getCampaign } from "@/lib/content/campaigns";
 import { mediaSources } from "@/content/media-sources";
 import { getProgramme, getProgrammes } from "@/lib/content/programmes";
 import { cn } from "@/lib/utils";
@@ -59,7 +59,6 @@ export default async function ProgrammePage({
     Promise.all(programme.relatedCampaigns.map((slug) => getCampaign(slug))),
   ]);
   const open = campaigns.filter((c) => c !== null && c.status === "active");
-  const stats = await Promise.all(open.map((c) => getCampaignStats(c!.slug)));
   const donateHref = open[0] ? `/campaigns/${open[0].slug}` : "/donate";
 
   // The next three programmes in display order, wrapping round.
@@ -298,12 +297,8 @@ export default async function ProgrammePage({
               </h2>
             </Reveal>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {open.map((c, i) => (
-                <CampaignCard
-                  key={c!.slug}
-                  campaign={c!}
-                  raised={stats[i]?.raised ?? 0}
-                />
+              {open.map((c) => (
+                <LiveCampaignCard key={c!.slug} campaign={c!} />
               ))}
             </div>
           </Section>

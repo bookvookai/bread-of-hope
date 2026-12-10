@@ -18,8 +18,8 @@ type CampaignCardProps = {
     | "gallery"
   > &
     Partial<Pick<Campaign, "accent">>;
-  /** From the donations ledger (P7); fixtures until then. */
-  raised: number;
+  /** Dollars raised (ledger + offline). `null` while it loads: placeholder. */
+  raised: number | null;
   donors?: number;
   className?: string;
 };
@@ -52,9 +52,11 @@ export function CampaignCard({
   donors,
   className,
 }: CampaignCardProps) {
+  const loading = raised === null;
+  const amount = raised ?? 0;
   const pct =
     campaign.goalAmount > 0
-      ? Math.min(100, Math.max(0, (raised / campaign.goalAmount) * 100))
+      ? Math.min(100, Math.max(0, (amount / campaign.goalAmount) * 100))
       : 0;
   const pctLabel = `${pct.toFixed(1).replace(/\.0$/, "")}%`;
   const closed = campaign.status !== "active";
@@ -128,15 +130,22 @@ export function CampaignCard({
                   className="absolute bottom-full mb-2 text-[0.8125rem] leading-none font-bold text-(--accent-text)"
                   style={{ left: `${pct}%`, translate: `-${pct}% 0` }}
                 >
-                  {pctLabel}
+                  {loading ? "" : pctLabel}
                 </span>
                 <div
                   role="progressbar"
                   aria-label={`${campaign.title}: amount raised`}
                   aria-valuemin={0}
                   aria-valuemax={campaign.goalAmount}
-                  aria-valuenow={Math.min(raised, campaign.goalAmount)}
-                  aria-valuetext={`${formatCurrency(raised)} raised of ${formatCurrency(campaign.goalAmount)} goal`}
+                  aria-valuenow={
+                    loading ? undefined : Math.min(amount, campaign.goalAmount)
+                  }
+                  aria-valuetext={
+                    loading
+                      ? "Loading amount raised"
+                      : `${formatCurrency(amount)} raised of ${formatCurrency(campaign.goalAmount)} goal`
+                  }
+                  aria-busy={loading || undefined}
                   className="h-1.5 overflow-hidden rounded-pill bg-mist"
                 >
                   <div
@@ -151,7 +160,11 @@ export function CampaignCard({
             <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <p>
                 <span className="text-lg font-bold text-pine">
-                  {formatCurrency(raised)}
+                  {loading ? (
+                    <span className="inline-block h-4 w-12 animate-pulse rounded bg-mist align-middle" />
+                  ) : (
+                    formatCurrency(amount)
+                  )}
                 </span>{" "}
                 <span className="text-sm text-muted">Raised</span>
               </p>

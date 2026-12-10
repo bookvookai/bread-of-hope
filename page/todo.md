@@ -344,7 +344,7 @@ Read first: `guides/forms.md`, `getting-started/mutating-data.md`, `guides/serve
 
 ---
 
-## Phase 7: Donations ●●●●● (hardest; last)
+## Phase 7: Donations ●●●●● (hardest; last) ✅ code built 2026-12-09; needs Stripe test keys + Sanity project to verify end to end
 
 **Decisions for this phase:**
 - **Naira in the dollar progress bar?** If yes: an editable `ngnPerUsd` rate in site settings, read BridgePay's public `GET /pay-links/:token/progress` server-side (cached, needs BridgePay's API host URL) and fold the converted amount into `getCampaignStats`. If no: the naira progress stays inside the BridgePay widget only.
@@ -352,31 +352,31 @@ Read first: `guides/forms.md`, `getting-started/mutating-data.md`, `guides/serve
 
 Read first: `getting-started/route-handlers.md`, `guides/server-actions.md`, `guides/content-security-policy.md`, `guides/data-security.md`, `functions/revalidateTag.md`, `guides/how-revalidation-works.md`. Full spec: §9. Needs Stripe admin + legal copy (§10 Q3, Q4, Q12).
 
-- [ ] **P7.1 Donate form** `/donate` + on campaign pages: One-time | Monthly toggle, amount chips + custom (min $5), designation, cover-fee option, anonymous, company, comment, terms link. Motion micro-interactions (chip select, total update)
-- [ ] **P7.2 Session creation.** Server Action validates the amount and campaign against the content layer (never trusts the client), creates a Stripe Checkout Session (`payment` or `subscription` mode; card, Apple/Google Pay, ACH, Link) with metadata, rate limit + Turnstile
-- [ ] **P7.3 Ledger.** Drizzle schema `donations(...)` (§9.3), migrations, idempotent upsert keyed by Stripe ID. Columns include `source` (`site_form` / `payment_link` / `offline` / `givewp_import`), `payment_link_id`, and the donor-wall fields `display_name` and `show_on_wall`. Also a `campaign_payment_links` table (§9.8)
-- [ ] **P7.4 Webhook** `/api/webhooks/stripe`: raw body + signature verification; handles completed / async succeeded/failed (ACH) / `invoice.paid` / refunds / disputes / subscription updates; then `revalidateTag('campaign:<slug>')` and sends the receipt
-- [ ] **P7.5 Thank-you and cancelled pages** `/donate/thank-you`, `/donate/cancelled`. These read data only and never mark anything as paid
-- [ ] **P7.6 Receipts.** Tax-receipt email (EIN, "no goods or services" wording, `TODO(client)` legal text)
-- [ ] **P7.7 Donor portal** `/donor`: email magic link ➜ Stripe Customer Portal
-- [ ] **P7.8 Security.** CSP allowing only the Stripe domains needed, no Stripe.js sitewide, secrets server-only
-- [ ] **P7.9 Payment test matrix** (§9.5): every case passes in test mode (including the Payment Link cases), including the Stripe CLI webhook replay and a renewal driven by a test clock
+- [x] **P7.1 Donate form** `/donate` + on campaign pages: One-time | Monthly toggle, amount chips + custom (min $5), designation, cover-fee option, anonymous, company, comment, terms link. Motion micro-interactions (chip select, total update) (Built: `DonateForm` on campaign pages and `/donate` with a designation picker; prefill from the home quick-donate.)
+- [x] **P7.2 Session creation.** Server Action validates the amount and campaign against the content layer (never trusts the client), creates a Stripe Checkout Session (`payment` or `subscription` mode; card, Apple/Google Pay, ACH, Link) with metadata, rate limit + Turnstile (Built: `createDonationCheckout` Server Action; in-memory rate limit + Turnstile, fails closed in production.)
+- [x] **P7.3 Ledger.** Drizzle schema `donations(...)` (§9.3), migrations, idempotent upsert keyed by Stripe ID. Columns include `source` (`site_form` / `payment_link` / `offline` / `givewp_import`), `payment_link_id`, and the donor-wall fields `display_name` and `show_on_wall`. Also a `campaign_payment_links` table (§9.8) (Built, decided 2026-12-09: **private Sanity dataset** `donations` instead of Postgres/Drizzle. `src/lib/donations/ledger.ts`; a local file ledger for dev/tests.)
+- [x] **P7.4 Webhook** `/api/webhooks/stripe`: raw body + signature verification; handles completed / async succeeded/failed (ACH) / `invoice.paid` / refunds / disputes / subscription updates; then `revalidateTag('campaign:<slug>')` and sends the receipt (Built: `/api/webhooks/stripe`; monthly gifts recorded from `invoice.paid`, payment intent found via Invoice Payments (API 2026-11-18.endive).)
+- [x] **P7.5 Thank-you and cancelled pages** `/donate/thank-you`, `/donate/cancelled`. These read data only and never mark anything as paid (Built.)
+- [x] **P7.6 Receipts.** Tax-receipt email (EIN, "no goods or services" wording, `TODO(client)` legal text) (Decided 2026-12-09: **Stripe's own receipts** for now; tax wording set in Stripe, see docs/DONATIONS-RUNBOOK.md. Custom receipts wait for Phase 5 email.)
+- [x] **P7.7 Donor portal** `/donor`: email magic link ➜ Stripe Customer Portal (Built: `/donor` links to Stripe's customer-portal login link, `STRIPE_PORTAL_LOGIN_URL`.)
+- [x] **P7.8 Security.** CSP allowing only the Stripe domains needed, no Stripe.js sitewide, secrets server-only (Built: static CSP + security headers in next.config.ts; no Stripe.js anywhere (hosted Checkout).)
+- [ ] **P7.9 Payment test matrix** (Automated part built: `e2e/donations.spec.ts` covers signatures, duplicates, refunds, out-of-order and bank-debit cases. **Manual Stripe test-mode run still needed** once keys are in; steps in docs/DONATIONS-RUNBOOK.md.) (§9.5): every case passes in test mode (including the Payment Link cases), including the Stripe CLI webhook replay and a renewal driven by a test clock
 - [ ] **P7.10 (optional)** PayPal rail. (NGN is handled by BridgePay in P6.8; there's no Paystack/Flutterwave)
-- [ ] **P7.12 GiveWP migration** (needs admin): CSV export, confirm no live subscriptions, opening balances, same Stripe account with a new restricted key and webhook endpoint
+- [x] **P7.12 GiveWP history: not migrated** (decided 2026-12-10: start fresh). Checked the live Stripe account: **no active, past-due or trialing subscriptions**, so nothing keeps charging after cutover. Old totals can be carried as an opening balance in each campaign's `offlineRaisedAdjustment` if wanted. GiveWP and Stripe keep the old records. (`scripts/import-givewp.ts` stays available if this is ever revisited.)
 
 **Per-campaign Payment Links (GoFundMe-style tracking; spec in §9.8)**
 
-- [ ] **P7.13 Link sync.** `syncCampaignPaymentLinks()` makes Stripe match the campaign list, and is idempotent so running it twice changes nothing:
+- [x] **P7.13 Link sync.** `syncCampaignPaymentLinks()` makes Stripe match the campaign list, and is idempotent so running it twice changes nothing: (Built: `bun run stripe:sync-links` and `POST /api/donations/sync-links`.)
   - **Active campaign with no link:** create a Stripe Product + a "customer chooses amount" Price (min $5, preset amount from the campaign), then a Payment Link with `metadata.campaign_slug`, `payment_intent_data.metadata.campaign_slug`, `source=payment_link`, and a redirect to `/donate/thank-you?session_id={CHECKOUT_SESSION_ID}`
   - **Campaign closed, archived or past its `endDate`:** deactivate the link (`active: false`)
   - **Amount settings changed:** create a new link and deactivate the old one (history kept in `campaign_payment_links`)
   - **Title changed:** update the Product name
   - Before Sanity, it runs as `bun run stripe:sync-links` and in CI on deploy. From P8 it runs on campaign publish (P8.9)
-- [ ] **P7.14 Payment Link checkout fields.** Collect the email; add Stripe custom fields "Name to show on the donor wall (leave blank to stay anonymous)" and an optional "In honour of". Billing address only if receipts need it
-- [ ] **P7.15 Webhook attribution.** The existing `checkout.session.completed` handler attributes Payment Link gifts by `metadata.campaign_slug`, falling back to a `payment_link` ID ➜ campaign lookup. Payments with no campaign go to "Where most needed"
-- [ ] **P7.16 Campaign stats from the ledger.** `getCampaignStats(slug)` = succeeded gifts − refunds + `offlineRaisedAdjustment` (+ opening balance), donor count, latest N wall entries. Cached with `cacheTag('campaign:<slug>')` and revalidated by the webhook. Replaces the P6.6 fixtures
-- [ ] **P7.17 Staff access to links and QR codes.** Generate branded QR codes (PNG + SVG, via the `qrcode` package) for each active link. Before P8: the sync script prints a table (campaign ➜ link URL) and writes the QR files to a downloadable folder. From P8: shown in Studio (P8.10)
-- [ ] **P7.18 Reporting.** CSV export per campaign (date, amount, source, donor or anonymous, refunded), for the treasurer
+- [x] **P7.14 Payment Link checkout fields.** Collect the email; add Stripe custom fields "Name to show on the donor wall (leave blank to stay anonymous)" and an optional "In honour of". Billing address only if receipts need it (Built: optional name + "Name for donor list (blank = anonymous)" field.)
+- [x] **P7.15 Webhook attribution.** The existing `checkout.session.completed` handler attributes Payment Link gifts by `metadata.campaign_slug`, falling back to a `payment_link` ID ➜ campaign lookup. Payments with no campaign go to "Where most needed" (Built.)
+- [x] **P7.16 Campaign stats from the ledger.** `getCampaignStats(slug)` = succeeded gifts − refunds + `offlineRaisedAdjustment` (+ opening balance), donor count, latest N wall entries. Cached with `cacheTag('campaign:<slug>')` and revalidated by the webhook. Replaces the P6.6 fixtures (Built: `getCampaignTotals` is request-time (short cache) so a gift shows on the next view; goal/dates stay static.)
+- [x] **P7.17 Staff access to links and QR codes.** Generate branded QR codes (PNG + SVG, via the `qrcode` package) for each active link. Before P8: the sync script prints a table (campaign ➜ link URL) and writes the QR files to a downloadable folder. From P8: shown in Studio (P8.10) (Built: card-only QR in the campaign QR dialog + the sync script writes PNG/SVG to `exports/payment-links/`.)
+- [x] **P7.18 Reporting.** CSV export per campaign (date, amount, source, donor or anonymous, refunded), for the treasurer (Built: `/api/donations/export?campaign=`, staff token.)
 
 ---
 

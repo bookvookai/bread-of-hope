@@ -80,20 +80,3 @@ export function resolveLegacyPath(pathname: string): RedirectHit | null {
 
 /** All rules (for tests/scripts). */
 export const legacyRules = rules;
-
-/**
- * TEMPORARY until Phase 7 builds the donate form: `/donate` (used by every
- * Donate button and the home quick-donate) goes to the chosen campaign's
- * page, or to the campaign grid on /give. Delete when /donate exists.
- */
-export function resolveDonatePlaceholder(
-  pathname: string,
-  searchParams: URLSearchParams,
-): string | null {
-  if (normalize(pathname) !== "/donate") return null;
-  const slug = searchParams.get("campaign");
-  const campaign = slug
-    ? campaigns.find((c) => c.slug === slug && c.status === "active")
-    : undefined;
-  return campaign ? `/campaigns/${campaign.slug}` : "/give#causes";
-}

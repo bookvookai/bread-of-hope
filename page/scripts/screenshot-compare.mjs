@@ -108,7 +108,11 @@ const PAGES = [
     "/campaigns/support-all-our-programs",
     "/donations/support-all-our-programs/",
   ],
-  ["34-campaign-feed-a-child", "/campaigns/feed-a-child", "/donations/feedachild-2/"],
+  [
+    "34-campaign-feed-a-child",
+    "/campaigns/feed-a-child",
+    "/donations/feedachild-2/",
+  ],
   [
     "35-campaign-off-the-street",
     "/campaigns/off-the-street-back-to-school",
@@ -119,7 +123,11 @@ const PAGES = [
     "/campaigns/help-us-build-the-hopefull-app",
     "/donations/help-us-build-the-hopefull-app-2/",
   ],
-  ["37-campaign-hope-tour", "/campaigns/hope-tour-2025", "/donations/hope-tour2025/"],
+  [
+    "37-campaign-hope-tour",
+    "/campaigns/hope-tour-2025",
+    "/donations/hope-tour2025/",
+  ],
 ];
 
 const filters = process.argv.slice(2);

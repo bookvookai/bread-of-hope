@@ -1,5 +1,7 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
-import { CampaignCard } from "@/components/cards/campaign-card";
+import { Suspense } from "react";
+import { LiveCampaignCard } from "@/components/cards/live-campaign-card";
 import { Tagline } from "@/components/layout/tagline";
 import { Reveal } from "@/components/motion/reveal";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
@@ -22,7 +24,7 @@ import { Carousel } from "@/components/ui/carousel";
 import {
   getCampaign,
   getCampaigns,
-  getCampaignStats,
+  getCampaignTotals,
 } from "@/lib/content/campaigns";
 import { getPartners } from "@/lib/content/people";
 import {
@@ -43,6 +45,27 @@ export async function generateMetadata(): Promise<Metadata> {
     description: page.seo.description,
     alternates: { canonical: "/" },
   };
+}
+
+/** The Hope Giver block with its campaign's live total (fresh after every gift). */
+async function LiveHopeGiver({
+  content,
+  campaign,
+}: {
+  content: Parameters<typeof HopeGiver>[0]["content"];
+  campaign: Parameters<typeof HopeGiver>[0]["campaign"];
+}) {
+  await connection(); // request-time: never baked into the prebuilt page
+  const totals = await getCampaignTotals(campaign.slug);
+  return (
+    <HopeGiver
+      content={content}
+      campaign={campaign}
+      stats={
+        totals ? { raised: totals.raised, goal: campaign.goalAmount } : null
+      }
+    />
+  );
 }
 
 export default async function HomePage() {
@@ -74,10 +97,6 @@ export default async function HomePage() {
   ]);
 
   const givingCampaign = await getCampaign(page.giving.campaign);
-  const [givingStats, ...campaignStats] = await Promise.all([
-    givingCampaign ? getCampaignStats(givingCampaign.slug) : null,
-    ...activeCampaigns.map((c) => getCampaignStats(c.slug)),
-  ]);
   const years = allStats.find((s) => s.key === "yearsServing");
   const label = (slug: string) =>
     categories.find((c) => c.slug === slug)?.title ?? slug;
@@ -117,11 +136,17 @@ export default async function HomePage() {
         <WhoWeServe content={page.whoWeServe} years={years} />
 
         {givingCampaign && (
-          <HopeGiver
-            content={page.giving}
-            campaign={givingCampaign}
-            stats={givingStats}
-          />
+          <Suspense
+            fallback={
+              <HopeGiver
+                content={page.giving}
+                campaign={givingCampaign}
+                stats={null}
+              />
+            }
+          >
+            <LiveHopeGiver content={page.giving} campaign={givingCampaign} />
+          </Suspense>
         )}
 
         {/* Urgent causes (the original's "Start donating today" carousel) */}
@@ -156,12 +181,8 @@ export default async function HomePage() {
               slideClassName="basis-[88%] sm:basis-1/2 lg:basis-1/3 pb-8 pt-2"
               gap="lg"
             >
-              {activeCampaigns.map((c, i) => (
-                <CampaignCard
-                  key={c.slug}
-                  campaign={c}
-                  raised={campaignStats[i]?.raised ?? 0}
-                />
+              {activeCampaigns.map((c) => (
+                <LiveCampaignCard key={c.slug} campaign={c} />
               ))}
             </Carousel>
           </Section>

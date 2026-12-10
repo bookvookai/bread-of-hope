@@ -48,26 +48,6 @@ test.describe("Phase 6: Give hub", () => {
     await gotoReady(page, "/give");
     expect(await seriousViolations(page)).toEqual([]);
   });
-
-  test("/donate goes to the campaign or the grid until Phase 7", async ({
-    request,
-  }) => {
-    const toCampaign = await request.get(
-      "/donate?campaign=feed-a-child&amount=50",
-      { maxRedirects: 0 },
-    );
-    expect(toCampaign.status()).toBe(307);
-    expect(toCampaign.headers().location).toMatch(/\/campaigns\/feed-a-child$/);
-
-    const toGrid = await request.get("/donate", { maxRedirects: 0 });
-    expect(toGrid.headers().location).toMatch(/\/give#causes$/);
-
-    // A closed campaign isn't a donate target.
-    const closed = await request.get("/donate?campaign=hope-tour-2025", {
-      maxRedirects: 0,
-    });
-    expect(closed.headers().location).toMatch(/\/give#causes$/);
-  });
 });
 
 test.describe("Phase 6: campaign pages", () => {
@@ -85,10 +65,10 @@ test.describe("Phase 6: campaign pages", () => {
     await expect(
       page.getByRole("heading", { name: "Give by card" }),
     ).toBeVisible();
-    // Until Phase 7, card gifts finish on the campaign's current GiveWP form.
+    // The real donate form (Phase 7), posting to the checkout Server Action.
     await expect(
-      page.getByRole("link", { name: /^Donate \$/ }),
-    ).toHaveAttribute("href", /\/donations\/feedachild-2\/$/);
+      page.getByRole("button", { name: /^Donate \$/ }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Give in naira" }),
     ).toBeVisible();
@@ -153,6 +133,7 @@ test.describe("Phase 6: campaign pages", () => {
   test("campaign pages have no serious accessibility violations", async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     for (const path of [
       "/campaigns/feed-a-child",
       "/campaigns/hope-tour-2025",

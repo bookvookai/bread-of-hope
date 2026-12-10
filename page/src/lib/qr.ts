@@ -25,3 +25,10 @@ export const campaignQrPng = (slug: string) =>
     type: "png",
     width: 1200,
   });
+
+/** QR straight to a Stripe Payment Link ("card only, fastest"). */
+export const linkQrSvg = (url: string) =>
+  QRCode.toString(url, { ...options, type: "svg" });
+
+export const linkQrPng = (url: string) =>
+  QRCode.toBuffer(url, { ...options, type: "png", width: 1200 });

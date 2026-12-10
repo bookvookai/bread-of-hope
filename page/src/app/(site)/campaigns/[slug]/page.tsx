@@ -1,16 +1,18 @@
+import { connection } from "next/server";
 import { ArrowRight, Camera, Clock3 } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DonateForm } from "@/components/donate/donate-form";
 import { BridgepayWidget } from "@/components/campaign/bridgepay-widget";
 import { CampaignGallery } from "@/components/campaign/campaign-gallery";
 import { CampaignProgress } from "@/components/campaign/campaign-progress";
 import { QrDialog } from "@/components/campaign/qr-dialog";
 import { RecentDonors } from "@/components/campaign/recent-donors";
-import {
-  CAMPAIGN_ACCENTS,
-  CampaignCard,
-} from "@/components/cards/campaign-card";
+import { CAMPAIGN_ACCENTS } from "@/components/cards/campaign-card";
+import { LiveCampaignCard } from "@/components/cards/live-campaign-card";
+import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { Tagline } from "@/components/layout/tagline";
@@ -19,7 +21,6 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { Reveal } from "@/components/motion/reveal";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { CtaBand } from "@/components/sections/cta-band";
-import { QuickDonate } from "@/components/sections/quick-donate";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/ui/rich-text";
 import { ShareLinks } from "@/components/ui/share-links";
@@ -27,15 +28,18 @@ import { mediaSources } from "@/content/media-sources";
 import {
   getCampaign,
   getCampaigns,
-  getCampaignStats,
+  getCampaignPaymentLink,
+  getCampaignSchedule,
+  getCampaignTotals,
+  type CampaignSchedule,
 } from "@/lib/content/campaigns";
 import { getProgramme } from "@/lib/content/programmes";
 import { getPage } from "@/lib/content/site";
-
-/** Until Phase 7: card gifts finish on the campaign's current GiveWP form. */
-const LEGACY_GIVE_BASE = (
-  process.env.LEGACY_GIVE_URL ?? "https://breadhopelife.org/donations"
-).replace(/\/$/, "");
+import {
+  donateFee,
+  toDonateCampaign,
+  turnstileSiteKey,
+} from "@/lib/donations/form-props";
 
 export async function generateStaticParams() {
   const campaigns = await getCampaigns({ status: ["active", "closed"] });
@@ -54,6 +58,34 @@ export async function generateMetadata({
   };
 }
 
+/** Raised / donors, read per request so a gift shows on the next view. */
+async function LiveProgress(props: {
+  slug: string;
+  title: string;
+  schedule: CampaignSchedule;
+  accent: { line: string; text: string };
+}) {
+  await connection(); // request-time: never baked into the prebuilt page
+  const totals = await getCampaignTotals(props.slug);
+  return (
+    <CampaignProgress
+      title={props.title}
+      schedule={props.schedule}
+      totals={totals}
+      accent={props.accent}
+    />
+  );
+}
+
+async function LiveRecentDonors({ slug }: { slug: string }) {
+  await connection();
+  const totals = await getCampaignTotals(slug);
+  if (!totals) return null;
+  return (
+    <RecentDonors donors={totals.recentDonors} asOf={Date.parse(totals.asOf)} />
+  );
+}
+
 /**
  * Campaign, after the original single donation page ("Donation Platform"):
  * the photo with its category tag and colour rule, the progress (percentage
@@ -66,9 +98,37 @@ export async function generateMetadata({
  * funds; an optional recent-donors list; and an ended state that points to
  * live campaigns instead of taking gifts.
  */
-export default async function CampaignPage({
+export default function CampaignPage({
   params,
 }: PageProps<"/campaigns/[slug]">) {
+  // The campaign comes from the URL: read it inside a boundary so client
+  // navigations share one App Shell (Next "instant navigation"). Every known
+  // campaign is still prerendered in full via generateStaticParams.
+  return (
+    <Suspense fallback={<CampaignSkeleton />}>
+      <CampaignContent params={params} />
+    </Suspense>
+  );
+}
+
+/** Shown only during a client navigation, before the campaign streams in. */
+function CampaignSkeleton() {
+  return (
+    <main aria-busy="true">
+      <div className="h-[22rem] animate-pulse bg-pine/90" />
+      <Container className="grid gap-10 py-16 lg:grid-cols-[minmax(0,1fr)_25rem]">
+        <div className="aspect-[3/2] animate-pulse bg-mist" />
+        <div className="h-96 animate-pulse bg-mist" />
+      </Container>
+    </main>
+  );
+}
+
+async function CampaignContent({
+  params,
+}: {
+  params: PageProps<"/campaigns/[slug]">["params"];
+}) {
   const { slug } = await params;
   const campaign = await getCampaign(slug);
   if (
@@ -78,18 +138,16 @@ export default async function CampaignPage({
   )
     notFound();
 
-  const [stats, give, programme, active] = await Promise.all([
-    getCampaignStats(slug),
+  const [stats, give, programme, active, cardLink] = await Promise.all([
+    getCampaignSchedule(slug),
     getPage("give"),
     campaign.programme ? getProgramme(campaign.programme) : null,
     getCampaigns({ status: "active" }),
+    getCampaignPaymentLink(slug),
   ]);
   if (!stats) notFound();
 
   const others = active.filter((c) => c.slug !== slug).slice(0, 3);
-  const otherStats = await Promise.all(
-    others.map((c) => getCampaignStats(c.slug)),
-  );
   const accent = CAMPAIGN_ACCENTS[campaign.accent];
   const category = campaign.categories[0] ?? "Campaign";
   const sources = Object.fromEntries(
@@ -159,11 +217,23 @@ export default async function CampaignPage({
                 className="flex flex-col gap-8 bg-white p-7 shadow-[0_0_30px_rgb(0_0_0/0.08)] sm:p-8"
               >
                 {campaign.showProgress && (
-                  <CampaignProgress
-                    title={campaign.title}
-                    stats={stats}
-                    accent={accent}
-                  />
+                  <Suspense
+                    fallback={
+                      <CampaignProgress
+                        title={campaign.title}
+                        schedule={stats}
+                        totals={null}
+                        accent={accent}
+                      />
+                    }
+                  >
+                    <LiveProgress
+                      slug={campaign.slug}
+                      title={campaign.title}
+                      schedule={stats}
+                      accent={accent}
+                    />
+                  </Suspense>
                 )}
                 {stats.ended ? (
                   <div className="flex flex-col gap-4 border-t border-line pt-6">
@@ -187,15 +257,10 @@ export default async function CampaignPage({
                     <h2 className="mb-5 font-display text-xl font-extrabold text-pine">
                       Give by card
                     </h2>
-                    <QuickDonate
-                      tone="light"
-                      campaignSlug={campaign.slug}
-                      campaignTitle={campaign.title}
-                      amounts={campaign.suggestedAmounts}
-                      minAmount={campaign.minAmount}
-                      allowRecurring={campaign.allowRecurring}
-                      defaultAmount={campaign.presetAmount ?? 100}
-                      checkoutHref={`${LEGACY_GIVE_BASE}/${campaign.legacySlug ?? campaign.slug}/`}
+                    <DonateForm
+                      campaigns={[toDonateCampaign(campaign)]}
+                      fee={donateFee()}
+                      turnstileSiteKey={turnstileSiteKey()}
                     />
                   </div>
                 )}
@@ -244,7 +309,11 @@ export default async function CampaignPage({
                   Every share helps us reach more people.
                 </p>
                 <ShareLinks path={path} title={campaign.title} />
-                <QrDialog slug={campaign.slug} title={campaign.title} />
+                <QrDialog
+                  slug={campaign.slug}
+                  title={campaign.title}
+                  hasCardLink={!!cardLink && !stats.ended}
+                />
               </Reveal>
             </aside>
 
@@ -305,10 +374,9 @@ export default async function CampaignPage({
               )}
 
               {campaign.showDonorWall && (
-                <RecentDonors
-                  donors={stats.recentDonors}
-                  asOf={Date.parse(stats.asOf)}
-                />
+                <Suspense fallback={null}>
+                  <LiveRecentDonors slug={campaign.slug} />
+                </Suspense>
               )}
             </div>
           </div>
@@ -346,12 +414,9 @@ export default async function CampaignPage({
               as="ul"
               className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3"
             >
-              {others.map((c, i) => (
+              {others.map((c) => (
                 <StaggerItem as="li" key={c.slug}>
-                  <CampaignCard
-                    campaign={c}
-                    raised={otherStats[i]?.raised ?? 0}
-                  />
+                  <LiveCampaignCard campaign={c} />
                 </StaggerItem>
               ))}
             </Stagger>

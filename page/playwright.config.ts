@@ -1,3 +1,5 @@
+import os from "node:os";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PORT ?? 3100);
@@ -50,6 +52,17 @@ export default defineConfig({
         url: baseURL,
         timeout: 300_000,
         reuseExistingServer: !process.env.CI,
-        env: { SHOW_DEV_ROUTES: "1" },
+        env: {
+          SHOW_DEV_ROUTES: "1",
+          // Donations (e2e/donations.spec.ts): local file ledger, a test
+          // webhook secret, no real Stripe key (checkout isn't called).
+          DONATIONS_LEDGER: "file",
+          DONATIONS_LEDGER_FILE: path.join(
+            os.tmpdir(),
+            `boh-e2e-ledger-${Date.now()}.json`,
+          ),
+          STRIPE_WEBHOOK_SECRET: "whsec_e2e_test_secret",
+          DONATIONS_ADMIN_TOKEN: "e2e-admin-token-0123456789abcdef",
+        },
       },
 });
