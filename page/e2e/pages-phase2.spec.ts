@@ -68,14 +68,21 @@ test.describe("Phase 2 pages", () => {
     });
   }
 
-  test("contact: map loads only on request", async ({ page }) => {
+  test("contact: map shows straight away", async ({ page }) => {
     await gotoReady(page, "/contact");
-    await expect(page.locator('iframe[src*="maps.google.com"]')).toHaveCount(0);
-    await page.getByRole("button", { name: "Show map" }).click();
     await expect(page.locator('iframe[src*="maps.google.com"]')).toHaveCount(1);
     await expect(
       page.getByRole("link", { name: "hello@breadhopelife.org" }).first(),
     ).toHaveAttribute("href", "mailto:hello@breadhopelife.org");
+  });
+
+  test("gallery: an out-of-range page shows the nearest real page", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/gallery?page=99");
+    await expect(
+      page.getByRole("button", { name: /open photo/ }),
+    ).not.toHaveCount(0);
   });
 
   test("gallery: lightbox opens, navigates and closes", async ({ page }) => {

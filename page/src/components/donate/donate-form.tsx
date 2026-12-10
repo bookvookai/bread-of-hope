@@ -15,6 +15,8 @@ export type DonateCampaign = {
   title: string;
   amounts: number[];
   minAmount: number;
+  /** Largest single gift (Studio: campaign → Giving; at most $10,000). */
+  maxAmount: number;
   presetAmount?: number;
   allowRecurring: boolean;
 };
@@ -80,8 +82,12 @@ export function DonateForm({
   const [showMore, setShowMore] = useState(false);
 
   const value = Number(text.replace(/[^0-9.]/g, ""));
+  const tooHigh = Number.isFinite(value) && value > campaign.maxAmount;
   const valid =
-    text.trim() !== "" && Number.isFinite(value) && value >= campaign.minAmount;
+    text.trim() !== "" &&
+    Number.isFinite(value) &&
+    value >= campaign.minAmount &&
+    !tooHigh;
   const cents = Math.round((valid ? value : 0) * 100);
   const total = coverFee
     ? Math.ceil((cents + fee.fixedCents) / (1 - fee.percent / 100))
@@ -264,7 +270,9 @@ export function DonateForm({
           {err.amount ??
             (valid || text.trim() === ""
               ? `Minimum gift ${formatCurrency(campaign.minAmount)}.`
-              : `Please enter at least ${formatCurrency(campaign.minAmount)}.`)}
+              : tooHigh
+                ? `For gifts over ${formatCurrency(campaign.maxAmount)}, please contact us and we’ll help.`
+                : `Please enter at least ${formatCurrency(campaign.minAmount)}.`)}
         </p>
       </div>
 

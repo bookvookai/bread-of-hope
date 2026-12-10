@@ -77,6 +77,8 @@ test.describe("Phase 0 foundations", () => {
   });
 
   test("testimonial slider moves with the next button", async ({ page }) => {
+    // No auto-advance, so only the click moves it (otherwise it can race).
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoReady(page, "/dev/components");
     const slider = page.getByRole("region", { name: "Testimonials" });
     const next = slider.getByRole("button", { name: "Next testimonial" });

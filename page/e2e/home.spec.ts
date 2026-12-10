@@ -147,40 +147,53 @@ test.describe("Home", () => {
     }
   });
 
-  test("quick donate builds the right /donate link", async ({ page }) => {
+  test("the donate section goes straight to Stripe checkout", async ({
+    page,
+  }) => {
     await gotoReady(page, "/");
     const give = page.locator("#give");
-    const cta = give.getByRole("link", { name: /^Donate \$/ });
     const amount = give.getByLabel("Donation amount in US dollars");
+    const donate = give.getByRole("button", { name: /^Donate \$/ });
     // Like the original: $100 pre-selected.
     await expect(amount).toHaveValue("100.00");
-    await expect(cta).toHaveAttribute(
-      "href",
-      "/donate?campaign=support-all-our-programs&amount=100&frequency=once",
+    await expect(donate).toHaveText("Donate $100");
+    await expect(give.locator('input[name="campaign"]')).toHaveValue(
+      "support-all-our-programs",
     );
 
     await give.getByText("$25.00", { exact: true }).click();
     await give.getByLabel("Make it monthly").check();
     await expect(amount).toHaveValue("25.00");
-    await expect(cta).toHaveText("Donate $25 a month");
-    await expect(cta).toHaveAttribute("href", /amount=25&frequency=monthly/);
+    await expect(donate).toHaveText("Donate $25 a month");
+    await expect(give.locator('input[name="frequency"]')).toHaveValue(
+      "monthly",
+    );
 
     // Custom amount: typing in the box selects "Custom amount".
     await give.getByText("Custom amount", { exact: true }).click();
     await expect(amount).toBeFocused();
     await amount.fill("3"); // below the $5 minimum
-    await expect(give.getByText("Enter an amount")).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    await expect(give.getByText(/Minimum donation is \$5/)).toBeVisible();
-    await amount.fill("40");
     await expect(
-      give.getByRole("link", { name: "Donate $40 a month" }),
-    ).toHaveAttribute("href", /amount=40/);
+      give.getByRole("button", { name: "Enter an amount" }),
+    ).toBeDisabled();
+    await expect(give.getByText(/Minimum donation is \$5/)).toBeVisible();
+    await amount.fill("20000"); // over Stripe's $10,000 limit
+    await expect(give.getByText(/For gifts over \$10,000/)).toBeVisible();
     // Typing a level's amount re-selects that level.
     await amount.fill("50");
     await expect(give.getByRole("radio", { name: "$50.00" })).toBeChecked();
+
+    // Submitting runs the same server checks as the full donate form.
+    await give.getByRole("button", { name: "Donate $50 a month" }).click();
+    await expect(
+      give.getByText("Please agree to the donation policy."),
+    ).toBeVisible();
+    await give.getByRole("checkbox", { name: /I agree to the/ }).check();
+    await give.getByRole("button", { name: "Donate $50 a month" }).click();
+    // No Turnstile secret in this build: production fails closed.
+    await expect(
+      give.getByText("We couldn't verify you're human."),
+    ).toBeVisible();
   });
 
   test("nothing runs off the screen on phones", async ({ page, isMobile }) => {

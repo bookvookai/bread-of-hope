@@ -178,7 +178,7 @@ Read first: `getting-started/layouts-and-pages.md`, `linking-and-navigating.md`,
 - [x] **P1.6 Redirect engine**: **built in `src/proxy.ts`, not `redirects()`**, so it's one hop for everything:
   - WordPress URLs all end in `/`; with `redirects()` they would take 2 hops (slash strip, then redirect)
   - `skipTrailingSlashRedirect` is on, and the proxy strips slashes itself (308)
-  - Rules live in `src/content/data/redirects.ts`. Campaign, event and post redirects are **generated from their `legacySlug`/`legacyPath`**
+  - Rules live in `src/content/data/redirects.ts`. Campaign redirects come from `legacyCampaignSlugs` in that file (no longer a campaign field, so editors never see it); event and post redirects are **generated from their `legacySlug`/`legacyPath`**
   - 301 for moved pages, 302 for `/taste-of-hope` (pending client), 410 (branded, noindex) for theme demo, shop leftovers and WordPress internals
   - only `utm_*` params are kept
   - `e2e/redirects.spec.ts` checks all **99 sitemap URLs** + 11 extras: one hop each, expected targets, **no chains**
@@ -358,7 +358,7 @@ Read first: `getting-started/route-handlers.md`, `guides/server-actions.md`, `gu
 - [x] **P7.4 Webhook** `/api/webhooks/stripe`: raw body + signature verification; handles completed / async succeeded/failed (ACH) / `invoice.paid` / refunds / disputes / subscription updates; then `revalidateTag('campaign:<slug>')` and sends the receipt (Built: `/api/webhooks/stripe`; monthly gifts recorded from `invoice.paid`, payment intent found via Invoice Payments (API 2026-11-18.endive).)
 - [x] **P7.5 Thank-you and cancelled pages** `/donate/thank-you`, `/donate/cancelled`. These read data only and never mark anything as paid (Built.)
 - [x] **P7.6 Receipts.** Tax-receipt email (EIN, "no goods or services" wording, `TODO(client)` legal text) (Decided 2026-12-09: **Stripe's own receipts** for now; tax wording set in Stripe, see docs/DONATIONS-RUNBOOK.md. Custom receipts wait for Phase 5 email.)
-- [x] **P7.7 Donor portal** `/donor`: email magic link ➜ Stripe Customer Portal (Built: `/donor` links to Stripe's customer-portal login link, `STRIPE_PORTAL_LOGIN_URL`.)
+- [x] **P7.7 Donor portal** `/donor`: email magic link ➜ Stripe Customer Portal (Changed 2026-12-10: no donor sign-ins. `/donor` tells monthly donors to email us; staff change or cancel the subscription in Stripe. `STRIPE_PORTAL_LOGIN_URL` is no longer used.)
 - [x] **P7.8 Security.** CSP allowing only the Stripe domains needed, no Stripe.js sitewide, secrets server-only (Built: static CSP + security headers in next.config.ts; no Stripe.js anywhere (hosted Checkout).)
 - [ ] **P7.9 Payment test matrix** (Automated part built: `e2e/donations.spec.ts` covers signatures, duplicates, refunds, out-of-order and bank-debit cases. **Manual Stripe test-mode run still needed** once keys are in; steps in docs/DONATIONS-RUNBOOK.md.) (§9.5): every case passes in test mode (including the Payment Link cases), including the Stripe CLI webhook replay and a renewal driven by a test clock
 - [ ] **P7.10 (optional)** PayPal rail. (NGN is handled by BridgePay in P6.8; there's no Paystack/Flutterwave)
@@ -384,17 +384,18 @@ Read first: `getting-started/route-handlers.md`, `guides/server-actions.md`, `gu
 
 Read first: `guides/draft-mode.md`, `guides/how-revalidation-works.md`, `functions/revalidateTag.md`. Load the `sanity-best-practices` and `sanity-migration` skills. The Sanity MCP needs authorizing via `/mcp`.
 
-- [ ] **P8.1** Sanity project + datasets (`production`, `development`), Studio embedded at `/studio`, roles (Administrator, Editor)
-- [ ] **P8.2** Schemas generated from `src/content/types.ts` (they already mirror §7); required alt text; validation rules (endDate ≥ startDate, etc.); Studio desk structure from §7
-- [ ] **P8.3** Import script: local content files ➜ Sanity documents; media registry files ➜ Sanity assets (keep slot IDs as metadata)
-- [ ] **P8.4** Swap accessor bodies to GROQ + TypeGen; keep the same function signatures and `cacheTag`s
-- [ ] **P8.5** Webhook ➜ route handler ➜ `revalidateTag` on publish
+- [x] **P8.1** Sanity project + datasets, Studio, roles. (2026-12-10: project `tsc50jyq`; datasets `production` (public) and `donations` (**private**, the Phase 7 ledger). Studio is **standalone in `../studio`** (like the portfolio Studio), not embedded at `/studio`; typegen writes `src/sanity/types.ts`. Everyone invited is trusted with donor data, so plain project roles. CORS: localhost:3333 (Studio), 3000, 3100, breadhopelife.org. **Still to do:** `sanity deploy` the Studio (auto-updates can't resolve 6.28.1 yet; retry), a `development` dataset if wanted.)
+- [x] **P8.2** Schemas: **every page and list is in the Studio (2026-12-10).** Pages (Home, About, Programmes, Impact, News, Events, Gallery, Give, Donation pages, Volunteer, Partner, Careers, Contact, Policy pages) and lists (Campaigns, Programmes + categories, News + categories, Events, Gallery albums, People, Jobs, Testimonials, Supporters, Focus areas, Impact numbers, Site settings). Programme fields on campaigns and gallery albums are references. Still in code on purpose: the logo, the 404 page, redirects (P8.7) and old WordPress addresses.
+- [x] **P8.3** Imported everything into Sanity (105 documents, 107 photos, plus 7 programme video covers). The one-off import script was removed with the local files (P8.8).
+- [x] **P8.4** Accessors read Sanity with the same names and cache tags; results checked with the zod schemas. Sanity is the only source (P8.8): a missing or invalid page document fails the build; a bad list item is skipped and logged. One generic loader (`src/sanity/data/generic.ts`) converts photos, references, slugs, files and YouTube links; only campaigns keep a typed GROQ query (scripts read them uncached). The proxy's 404 lists (campaigns, programmes, news, events, jobs) come from Sanity (1-minute cache). Sanity photos are resized by Sanity's CDN (`ContentImage` loader), not our server.
+- [x] **P8.5** Live updates: `<SanityLive />` (open pages) + `/api/sanity/webhook` (signed; expires tags by type; ignores drafts). Round-trip tested locally. **Production:** create the webhook in sanity.io/manage (settings in the route file and DONATIONS-RUNBOOK) with `SANITY_REVALIDATE_SECRET`.
 - [ ] **P8.6** Draft Mode + Visual Editing / Presentation tool
 - [ ] **P8.7** Redirects editable in Sanity (`redirect` docs ➜ build-time `redirects()` or `proxy.ts` lookup)
-- [ ] **P8.8** Remove the local content files (or keep them as seed/fixtures for tests)
-- [ ] **P8.9 Campaign publish ➜ Payment Link.** The Sanity webhook on `campaign` publish/unpublish/update calls `syncCampaignPaymentLinks()` for that campaign and writes `{ url, id, active, syncedAt }` back to a **read-only** `stripeLink` field on the document
-- [ ] **P8.10 Studio "Donations" panel** on each campaign: link URL with a copy button, downloadable QR code, live raised / goal / donor count from the ledger, CSV export link, and a warning if the link is inactive
-- [ ] **P8.11 "Match widget with Bread of Hope style" checkbox** (campaign document, directly below the "BridgePay embed code" field; **on by default**)
+- [x] **P8.8** Local content removed (2026-12-10): `src/content/data/*` (except the redirect list, now `src/content/redirects.ts`), `src/content/index.ts`, the import and asset-list scripts, and the 20 MB of old-site photos in `public/images/legacy` (all in Sanity now). Only the logo files stay, in `public/images/logo`. Old event/news addresses are listed in the redirect file. `content:check` now checks the published Sanity content (placeholder text, unknown icons, photos without alt text, expired live campaigns, duplicate addresses). CI needs repository variables `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`.
+- [x] **P8.9 Campaign publish ➜ Payment Link.** The publish webhook syncs that campaign's link (create / replace / switch off; deleting or unpublishing switches it off). The link lives in the private ledger (not written back to the campaign, so drafts can't wipe it) and shows in the Studio's Donations tab. Needs the production webhook (P8.5); locally run `bun run stripe:sync-links`.
+- [x] **P8.10 Studio "Donations" tab** on each campaign: raised (online + offline) vs goal, gift count, the Stripe link (status, copy, open), its QR (PNG download) and the campaign-page QR card, and the 25 latest gifts (refunds, clearing, failed), live-updating. Reads the private dataset with the editor's own login. (CSV export stays on `/api/donations/export`.)
+- [x] **P8.11 "Match widget with Bread of Hope style" checkbox** (campaign → Naira tab, under the embed code; on by default) with a live widget preview; the embed code is validated as a BridgePay widget.
+- [ ] **P8.12 Daily link sync.** A scheduled job (host cron) calling `POST /api/donations/sync-links`, so a campaign whose end date passes has its Stripe link switched off without anyone publishing it again.
   - The behaviour already exists (P6.8): the Studio checkbox maps to the campaign's `bridgepayMatchStyle`, and the site adds `bridgepayTheme` (built from our design tokens) to the widget URL. Editors only paste and tick; they never edit iframe code
   - Studio validates the pasted code with `parseBridgepay()` and shows an error if it isn't a BridgePay widget
   - Studio shows a small live preview of the widget under the checkbox
@@ -404,7 +405,7 @@ Read first: `guides/draft-mode.md`, `guides/how-revalidation-works.md`, `functio
 
 ## Phase 9: Assets, SEO, QA, launch ●●●○○
 
-- [ ] **P9.1 Real assets.** Work through `docs/ASSETS-NEEDED.md` until zero placeholders remain (`content:check` fails the build on any placeholder in production)
+- [ ] **P9.1 Real assets.** Replace photos in the Studio where needed. Flagged at import: **stock photos** on the HopeFull programme (hero, 3 gallery photos, video cover) and the home HopeFull video cover; **origin/consent to confirm** for the Nutrition4Winners logo and the photos of Favor Adah Paul and Hamza Sallau.
 - [ ] **P9.2 SEO.** `generateMetadata` on every route, OG images (`ImageResponse`), `sitemap.ts`, `robots.ts`, canonicals, and JSON-LD (NGO with EIN, Event, Article, BreadcrumbList, DonateAction; `guides/json-ld.md`). Search Console verification and sitemap submission
 - [ ] **P9.3 Analytics.** Privacy-friendly analytics (`guides/analytics.md`) + donation funnel events
 - [ ] **P9.4 QA.** Responsive 360/768/1024/1440, cross-browser (including Safari view transitions), WCAG 2.2 AA (axe in CI + manual keyboard/screen reader pass), reduced-motion pass, Lighthouse budgets, broken-link crawl, redirect test, form tests, payment matrix
@@ -441,4 +442,4 @@ Read first: `guides/draft-mode.md`, `guides/how-revalidation-works.md`, `functio
 - [ ] Shop: drop? Taste of Hope: what is it? — P1.6 redirect targets
 - [ ] Legal copy (privacy, terms, donation policy, receipt wording) — P1.5, P7.6
 - [ ] Impact Report PDF(s) — P2.4
-- [ ] **All photography, logos and partner logos** — P9.1 (`docs/ASSETS-NEEDED.md`)
+- [ ] **All photography, logos and partner logos** — P9.1

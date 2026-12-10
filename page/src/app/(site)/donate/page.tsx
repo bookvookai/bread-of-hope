@@ -7,7 +7,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { PageTransition } from "@/components/motion/page-transition";
 import { getCampaignSchedule, getCampaigns } from "@/lib/content/campaigns";
-import { getPage } from "@/lib/content/site";
+import { getDonationPages, getPage } from "@/lib/content/site";
 import {
   donateFee,
   toDonateCampaign,
@@ -32,7 +32,7 @@ async function liveCampaigns() {
     .sort((a, b) => Number(b.featured) - Number(a.featured));
 }
 
-/** Reads the prefill (?campaign, ?amount, ?frequency) from the home quick-donate. */
+/** Reads an optional prefill (?campaign, ?amount, ?frequency), for links shared in emails or posts. */
 async function PrefilledForm({
   searchParams,
 }: {
@@ -59,23 +59,8 @@ async function PrefilledForm({
   );
 }
 
-const reasons = [
-  {
-    icon: HandCoins,
-    title: "100% to the children",
-    text: "Every dollar you donate goes to serve the children we serve.",
-  },
-  {
-    icon: ReceiptText,
-    title: "Tax-deductible",
-    text: "Bread of Hope Inc. is a 501(c)(3) nonprofit (EIN 88-0791190). You'll get a receipt by email.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Secure",
-    text: "Payments are handled by Stripe. We never see or store your card details.",
-  },
-];
+/** Icons for the "reasons to give" (Studio: Donation pages), in order. */
+const REASON_ICONS = [HandCoins, ReceiptText, ShieldCheck];
 
 /**
  * /donate (P7.1): the full donate form with a designation picker, beside why
@@ -83,13 +68,20 @@ const reasons = [
  * quick-donate.
  */
 export default async function DonatePage(props: PageProps<"/donate">) {
-  const give = await getPage("give");
+  const [give, words] = await Promise.all([
+    getPage("give"),
+    getDonationPages(),
+  ]);
+  const reasons = words.donate.reasons.map((r, i) => ({
+    ...r,
+    icon: REASON_ICONS[i] ?? HandCoins,
+  }));
   return (
     <PageTransition>
       <main>
         <PageHero
           title="Donate"
-          intro={give.hero.intro}
+          intro={words.donate.intro}
           image={give.hero.image}
           breadcrumb={[
             { label: "Home", href: "/" },
@@ -101,7 +93,7 @@ export default async function DonatePage(props: PageProps<"/donate">) {
           <div className="grid gap-12 lg:grid-cols-[minmax(0,32rem)_1fr] lg:gap-16">
             <div className="bg-white p-7 shadow-[0_0_30px_rgb(0_0_0/0.08)] sm:p-9">
               <h2 className="mb-6 font-display text-2xl font-extrabold text-pine">
-                Make a donation
+                {words.donate.formHeading}
               </h2>
               <Suspense
                 fallback={<div className="h-[34rem] animate-pulse bg-mist" />}

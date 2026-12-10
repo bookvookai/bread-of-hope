@@ -157,22 +157,23 @@ export function CampaignCard({
                 </div>
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <p>
-                <span className="text-lg font-bold text-pine">
+            {/* Label above the figure, so two five-figure sums fit side by side. */}
+            <div className="mt-4 grid grid-cols-2 gap-x-4">
+              <p className="flex flex-col">
+                <span className="text-sm text-muted">Raised</span>
+                <span className="text-lg font-bold text-pine tabular-nums">
                   {loading ? (
                     <span className="inline-block h-4 w-12 animate-pulse rounded bg-mist align-middle" />
                   ) : (
                     formatCurrency(amount)
                   )}
-                </span>{" "}
-                <span className="text-sm text-muted">Raised</span>
+                </span>
               </p>
-              <p>
-                <span className="text-lg font-bold text-pine">
-                  {formatCurrency(campaign.goalAmount)}
-                </span>{" "}
+              <p className="flex flex-col text-right">
                 <span className="text-sm text-muted">Goal</span>
+                <span className="text-lg font-bold text-pine tabular-nums">
+                  {formatCurrency(campaign.goalAmount)}
+                </span>
               </p>
             </div>
             {donors !== undefined && (

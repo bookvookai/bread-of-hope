@@ -6,7 +6,7 @@ import { Section } from "@/components/layout/section";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Button } from "@/components/ui/button";
 import { getCampaign } from "@/lib/content/campaigns";
-import { getPage } from "@/lib/content/site";
+import { getDonationPages, getPage } from "@/lib/content/site";
 
 export const metadata: Metadata = {
   title: "Donation not completed",
@@ -40,7 +40,10 @@ async function Actions({
 export default async function CancelledPage(
   props: PageProps<"/donate/cancelled">,
 ) {
-  const give = await getPage("give");
+  const [give, words] = await Promise.all([
+    getPage("give"),
+    getDonationPages(),
+  ]);
   return (
     <PageTransition>
       <main>
@@ -55,13 +58,9 @@ export default async function CancelledPage(
               <Info aria-hidden="true" className="size-7" />
             </span>
             <h2 className="font-display text-2xl font-extrabold text-pine">
-              No problem. You weren’t charged.
+              {words.cancelled.heading}
             </h2>
-            <p className="text-muted">
-              You left the secure checkout before finishing, so no payment was
-              taken. If something went wrong, you can try again or choose
-              another way to give.
-            </p>
+            <p className="text-muted">{words.cancelled.body}</p>
             <Suspense fallback={null}>
               <Actions searchParams={props.searchParams} />
             </Suspense>

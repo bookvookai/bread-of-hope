@@ -150,7 +150,7 @@ test.describe("Phase 7: donate form", () => {
     );
     await gotoReady(page, "/donor");
     await expect(
-      page.getByText("Online account access is being set up."),
+      page.getByRole("link", { name: /Email us|Contact us/ }),
     ).toBeVisible();
   });
 });

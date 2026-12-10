@@ -41,6 +41,11 @@ test.describe("global shell", () => {
   test("footer newsletter validates email", async ({ page }) => {
     await gotoReady(page, "/terms");
     const footer = page.getByRole("contentinfo");
+    // The band is switched on in Studio (Site settings); off by default.
+    test.skip(
+      (await page.locator("#newsletter").count()) === 0,
+      "newsletter sign-up is switched off",
+    );
     await footer.getByRole("button", { name: "Subscribe" }).click();
     await expect(footer.getByRole("status")).toContainText("valid email");
     await footer.getByLabel("Email address").fill("friend@example.org");

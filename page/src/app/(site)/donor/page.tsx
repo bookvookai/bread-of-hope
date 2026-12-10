@@ -4,44 +4,43 @@ import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Button } from "@/components/ui/button";
-import { getPage, getSiteSettings } from "@/lib/content/site";
-import { donationsConfig } from "@/lib/donations/config";
+import { getDonationPages, getPage, getSiteSettings } from "@/lib/content/site";
 
 export const metadata: Metadata = {
   title: "Manage your giving",
   description:
-    "Change or cancel a monthly gift, update your card and download receipts.",
+    "Change or cancel a monthly gift, update your details or get your receipts.",
   alternates: { canonical: "/donor" },
 };
 
-const can = [
-  {
-    icon: RefreshCw,
-    text: "Change the amount of a monthly gift, or cancel it",
-  },
-  { icon: CreditCard, text: "Update your card or bank details" },
-  { icon: ReceiptText, text: "See your giving history and download receipts" },
-];
+/** Icons for "what we can help with" (Studio: Donation pages), in order. */
+const CAN_ICONS = [RefreshCw, CreditCard, ReceiptText];
 
 /**
- * Donor self-service (P7.7). Decided 2026-12-09 (Stripe receipts for now):
- * we send donors to Stripe's customer portal login, which emails them a
- * sign-in link. No accounts or passwords on our side.
+ * Managing a monthly gift (P7.7). There are no donor sign-ins: donors email
+ * Bread of Hope, and staff change or cancel the subscription in Stripe.
  */
 export default async function DonorPage() {
-  const [give, settings] = await Promise.all([
+  const [give, settings, words] = await Promise.all([
     getPage("give"),
     getSiteSettings(),
+    getDonationPages(),
   ]);
-  const portal = donationsConfig.portalLoginUrl;
+  const can = words.donor.canDo.map((text, i) => ({
+    text,
+    icon: CAN_ICONS[i] ?? RefreshCw,
+  }));
   const email = settings.contact.emails[0]?.address;
+  const mailto = email
+    ? `mailto:${email}?subject=${encodeURIComponent("My monthly gift")}`
+    : "/contact";
 
   return (
     <PageTransition>
       <main>
         <PageHero
           title="Manage your giving"
-          intro="Thank you for giving to Bread of Hope."
+          intro={words.donor.intro}
           image={give.hero.image}
           breadcrumb={[
             { label: "Home", href: "/" },
@@ -53,12 +52,9 @@ export default async function DonorPage() {
           <div className="mx-auto flex max-w-2xl flex-col gap-8">
             <div>
               <h2 className="font-display text-2xl font-extrabold text-pine">
-                Sign in with your email
+                {words.donor.heading}
               </h2>
-              <p className="mt-3 text-muted">
-                Enter the email you used when you gave. Our payment partner,
-                Stripe, will send you a secure sign-in link. From there you can:
-              </p>
+              <p className="mt-3 text-muted">{words.donor.body}</p>
             </div>
             <ul className="flex flex-col gap-3">
               {can.map((c) => (
@@ -71,35 +67,14 @@ export default async function DonorPage() {
                 </li>
               ))}
             </ul>
-            {portal ? (
-              <Button href={portal} variant="donate" className="self-start">
-                Go to my giving account
+            <div className="flex flex-col items-start gap-2">
+              <Button href={mailto} variant="primary">
+                <Mail aria-hidden="true" className="size-4" />
+                {email ? "Email us" : "Contact us"}
               </Button>
-            ) : (
-              <p className="border-l-4 border-amber bg-amber-soft p-4 text-ink">
-                Online account access is being set up.{" "}
-                {email && (
-                  <>
-                    In the meantime, email{" "}
-                    <a
-                      href={`mailto:${email}`}
-                      className="font-semibold underline underline-offset-4"
-                    >
-                      {email}
-                    </a>{" "}
-                    and we’ll help right away.
-                  </>
-                )}
-              </p>
-            )}
-            <p className="flex items-start gap-2 text-sm text-muted">
-              <Mail aria-hidden="true" className="mt-0.5 size-4" />
-              Gave by cheque, bank transfer or in naira? Those gifts aren’t
-              managed here.{" "}
-              {email
-                ? `Email ${email} for a receipt.`
-                : "Contact us for a receipt."}
-            </p>
+              {email && <p className="text-sm text-muted">{email}</p>}
+            </div>
+            <p className="text-sm text-muted">{words.donor.offlineNote}</p>
           </div>
         </Section>
       </main>

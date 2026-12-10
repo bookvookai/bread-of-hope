@@ -1,23 +1,25 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { collections } from "@/content";
+import { loadGalleryAlbums, loadJobs } from "@/sanity/data/content";
+
+async function allJobs() {
+  "use cache";
+  cacheLife("max");
+  cacheTag("job");
+  return loadJobs(["job"]);
+}
 
 export async function getGalleryAlbums() {
   "use cache";
   cacheLife("max");
   cacheTag("gallery");
-  return [...collections.galleryAlbums].sort((a, b) => a.order - b.order);
+  const albums = await loadGalleryAlbums(["gallery"]);
+  return [...albums].sort((a, b) => a.order - b.order);
 }
 
 export async function getJobs({ openOnly = true } = {}) {
-  "use cache";
-  cacheLife("max");
-  cacheTag("job");
-  return collections.jobs.filter((j) => !openOnly || j.status === "open");
+  return (await allJobs()).filter((j) => !openOnly || j.status === "open");
 }
 
 export async function getJob(slug: string) {
-  "use cache";
-  cacheLife("max");
-  cacheTag("job");
-  return collections.jobs.find((j) => j.slug === slug) ?? null;
+  return (await allJobs()).find((j) => j.slug === slug) ?? null;
 }

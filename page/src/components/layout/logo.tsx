@@ -11,8 +11,8 @@ type LogoProps = {
 };
 
 /**
- * Site logo: the real Bread of Hope logo from media-sources (imported from
- * the old site). Falls back to a typographic wordmark if no file exists.
+ * Site logo: the Bread of Hope logo files in public/images/logo (see
+ * media-sources.ts). Falls back to a typographic wordmark if no file exists.
  */
 export function Logo({
   variant = "light",

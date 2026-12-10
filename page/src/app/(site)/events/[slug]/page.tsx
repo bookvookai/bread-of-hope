@@ -10,7 +10,7 @@ import {
   UserRound,
 } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ContentImage } from "@/components/media/content-image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/layout/page-hero";
@@ -22,7 +22,7 @@ import { CtaBand } from "@/components/sections/cta-band";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/ui/rich-text";
 import { ShareLinks } from "@/components/ui/share-links";
-import { mediaSources } from "@/content/media-sources";
+import { sourceOf } from "@/lib/media-source";
 import { getEvent, getEvents, getEventsByTime } from "@/lib/content/events";
 import { getProgramme } from "@/lib/content/programmes";
 import { getPage } from "@/lib/content/site";
@@ -79,7 +79,7 @@ export default async function EventPage({
   const prev = at > 0 ? byDate[at - 1] : undefined;
   const next = at < byDate.length - 1 ? byDate[at + 1] : undefined;
 
-  const flyer = mediaSources[event.image.slot];
+  const flyer = sourceOf(event.image);
   // Skip the summary when the description already opens with it.
   const bodyText = event.body
     .flatMap((b) => b.children.map((c) => c.text))
@@ -171,7 +171,7 @@ export default async function EventPage({
 
             <Reveal delay={0.1} className="lg:sticky lg:top-28">
               {flyer ? (
-                <Image
+                <ContentImage
                   src={flyer.src}
                   alt={event.image.alt}
                   width={flyer.width}

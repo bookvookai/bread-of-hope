@@ -6,51 +6,67 @@ import { useState } from "react";
 import { MediaImage } from "@/components/media/media-image";
 import type { LightboxSlide } from "@/components/media/lightbox";
 import { StaggerItem, Stagger } from "@/components/motion/stagger";
-import type { GalleryAlbum } from "@/content/schema";
+import type { MediaRefResolved } from "@/content/schema";
+
+/** One photo on the Gallery page, captioned with its album. */
+export type GalleryPhoto = {
+  key: string;
+  media: MediaRefResolved;
+  title: string;
+  location: string;
+  date?: string;
+};
 
 const PhotoLightbox = dynamic(() => import("@/components/media/lightbox"), {
   ssr: false,
 });
 
-type GalleryGridProps = {
-  albums: GalleryAlbum[];
-  /** slot → real file info, resolved on the server. */
-  sources: Record<string, { src: string; width: number; height: number }>;
-};
+/** A Sanity image URL sized for the full-screen viewer. */
+function fullSize(src: string) {
+  const url = new URL(src);
+  url.searchParams.set("w", "2000");
+  url.searchParams.set("fit", "max");
+  url.searchParams.set("auto", "format");
+  return url.toString();
+}
+
+type GalleryGridProps = { photos: GalleryPhoto[] };
 
 /**
  * The original gallery: an even grid of square photos. Built on: each photo
  * names its album and place, lifts its caption on hover, and opens a
  * full-screen viewer (keyboard, swipe, captions).
  */
-export function GalleryGrid({ albums, sources }: GalleryGridProps) {
+export function GalleryGrid({ photos }: GalleryGridProps) {
   const [index, setIndex] = useState(-1);
 
-  const slides: LightboxSlide[] = albums.map((a) => {
-    const source = sources[a.coverImage.slot];
+  const slides: LightboxSlide[] = photos.map((p) => {
+    const source = p.media.image
+      ? { ...p.media.image, src: fullSize(p.media.image.src) }
+      : undefined;
     return {
       src: source?.src ?? "",
       width: source?.width,
       height: source?.height,
-      alt: a.coverImage.alt,
-      title: a.title,
-      description: [a.location, a.date].filter(Boolean).join(" · "),
-      media: source ? undefined : { ...a.coverImage, aspect: "3/2" },
+      alt: p.media.alt,
+      title: p.title,
+      description: [p.location, p.date].filter(Boolean).join(" · "),
+      media: source ? undefined : { ...p.media, aspect: "3/2" },
     };
   });
 
   return (
     <>
       <Stagger as="ul" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {albums.map((album, i) => (
-          <StaggerItem as="li" key={album.slug}>
+        {photos.map((album, i) => (
+          <StaggerItem as="li" key={album.key}>
             <button
               type="button"
               onClick={() => setIndex(i)}
               className="group relative block w-full overflow-hidden text-left focus-visible:outline-offset-4"
             >
               <MediaImage
-                media={{ ...album.coverImage, aspect: "1/1" }}
+                media={{ ...album.media, aspect: "1/1" }}
                 sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw"
                 imgClassName="transition-transform duration-700 ease-out-expo group-hover:scale-105"
               />

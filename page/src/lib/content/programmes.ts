@@ -1,28 +1,28 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { collections } from "@/content";
+import { loadProgrammeCategories, loadProgrammes } from "@/sanity/data/content";
+
+async function allProgrammes() {
+  "use cache";
+  cacheLife("max");
+  cacheTag("programme");
+  const programmes = await loadProgrammes(["programme"]);
+  return [...programmes].sort((a, b) => a.order - b.order);
+}
 
 export async function getProgrammeCategories() {
   "use cache";
   cacheLife("max");
   cacheTag("programme");
-  return collections.programmeCategories;
+  return loadProgrammeCategories(["programme"]);
 }
 
 /** Programmes in display order. `includeUnlisted` also returns ones hidden from the grid. */
 export async function getProgrammes({ includeUnlisted = false } = {}) {
-  "use cache";
-  cacheLife("max");
-  cacheTag("programme");
-  return collections.programmes
-    .filter((p) => includeUnlisted || p.listed)
-    .sort((a, b) => a.order - b.order);
+  return (await allProgrammes()).filter((p) => includeUnlisted || p.listed);
 }
 
 export async function getProgramme(slug: string) {
-  "use cache";
-  cacheLife("max");
-  cacheTag("programme");
-  return collections.programmes.find((p) => p.slug === slug) ?? null;
+  return (await allProgrammes()).find((p) => p.slug === slug) ?? null;
 }
 
 /** Map category slugs → titles for a programme (for badges). */

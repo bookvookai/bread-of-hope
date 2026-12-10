@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/ui/rich-text";
 import { VideoModal } from "@/components/ui/video-modal";
 import { getCampaign } from "@/lib/content/campaigns";
-import { mediaSources } from "@/content/media-sources";
 import { getProgramme, getProgrammes } from "@/lib/content/programmes";
 import { cn } from "@/lib/utils";
 
@@ -71,18 +70,11 @@ export default async function ProgrammePage({
     ? programme.gallery.slice(0, 3)
     : [programme.heroImage];
 
-  // Video still: its own poster when we have one, else a programme photo.
-  const posterSlot = `programme.${programme.slug}.video-poster`;
-  const poster = mediaSources[posterSlot]
-    ? {
-        slot: posterSlot,
-        alt: `Still from a ${programme.title} video`,
-        aspect: "4/3" as const,
-      }
-    : {
-        ...(programme.gallery[2] ?? programme.heroImage),
-        aspect: "4/3" as const,
-      };
+  // Video still: its own cover photo when set, else a programme photo.
+  const poster = {
+    ...(programme.videoPoster ?? programme.gallery[2] ?? programme.heroImage),
+    aspect: "4/3" as const,
+  };
 
   const facts = [
     { label: "Program", value: programme.title },

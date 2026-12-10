@@ -1,14 +1,12 @@
 /**
  * Content schema: the single source of truth for content shapes.
  *
- * Mirrors the Sanity model in docs/REBUILD-PLAN.md §7 so the Phase 8 swap to
- * Sanity is a data move, not a rewrite. Rules:
+ * The site's content model. Everything is edited in Sanity (../studio) and
+ * checked against these schemas when loaded (src/sanity/data). Rules:
  * - Every routable document has `slug` and optional `seo`.
- * - Images are `MediaRef`s (slot id + alt + aspect). The actual file, if any,
- *   lives in `media-sources.ts`; missing files render a branded placeholder.
- * - Rich text uses a Portable Text–compatible shape (`RichText`).
- * - Values awaiting client confirmation are wrapped in `todo()` (see ./todo.ts)
- *   or listed in a document's `todos` array, and are reported by `content:check`.
+ * - Images are `MediaRef`s (alt + aspect, and the Sanity photo in `image`).
+ *   Without a photo they render a branded placeholder of the same size.
+ * - Rich text is Portable Text (`RichText`).
  */
 import { z } from "zod";
 
@@ -49,6 +47,18 @@ export const mediaRef = z.object({
   minWidth: z.number().int().positive().default(1600),
   /** Free-text brief for the client/photographer. */
   brief: z.string().optional(),
+  /**
+   * The photo itself, from Sanity. Without it the site looks the slot up in
+   * media-sources.ts (the logo), else shows a placeholder.
+   */
+  image: z
+    .object({
+      src: z.url(),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      lqip: z.string().optional(),
+    })
+    .optional(),
 });
 export type MediaRef = z.input<typeof mediaRef>;
 export type MediaRefResolved = z.output<typeof mediaRef>;
@@ -130,7 +140,6 @@ export const siteSettings = z.object({
   shortName: z.string(),
   tagline: z.string(),
   description: z.string(),
-  logo: z.object({ light: mediaRef, dark: mediaRef }),
   mainNav: z.array(navItem),
   primaryCta: link,
   footerColumns: z.array(z.object({ title: z.string(), links: z.array(link) })),
@@ -161,7 +170,12 @@ export const siteSettings = z.object({
     ein: z.string(),
     foreignRegistration: z.string(),
   }),
-  newsletter: z.object({ heading: z.string(), body: z.string() }),
+  newsletter: z.object({
+    /** Off until sign-ups go to a real mailing list. */
+    show: z.boolean().default(false),
+    heading: z.string().default(""),
+    body: z.string().default(""),
+  }),
   todos: z.array(clientTodo).default([]),
 });
 export type SiteSettings = z.infer<typeof siteSettings>;
@@ -294,6 +308,8 @@ export const programme = z.object({
   /** Title of the third ticked point (the original varies it per programme). */
   donateTitle: z.string().default("Donate or join us"),
   video: youtubeId.optional(),
+  /** Shown until the video plays; else one of the programme's photos. */
+  videoPoster: mediaRef.optional(),
   externalSite: z.url().optional(),
   relatedCampaigns: z.array(slug).default([]),
   order: z.number(),
@@ -307,8 +323,6 @@ export type Programme = z.infer<typeof programme>;
 export const campaign = z
   .object({
     slug,
-    /** Old WordPress slug, for redirects. */
-    legacySlug: z.string().optional(),
     title: z.string(),
     status: z.enum(["draft", "active", "closed", "archived"]),
     programme: slug.optional(),
@@ -327,6 +341,8 @@ export const campaign = z
       .array(z.number().positive())
       .default([10, 25, 50, 100, 250]),
     minAmount: z.number().positive().default(5),
+    /** Largest single gift. Stripe donation links cap "donor chooses" amounts at $10,000. */
+    maxAmount: z.number().positive().max(10_000).default(10_000),
     presetAmount: z.number().positive().optional(),
     allowRecurring: z.boolean().default(true),
     /** Cheques/cash recorded manually (and, if agreed, the GiveWP opening balance). */
@@ -408,7 +424,7 @@ export type Event = z.infer<typeof event>;
 export const galleryAlbum = z.object({
   slug,
   title: z.string(),
-  location: z.string(),
+  location: z.string().default(""),
   date: z.string().optional(), // year or ISO date
   programme: slug.optional(),
   coverImage: mediaRef,
@@ -498,7 +514,7 @@ export const contactPage = z.object({
   ...pageBase,
   intro: sectionCopy,
   form: sectionCopy,
-  map: z.object({ heading: z.string(), consentNote: z.string() }),
+  map: z.object({ heading: z.string() }),
 });
 
 export const galleryPage = z.object({
@@ -775,3 +791,30 @@ export const pages = z.object({
   home: homePage,
 });
 export type Pages = z.infer<typeof pages>;
+
+/** Words on /donate, the Stripe return pages and /donor (Studio: Donation pages). */
+export const donationPages = z.object({
+  donate: z.object({
+    intro: z.string(),
+    formHeading: z.string(),
+    reasons: z
+      .array(z.object({ title: z.string(), text: z.string() }))
+      .min(1)
+      .max(3),
+  }),
+  thankYou: z.object({
+    intro: z.string(),
+    message: z.string(),
+    bankPending: z.string(),
+    shareHeading: z.string(),
+  }),
+  cancelled: z.object({ heading: z.string(), body: z.string() }),
+  donor: z.object({
+    intro: z.string(),
+    heading: z.string(),
+    body: z.string(),
+    canDo: z.array(z.string()).min(1).max(3),
+    offlineNote: z.string(),
+  }),
+});
+export type DonationPages = z.infer<typeof donationPages>;

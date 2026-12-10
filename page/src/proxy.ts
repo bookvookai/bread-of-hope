@@ -16,7 +16,7 @@ import { resolveLegacyPath } from "@/lib/redirects";
  * Only `utm_*` query params survive a legacy redirect; WordPress params
  * (e.g. `?giveDonationFormInIframe=1`) are dropped.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search, searchParams } = request.nextUrl;
 
   const hit = resolveLegacyPath(pathname);
@@ -42,7 +42,7 @@ export function proxy(request: NextRequest) {
   }
 
   // Unknown slug on a dynamic route → real 404 (see src/lib/known-routes.ts).
-  if (!isKnownDynamicPath(pathname)) {
+  if (!(await isKnownDynamicPath(pathname))) {
     return NextResponse.rewrite(new URL("/_404", request.url), { status: 404 });
   }
 

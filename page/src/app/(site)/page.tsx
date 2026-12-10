@@ -23,9 +23,11 @@ import { Button } from "@/components/ui/button";
 import { Carousel } from "@/components/ui/carousel";
 import {
   getCampaign,
+  getCampaignSchedule,
   getCampaigns,
   getCampaignTotals,
 } from "@/lib/content/campaigns";
+import { toDonateCampaign, turnstileSiteKey } from "@/lib/donations/form-props";
 import { getPartners } from "@/lib/content/people";
 import {
   getProgrammeCategories,
@@ -48,21 +50,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** The Hope Giver block with its campaign's live total (fresh after every gift). */
-async function LiveHopeGiver({
-  content,
-  campaign,
-}: {
-  content: Parameters<typeof HopeGiver>[0]["content"];
-  campaign: Parameters<typeof HopeGiver>[0]["campaign"];
-}) {
+async function LiveHopeGiver(
+  props: Omit<Parameters<typeof HopeGiver>[0], "stats">,
+) {
   await connection(); // request-time: never baked into the prebuilt page
-  const totals = await getCampaignTotals(campaign.slug);
+  const totals = await getCampaignTotals(props.campaign.slug);
   return (
     <HopeGiver
-      content={content}
-      campaign={campaign}
+      {...props}
       stats={
-        totals ? { raised: totals.raised, goal: campaign.goalAmount } : null
+        totals
+          ? { raised: totals.raised, goal: props.campaign.goalAmount }
+          : null
       }
     />
   );
@@ -96,7 +95,21 @@ export default async function HomePage() {
     getPostCategories(),
   ]);
 
-  const givingCampaign = await getCampaign(page.giving.campaign);
+  // The donate block gives to the campaign picked in the Studio; it hides
+  // itself if that campaign has ended (its form would be refused).
+  const [givingCampaign, givingSchedule] = await Promise.all([
+    getCampaign(page.giving.campaign),
+    getCampaignSchedule(page.giving.campaign),
+  ]);
+  const giving =
+    givingCampaign && givingSchedule && !givingSchedule.ended
+      ? {
+          content: page.giving,
+          campaign: givingCampaign,
+          maxAmount: toDonateCampaign(givingCampaign).maxAmount,
+          turnstileSiteKey: turnstileSiteKey(),
+        }
+      : null;
   const years = allStats.find((s) => s.key === "yearsServing");
   const label = (slug: string) =>
     categories.find((c) => c.slug === slug)?.title ?? slug;
@@ -135,17 +148,9 @@ export default async function HomePage() {
 
         <WhoWeServe content={page.whoWeServe} years={years} />
 
-        {givingCampaign && (
-          <Suspense
-            fallback={
-              <HopeGiver
-                content={page.giving}
-                campaign={givingCampaign}
-                stats={null}
-              />
-            }
-          >
-            <LiveHopeGiver content={page.giving} campaign={givingCampaign} />
+        {giving && (
+          <Suspense fallback={<HopeGiver {...giving} stats={null} />}>
+            <LiveHopeGiver {...giving} />
           </Suspense>
         )}
 

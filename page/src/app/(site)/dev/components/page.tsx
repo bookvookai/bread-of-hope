@@ -370,7 +370,7 @@ export default async function ComponentsPage() {
           <SectionHeading
             eyebrow="Media"
             title="Placeholders"
-            intro="Every image is a slot. Missing files render a same-size branded placeholder (slot id shown in dev). Run bun run assets:list for the full request list."
+            intro="Every image is a slot. Missing files render a same-size branded placeholder (slot id shown in dev)."
           />
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <MediaImage
@@ -473,6 +473,7 @@ export default async function ComponentsPage() {
               campaignTitle={giving.title}
               amounts={giving.suggestedAmounts}
               minAmount={giving.minAmount}
+              maxAmount={giving.maxAmount}
               allowRecurring={giving.allowRecurring}
               defaultAmount={100}
             />

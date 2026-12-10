@@ -1,20 +1,38 @@
 /**
  * bun run content:check
  *
- * Validates all local content against the zod schemas (import throws on
- * invalid data), then scans for problems the schema can't express:
+ * Checks the published Sanity content for problems the Studio can't catch:
  *   ✗ errors (exit 1): Lorem ipsum, example.com, WordPress upload URLs, theme
- *     placeholder text, empty alt text on non-decorative images, active
- *     campaigns whose endDate has passed, broken internal references.
- *   ! warnings: values awaiting the client (todos / unconfirmed stats),
- *     draft legal pages, missing image files (placeholders).
+ *     placeholder text, icons the site can't draw, photos without alt text,
+ *     live campaigns whose end date has passed, duplicate web addresses.
+ *   ! warnings: impact numbers still to be confirmed, draft policy wording.
+ *
+ * Whether each document fits the site's content model is checked by
+ * `next build` (every page loads and validates its documents).
  *
  * Set CONTENT_STRICT=1 (launch gate, P9) to turn warnings into errors.
  */
-import { collections, documents } from "../src/content";
-import { mediaSources } from "../src/content/media-sources";
-import { collectMediaRefs } from "../src/content/walk";
+import { createClient } from "next-sanity";
 import { iconNames } from "../src/components/ui/icon";
+import { apiVersion, dataset, projectId } from "../src/sanity/env";
+
+if (!projectId) {
+  console.error("Sanity isn't set up (NEXT_PUBLIC_SANITY_PROJECT_ID).");
+  process.exit(1);
+}
+
+const client = createClient({
+  projectId,
+  dataset,
+  apiVersion,
+  useCdn: false,
+  perspective: "published",
+});
+
+type Doc = Record<string, unknown> & { _id: string; _type: string };
+const docs = await client.fetch<Doc[]>(
+  `*[!(_type match "sanity.*") && !(_type match "system.*")]`,
+);
 
 const strict = process.env.CONTENT_STRICT === "1";
 const errors: string[] = [];
@@ -28,158 +46,78 @@ const banned: [RegExp, string][] = [
   [/gaviaspreview/i, "theme vendor demo link"],
   [/501©\(3\)/, 'misprinted "501©(3)"'],
 ];
+const knownIcons = new Set<string>(iconNames);
 
-function walkStrings(
+/** Visits every value, skipping Sanity's own keys (_id, _key, asset refs…). */
+function walk(
   value: unknown,
   path: string,
-  visit: (s: string, path: string) => void,
+  visit: (value: unknown, path: string, key: string) => void,
+  key = "",
 ) {
-  if (typeof value === "string") visit(value, path);
-  else if (Array.isArray(value))
-    value.forEach((v, i) => walkStrings(v, `${path}[${i}]`, visit));
+  visit(value, path, key);
+  if (Array.isArray(value))
+    value.forEach((v, i) => walk(v, `${path}[${i}]`, visit, key));
   else if (value && typeof value === "object")
     for (const [k, v] of Object.entries(value))
-      walkStrings(v, `${path}.${k}`, visit);
+      if (!k.startsWith("_")) walk(v, `${path}.${k}`, visit, k);
 }
 
-for (const { type, id, doc } of documents()) {
-  const where = `${type}:${id}`;
+const nameOf = (d: Doc) =>
+  `${d._type}:${(d.slug as { current?: string } | undefined)?.current ?? d._id}`;
 
-  walkStrings(doc, where, (s, path) => {
-    for (const [re, label] of banned)
-      if (re.test(s)) errors.push(`${path}: contains ${label}`);
-  });
-
-  const todos =
-    (doc as { todos?: { field: string; note: string }[] }).todos ?? [];
-  for (const t of todos)
-    warnings.push(`${where}.${t.field}: TODO(client) ${t.note}`);
-}
-
-// Icons referenced by content must exist in the icon registry.
-const knownIcons = new Set<string>(iconNames);
-for (const { type, id, doc } of documents()) {
-  walkStrings(doc, `${type}:${id}`, (value, path) => {
-    if (/\.icon$/.test(path) && !knownIcons.has(value)) {
-      errors.push(
-        `${path}: unknown icon "${value}" (add it to src/components/ui/icon.tsx)`,
-      );
+for (const doc of docs) {
+  walk(doc, nameOf(doc), (value, path, key) => {
+    if (typeof value === "string") {
+      for (const [re, label] of banned)
+        if (re.test(value)) errors.push(`${path}: contains ${label}`);
+      if (key === "icon" && value && !knownIcons.has(value))
+        errors.push(`${path}: unknown icon "${value}"`);
     }
+    const image = value as { _type?: string; alt?: string; asset?: unknown };
+    if (
+      image &&
+      typeof image === "object" &&
+      image._type === "contentImage" &&
+      image.asset &&
+      !image.alt?.trim()
+    )
+      errors.push(`${path}: photo has no alt text`);
   });
 }
 
-// Images
-const refs = collectMediaRefs();
-let missing = 0;
-for (const { ref, owner } of refs) {
-  if (!ref.alt.trim() && ref.kind !== "logo")
-    errors.push(`${owner}: image ${ref.slot} has empty alt text`);
-  if (!mediaSources[ref.slot]) missing++;
-}
-if (missing)
-  warnings.push(
-    `${missing} of ${refs.length} image slots still use placeholders (bun run assets:list)`,
-  );
-
-// Images that are stock photos or still need origin/consent confirmed.
-const flagged = [...new Set(refs.map((r) => r.ref.slot))].filter((slot) =>
-  ["stock", "check"].includes(mediaSources[slot]?.origin ?? ""),
-);
-if (flagged.length)
-  warnings.push(
-    `${flagged.length} images are stock photos or need origin/consent confirmed: ${flagged.join(", ")}`,
-  );
-
-// Stats
-for (const s of collections.impactStats.stats)
-  if (s.unconfirmed)
-    warnings.push(
-      `impactStats.${s.key}: unconfirmed value ${s.value} (${s.sourceNote})`,
-    );
-
-// Legal
-for (const l of collections.legalPages)
-  if (l.draft) warnings.push(`legalPage:${l.slug}: placeholder copy (draft)`);
-
-// Campaign dates
 const today = new Date().toISOString().slice(0, 10);
-for (const c of collections.campaigns)
-  if (c.status === "active" && c.endDate && c.endDate < today)
+for (const doc of docs) {
+  if (doc._type === "impactStats")
+    for (const s of (doc.stats as Record<string, unknown>[]) ?? [])
+      if (s.unconfirmed)
+        warnings.push(
+          `impactStats "${String(s.label)}": value ${String(s.value)} still to be confirmed`,
+        );
+  if (doc._type === "legalPage" && doc.draft)
+    warnings.push(`${nameOf(doc)}: placeholder wording (draft)`);
+  if (
+    doc._type === "campaign" &&
+    doc.status === "active" &&
+    typeof doc.endDate === "string" &&
+    doc.endDate < today
+  )
     errors.push(
-      `campaign:${c.slug}: status "active" but endDate ${c.endDate} has passed`,
+      `${nameOf(doc)}: Live, but its end date ${doc.endDate} has passed`,
     );
-
-// References
-const programmeSlugs = new Set(collections.programmes.map((p) => p.slug));
-const campaignSlugs = new Set(collections.campaigns.map((c) => c.slug));
-const personSlugs = new Set(collections.people.map((p) => p.slug));
-const categorySlugs = new Set(
-  collections.programmeCategories.map((c) => c.slug),
-);
-const postCategorySlugs = new Set(
-  collections.postCategories.map((c) => c.slug),
-);
-const ref = (ok: boolean, msg: string) => ok || errors.push(msg);
-for (const p of collections.programmes) {
-  p.categories.forEach((c) =>
-    ref(categorySlugs.has(c), `programme:${p.slug}: unknown category "${c}"`),
-  );
-  p.relatedCampaigns.forEach((c) =>
-    ref(campaignSlugs.has(c), `programme:${p.slug}: unknown campaign "${c}"`),
-  );
-}
-for (const c of collections.campaigns)
-  if (c.programme)
-    ref(
-      programmeSlugs.has(c.programme),
-      `campaign:${c.slug}: unknown programme "${c.programme}"`,
-    );
-for (const p of collections.posts) {
-  p.categories.forEach((c) =>
-    ref(postCategorySlugs.has(c), `post:${p.slug}: unknown category "${c}"`),
-  );
-  if (p.author)
-    ref(
-      personSlugs.has(p.author),
-      `post:${p.slug}: unknown author "${p.author}"`,
-    );
-  p.relatedProgrammes.forEach((s) =>
-    ref(programmeSlugs.has(s), `post:${p.slug}: unknown programme "${s}"`),
-  );
-}
-for (const e of collections.events)
-  if (e.relatedProgramme)
-    ref(
-      programmeSlugs.has(e.relatedProgramme),
-      `event:${e.slug}: unknown programme "${e.relatedProgramme}"`,
-    );
-for (const t of collections.testimonials)
-  if (t.person)
-    ref(
-      personSlugs.has(t.person),
-      `testimonial:${t.id}: unknown person "${t.person}"`,
-    );
-  else if (!t.name)
-    errors.push(`testimonial:${t.id}: needs a person or a name`);
-
-// Duplicate slugs / ids
-for (const [type, list] of Object.entries(collections)) {
-  if (!Array.isArray(list)) continue;
-  const seen = new Set<string>();
-  for (const item of list as { slug?: string; id?: string }[]) {
-    const key = item.slug ?? item.id;
-    if (!key) continue;
-    if (seen.has(key)) errors.push(`${type}: duplicate "${key}"`);
-    seen.add(key);
-  }
 }
 
-// Report
-const count = Object.values(collections).reduce(
-  (n, v) => n + (Array.isArray(v) ? v.length : 1),
-  0,
-);
-console.log(`content:check — ${count} documents, ${refs.length} image slots\n`);
+// The same web address twice in one type.
+const seen = new Map<string, string>();
+for (const doc of docs) {
+  const slug = (doc.slug as { current?: string } | undefined)?.current;
+  if (!slug) continue;
+  const key = `${doc._type}:${slug}`;
+  if (seen.has(key)) errors.push(`${key}: used by two documents`);
+  seen.set(key, doc._id);
+}
+
+console.log(`content:check — ${docs.length} published documents\n`);
 if (warnings.length) {
   console.log(`! ${warnings.length} warning(s):`);
   for (const w of warnings) console.log(`  ! ${w}`);
@@ -190,4 +128,4 @@ if (errors.length) {
   for (const e of errors) console.log(`  ✗ ${e}`);
 }
 if (errors.length || (strict && warnings.length)) process.exit(1);
-console.log(errors.length ? "" : "✓ no errors");
+console.log("✓ no errors");

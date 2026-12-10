@@ -1,7 +1,13 @@
 "use client";
 
-import { Heart } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { Heart, Lock } from "lucide-react";
+import Link from "next/link";
+import Script from "next/script";
+import { useActionState, useId, useRef, useState } from "react";
+import {
+  createDonationCheckout,
+  type DonateState,
+} from "@/app/(site)/donate/actions";
 import { cn, formatCurrency } from "@/lib/utils";
 
 type QuickDonateProps = {
@@ -9,7 +15,10 @@ type QuickDonateProps = {
   campaignTitle: string;
   amounts: number[];
   minAmount: number;
+  /** Largest single gift (campaign setting, at most $10,000). */
+  maxAmount: number;
   allowRecurring: boolean;
+  turnstileSiteKey?: string;
   /** Pre-selected amount (the original pre-selects $100). */
   defaultAmount?: number;
   /** Panel colour: dark (home "Hope Giver") or light (campaign page). */
@@ -34,14 +43,18 @@ const money = (n: number) =>
  * - The button says what will happen ("Donate $100") and is disabled below
  *   the campaign minimum, with the reason shown.
  * - Optional "Make it monthly" (only when the campaign allows recurring).
- * - Hands off to /donate with the choice pre-filled (Stripe Checkout in Phase 7).
+ * - Goes straight to Stripe's secure checkout through the same Server Action
+ *   as the full donate form (which re-checks everything); the donation
+ *   policy tick and the human check are the only extra steps.
  */
 export function QuickDonate({
   campaignSlug,
   campaignTitle,
   amounts,
   minAmount,
+  maxAmount,
   allowRecurring,
+  turnstileSiteKey,
   defaultAmount,
   tone = "dark",
   className,
@@ -55,24 +68,40 @@ export function QuickDonate({
       : (amounts[1] ?? amounts[0] ?? 25);
   const [text, setText] = useState(money(initial));
   const [monthly, setMonthly] = useState(false);
+  const [state, action, pending] = useActionState<DonateState, FormData>(
+    createDonationCheckout,
+    {},
+  );
 
   const value = Number(text.replace(/[^0-9.]/g, ""));
+  const tooHigh = Number.isFinite(value) && value > maxAmount;
   const valid =
-    text.trim() !== "" && Number.isFinite(value) && value >= minAmount;
+    text.trim() !== "" &&
+    Number.isFinite(value) &&
+    value >= minAmount &&
+    !tooHigh;
   const level = amounts.find((a) => a === value);
   const selected: number | "custom" = level ?? "custom";
-  const frequency = monthly ? "monthly" : "once";
-  const href = `/donate?${new URLSearchParams({
-    campaign: campaignSlug,
-    amount: String(valid ? value : ""),
-    frequency,
-  }).toString()}`;
+  const err = state.fieldErrors ?? {};
+  const serverError =
+    state.error ?? err.amount ?? err.campaign ?? err.terms ?? undefined;
 
   const chip =
     "flex h-9 cursor-pointer items-center justify-center rounded-[3px] px-3.5 font-display text-[0.8125rem] font-bold tracking-wide transition-[background-color,color,scale] duration-200 active:scale-95 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-amber";
 
   return (
-    <div className={cn("flex flex-col gap-5", className)}>
+    <form
+      action={action}
+      noValidate
+      className={cn("flex flex-col gap-5", className)}
+    >
+      <input type="hidden" name="campaign" value={campaignSlug} />
+      <input type="hidden" name="amount" value={valid ? String(value) : ""} />
+      <input
+        type="hidden"
+        name="frequency"
+        value={monthly && allowRecurring ? "monthly" : "once"}
+      />
       {/* Amount box: red "$" + editable amount */}
       <div>
         <label htmlFor={`${id}-amount`} className="sr-only">
@@ -190,29 +219,75 @@ export function QuickDonate({
           valid ? "sr-only" : light ? "text-red-strong" : "text-amber",
         )}
       >
-        Minimum donation is {formatCurrency(minAmount)}.
+        {tooHigh
+          ? `For gifts over ${formatCurrency(maxAmount)}, please contact us and we’ll help.`
+          : `Minimum donation is ${formatCurrency(minAmount)}.`}
       </p>
 
+      <label
+        className={cn(
+          "flex w-fit cursor-pointer items-start gap-2.5 text-sm select-none",
+          light ? "text-body" : "text-white/85",
+        )}
+      >
+        <input
+          type="checkbox"
+          name="terms"
+          className="mt-0.5 size-4 shrink-0 cursor-pointer accent-red-strong"
+        />
+        <span>
+          I agree to the{" "}
+          <Link
+            href="/donation-policy"
+            target="_blank"
+            className={cn(
+              "font-semibold underline underline-offset-4",
+              light ? "text-teal-strong" : "text-white",
+            )}
+          >
+            donation policy
+            <span className="sr-only"> (opens in a new tab)</span>
+          </Link>
+          .
+        </span>
+      </label>
+
+      {turnstileSiteKey && (
+        <>
+          <Script
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+            async
+            defer
+          />
+          <div className="cf-turnstile" data-sitekey={turnstileSiteKey} />
+        </>
+      )}
+
+      {serverError && (
+        <p
+          role="alert"
+          className="border-l-4 border-red-strong bg-red-soft p-3 text-sm text-ink"
+        >
+          {serverError}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <a
-          href={valid ? href : undefined}
-          aria-disabled={!valid || undefined}
-          onClick={(e) => {
-            if (!valid) e.preventDefault();
-          }}
-          className={cn(
-            "group inline-flex h-12 items-center justify-center gap-2.5 rounded-[3px] bg-red-strong px-7 font-display text-sm font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-red-deep",
-            !valid && "pointer-events-none opacity-50",
-          )}
+        <button
+          type="submit"
+          disabled={!valid || pending}
+          className="group inline-flex h-12 items-center justify-center gap-2.5 rounded-[3px] bg-red-strong px-7 font-display text-sm font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-red-deep disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Heart
             aria-hidden="true"
             className="size-4 fill-current transition-transform duration-300 ease-spring group-hover:scale-125"
           />
-          {valid
-            ? `Donate ${formatCurrency(value)}${monthly ? " a month" : ""}`
-            : "Enter an amount"}
-        </a>
+          {pending
+            ? "Opening secure checkout…"
+            : valid
+              ? `Donate ${formatCurrency(value)}${monthly ? " a month" : ""}`
+              : "Enter an amount"}
+        </button>
         <p className={cn("text-xs", light ? "text-muted" : "text-white/70")}>
           Giving to{" "}
           <span
@@ -220,9 +295,10 @@ export function QuickDonate({
           >
             {campaignTitle}
           </span>
-          . Secure checkout.
+          . <Lock aria-hidden="true" className="inline size-3 align-[-1px]" />{" "}
+          Secure checkout by Stripe.
         </p>
       </div>
-    </div>
+    </form>
   );
 }

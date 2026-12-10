@@ -79,14 +79,18 @@ export function HeroSlider({ hero }: { hero: Hero }) {
               data-active={active || undefined}
               className={cn(
                 // Inactive slides end up `invisible`, so the browser stops compositing them.
-                "group/slide absolute inset-0 transition-[opacity,visibility] duration-1000 ease-out-expo",
+                "group/slide absolute inset-0 isolate transition-[opacity,visibility] duration-1000 ease-out-expo",
                 active ? "visible z-10 opacity-100" : "invisible z-0 opacity-0",
               )}
             >
-              {/* Background photo with the original's teal tint (plain overlay: blend modes are expensive to animate) */}
+              {/*
+                Background photo in the original's teal duotone, made here so
+                editors can upload any colour photo: black-and-white, then
+                coloured teal (blend), then darkened for the headline.
+              */}
               <div
                 className={cn(
-                  "absolute inset-0 transition-transform ease-linear",
+                  "absolute inset-0 grayscale transition-transform ease-linear",
                   active && !reduce
                     ? "scale-100 duration-[8000ms]"
                     : "scale-110 duration-0",
@@ -99,6 +103,10 @@ export function HeroSlider({ hero }: { hero: Hero }) {
                   sizes="100vw"
                 />
               </div>
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-teal mix-blend-color"
+              />
               <div
                 aria-hidden="true"
                 className="absolute inset-0 bg-teal-deep/40"

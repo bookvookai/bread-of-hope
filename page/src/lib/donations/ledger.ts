@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient, type SanityClient } from "@sanity/client";
+import { apiVersion, projectId, sanityConfigured } from "@/sanity/env";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -325,34 +326,38 @@ function sanityLedger(client: SanityClient): Ledger {
 
 let cached: Ledger | null | undefined;
 
+const localLedgerPath = () =>
+  process.env.DONATIONS_LEDGER_FILE ??
+  path.join(process.cwd(), ".data", "donations.json");
+
 /**
  * The configured ledger, or `null` when none is set up (then campaign
  * totals fall back to offline adjustments only).
  */
 export function getLedger(): Ledger | null {
   if (cached !== undefined) return cached;
-  const projectId = process.env.SANITY_PROJECT_ID;
   const token = process.env.SANITY_DONATIONS_TOKEN;
-  if (projectId && token) {
+  const fileOverride = process.env.DONATIONS_LEDGER === "file";
+  if (fileOverride) {
+    // Tests force the local file even when Sanity is configured, so test
+    // gifts never reach the real ledger.
+    cached = fileLedger(localLedgerPath());
+  } else if (sanityConfigured && token) {
     cached = sanityLedger(
       createClient({
         projectId,
         dataset: process.env.SANITY_DONATIONS_DATASET ?? "donations",
         token,
-        apiVersion: "2025-02-19",
+        apiVersion,
         useCdn: false, // money: always read the live data
         perspective: "raw",
       }),
     );
   } else if (
-    process.env.DONATIONS_LEDGER === "file" ||
-    (process.env.NODE_ENV !== "production" &&
-      process.env.DONATIONS_LEDGER !== "off")
+    process.env.NODE_ENV !== "production" &&
+    process.env.DONATIONS_LEDGER !== "off"
   ) {
-    cached = fileLedger(
-      process.env.DONATIONS_LEDGER_FILE ??
-        path.join(process.cwd(), ".data", "donations.json"),
-    );
+    cached = fileLedger(localLedgerPath());
   } else {
     cached = null;
   }

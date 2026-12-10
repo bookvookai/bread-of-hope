@@ -9,7 +9,7 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { Reveal } from "@/components/motion/reveal";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { CtaBand } from "@/components/sections/cta-band";
-import { StatsBand } from "@/components/sections/stats-band";
+import { Milestones } from "@/components/sections/milestones";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { getImpactStats, getPage } from "@/lib/content/site";
@@ -82,11 +82,13 @@ export default async function ImpactPage() {
           </div>
         </Section>
 
-        <StatsBand
+        {/* The original counter circles, as on Home */}
+        <Milestones
+          tone="mist"
           stats={stats}
           eyebrow={page.stats.eyebrow}
           heading={page.stats.heading}
-          body={page.stats.body}
+          intro={page.stats.body}
         />
 
         {/* Four ways to bring hope */}

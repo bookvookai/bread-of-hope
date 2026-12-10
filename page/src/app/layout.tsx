@@ -6,6 +6,8 @@ import { CustomCursor } from "@/components/layout/custom-cursor";
 import { PageScrollbar } from "@/components/layout/page-scrollbar";
 import { RevealObserver } from "@/components/motion/reveal-observer";
 import { siteUrl } from "@/lib/site";
+import { sanityConfigured } from "@/sanity/env";
+import { SanityLive } from "@/sanity/lib/live";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -86,6 +88,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <HydrationMarker />
         <PageScrollbar />
         <CustomCursor />
+        {/* Published Studio changes reach open pages within seconds. */}
+        {sanityConfigured && <SanityLive />}
       </body>
     </html>
   );

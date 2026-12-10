@@ -1,14 +1,15 @@
 import { revalidateTag } from "next/cache";
-import { collections } from "@/content";
+import { fetchCampaignsFresh } from "@/sanity/data/fresh";
 import { isAdminRequest, stripeConfigured } from "@/lib/donations/config";
 import { getLedger } from "@/lib/donations/ledger";
 import { syncCampaignPaymentLinks } from "@/lib/donations/payment-links";
 import { getStripe } from "@/lib/donations/stripe";
 
 /**
- * Run the payment-link sync (P7.13) on demand, e.g. after a campaign is
- * published or ends. Staff/CI only (Bearer DONATIONS_ADMIN_TOKEN). From
- * Phase 8 the Sanity publish webhook calls this.
+ * Run the payment-link sync (P7.13) for every campaign on demand. Staff/CI
+ * only (Bearer DONATIONS_ADMIN_TOKEN). Publishing in the Studio already
+ * syncs that campaign (/api/sanity/webhook); this catches up on everything,
+ * e.g. campaigns whose end date has passed.
  */
 export async function POST(request: Request) {
   if (!isAdminRequest(request))
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     return new Response("Donations are not configured", { status: 503 });
 
   const results = await syncCampaignPaymentLinks(
-    collections.campaigns,
+    await fetchCampaignsFresh(),
     getStripe(),
     ledger,
   );

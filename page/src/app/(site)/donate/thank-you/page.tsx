@@ -8,7 +8,7 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { Button } from "@/components/ui/button";
 import { ShareLinks } from "@/components/ui/share-links";
 import { getCampaign } from "@/lib/content/campaigns";
-import { getPage } from "@/lib/content/site";
+import { getDonationPages, getPage } from "@/lib/content/site";
 import { stripeConfigured } from "@/lib/donations/config";
 import { getStripe } from "@/lib/donations/stripe";
 import { formatCurrency } from "@/lib/utils";
@@ -64,7 +64,10 @@ async function Message({
   searchParams: PageProps<"/donate/thank-you">["searchParams"];
 }) {
   const raw = (await searchParams).session_id;
-  const s = await summary(Array.isArray(raw) ? raw[0] : raw);
+  const [s, words] = await Promise.all([
+    summary(Array.isArray(raw) ? raw[0] : raw),
+    getDonationPages(),
+  ]);
   const path = s?.campaign ? `/campaigns/${s.campaign.slug}` : "/give";
 
   return (
@@ -81,18 +84,16 @@ async function Message({
         {s?.campaign ? (
           <>
             You’re helping{" "}
-            <strong className="text-ink">{s.campaign.title}</strong>. When we
-            serve a child, we don’t just satisfy their hunger. We give them
-            hope.
+            <strong className="text-ink">{s.campaign.title}</strong>.{" "}
+            {words.thankYou.message}
           </>
         ) : (
-          "When we serve a child, we don’t just satisfy their hunger. We give them hope."
+          words.thankYou.message
         )}
       </p>
       {s && !s.paid && (
         <p className="w-full border-l-4 border-amber bg-amber-soft p-4 text-left text-sm text-ink">
-          Your bank payment is on its way. Bank transfers take a few days to
-          clear; we’ll email your receipt once it does.
+          {words.thankYou.bankPending}
         </p>
       )}
       <ul className="flex flex-col gap-2 text-left text-sm text-body">
@@ -115,7 +116,7 @@ async function Message({
       </ul>
       <div className="flex w-full flex-col items-center gap-3 border-t border-line pt-6">
         <p className="font-display font-bold text-pine">
-          Tell a friend. Every share helps.
+          {words.thankYou.shareHeading}
         </p>
         <ShareLinks
           path={path}
@@ -139,13 +140,16 @@ async function Message({
 export default async function ThankYouPage(
   props: PageProps<"/donate/thank-you">,
 ) {
-  const give = await getPage("give");
+  const [give, words] = await Promise.all([
+    getPage("give"),
+    getDonationPages(),
+  ]);
   return (
     <PageTransition>
       <main>
         <PageHero
           title="Thank you"
-          intro="Your generosity gives children hope."
+          intro={words.thankYou.intro}
           image={give.hero.image}
           breadcrumb={[{ label: "Home", href: "/" }, { label: "Thank you" }]}
         />

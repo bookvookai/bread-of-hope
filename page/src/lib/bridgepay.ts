@@ -58,9 +58,9 @@ export const bridgepayEmbedUrl = (
 
 /**
  * "Match widget with Bread of Hope style" (guide §8a): the site's design
- * tokens (src/app/globals.css) as BridgePay style tokens. Phase 8 puts the
- * on/off checkbox in Sanity; until then campaigns choose with
- * `bridgepayMatchStyle`.
+ * tokens (src/app/globals.css) as BridgePay style tokens, used when the
+ * campaign's `bridgepayMatchStyle` box is ticked in the Studio. The Studio's
+ * preview keeps its own copy (studio/lib/bridgepay.ts): change both.
  */
 export const bridgepayTheme = {
   accent: "d02b1a", // red-strong: button + progress bar (white text 5.2:1)

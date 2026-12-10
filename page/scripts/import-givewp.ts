@@ -11,8 +11,9 @@
  * are skipped.
  */
 import { readFile } from "node:fs/promises";
-import { campaigns } from "../src/content/data/campaigns";
+import { legacyCampaignSlugs } from "../src/content/redirects";
 import { getLedger } from "../src/lib/donations/ledger";
+import { fetchCampaignsFresh } from "../src/sanity/data/fresh";
 
 const [file, ...flags] = process.argv.slice(2).filter((a) => a !== "--");
 if (!file) {
@@ -83,13 +84,15 @@ if (idx.id < 0 || idx.total < 0 || idx.status < 0 || idx.form < 0) {
   process.exit(1);
 }
 
+const campaigns = await fetchCampaignsFresh();
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const campaignFor = (formTitle: string) => {
   const t = norm(formTitle);
   return (
     campaigns.find((c) => norm(c.title) === t)?.slug ??
-    campaigns.find((c) => c.legacySlug && t.includes(norm(c.legacySlug)))
-      ?.slug ??
+    Object.entries(legacyCampaignSlugs).find(([old]) =>
+      t.includes(norm(old)),
+    )?.[1] ??
     campaigns.find(
       (c) => t.includes(norm(c.title)) || norm(c.title).includes(t),
     )?.slug ??

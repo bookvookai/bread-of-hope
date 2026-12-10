@@ -72,10 +72,11 @@ export async function createDonationCheckout(
         amount: `The minimum gift is $${campaign.minAmount}.`,
       },
     };
-  if (data.amount > donationsConfig.maxAmount)
+  const maxAmount = Math.min(campaign.maxAmount, donationsConfig.maxAmount);
+  if (data.amount > maxAmount)
     return {
       fieldErrors: {
-        amount: `For gifts over $${donationsConfig.maxAmount.toLocaleString("en-US")}, please contact us and we'll help.`,
+        amount: `For gifts over $${maxAmount.toLocaleString("en-US")}, please contact us and we'll help.`,
       },
     };
   if (!data.terms)

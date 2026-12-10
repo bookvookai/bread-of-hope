@@ -24,7 +24,7 @@ import { CtaBand } from "@/components/sections/cta-band";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/ui/rich-text";
 import { ShareLinks } from "@/components/ui/share-links";
-import { mediaSources } from "@/content/media-sources";
+import { sourceOf } from "@/lib/media-source";
 import {
   getCampaign,
   getCampaigns,
@@ -150,10 +150,12 @@ async function CampaignContent({
   const others = active.filter((c) => c.slug !== slug).slice(0, 3);
   const accent = CAMPAIGN_ACCENTS[campaign.accent];
   const category = campaign.categories[0] ?? "Campaign";
+  // Full-size photos for the lightbox.
   const sources = Object.fromEntries(
-    campaign.gallery.flatMap((m) =>
-      mediaSources[m.slot] ? [[m.slot, mediaSources[m.slot]!]] : [],
-    ),
+    campaign.gallery.flatMap((m) => {
+      const source = sourceOf(m);
+      return source ? [[m.slot, source]] : [];
+    }),
   );
   const path = `/campaigns/${campaign.slug}`;
 

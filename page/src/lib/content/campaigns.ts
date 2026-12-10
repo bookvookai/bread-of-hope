@@ -1,7 +1,18 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { collections } from "@/content";
 import type { Campaign } from "@/content/schema";
 import { getLedger } from "@/lib/donations/ledger";
+import { loadCampaigns } from "@/sanity/data/content";
+
+/**
+ * Every campaign, in display order, from Sanity. Publishing a campaign expires the
+ * `campaign` tag (SanityLive, and the publish webhook).
+ */
+async function allCampaigns(): Promise<Campaign[]> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("campaign");
+  return loadCampaigns(["campaign"]);
+}
 
 export async function getCampaigns({
   status,
@@ -10,7 +21,7 @@ export async function getCampaigns({
   cacheLife("max");
   cacheTag("campaign");
   const wanted = status ? (Array.isArray(status) ? status : [status]) : null;
-  return collections.campaigns.filter(
+  return (await allCampaigns()).filter(
     (c) => !wanted || wanted.includes(c.status),
   );
 }
@@ -19,7 +30,7 @@ export async function getCampaign(slug: string) {
   "use cache";
   cacheLife("max");
   cacheTag("campaign", `campaign:${slug}`);
-  return collections.campaigns.find((c) => c.slug === slug) ?? null;
+  return (await allCampaigns()).find((c) => c.slug === slug) ?? null;
 }
 
 /** Goal and dates: static, part of the prebuilt page. */
@@ -64,7 +75,7 @@ export async function getCampaignSchedule(
   "use cache";
   cacheLife("hours");
   cacheTag("campaign", `campaign:${slug}`);
-  const campaign = collections.campaigns.find((c) => c.slug === slug);
+  const campaign = await getCampaign(slug);
   if (!campaign) return null;
   const end = campaign.endDate
     ? new Date(`${campaign.endDate}T23:59:59`)
@@ -98,7 +109,7 @@ export async function getCampaignTotals(
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 120 });
   cacheTag("campaign", `campaign:${slug}`, `campaign-totals:${slug}`);
-  const campaign = collections.campaigns.find((c) => c.slug === slug);
+  const campaign = await getCampaign(slug);
   if (!campaign) return null;
   const now = new Date();
 

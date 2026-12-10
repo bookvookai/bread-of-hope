@@ -10,19 +10,21 @@
  * exports/payment-links/ for print. Needs STRIPE_SECRET_KEY and a ledger
  * (Sanity in production, .data/ locally). The site picks up new links within
  * an hour, or immediately via POST /api/donations/sync-links.
+ *
+ * Campaigns come from Sanity (published).
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { collections } from "../src/content";
 import { getLedger } from "../src/lib/donations/ledger";
 import { syncCampaignPaymentLinks } from "../src/lib/donations/payment-links";
 import { getStripe } from "../src/lib/donations/stripe";
+import { fetchCampaignsFresh } from "../src/sanity/data/fresh";
 import { linkQrPng, linkQrSvg } from "../src/lib/qr";
 
 const ledger = getLedger();
 if (!ledger) {
   console.error(
-    "No ledger configured (set SANITY_PROJECT_ID + SANITY_DONATIONS_TOKEN).",
+    "No ledger configured (set NEXT_PUBLIC_SANITY_PROJECT_ID + SANITY_DONATIONS_TOKEN).",
   );
   process.exit(1);
 }
@@ -36,7 +38,7 @@ const mode = process.env.STRIPE_SECRET_KEY.startsWith("sk_live_")
 console.log(`Syncing payment links (${mode} mode, ${ledger.kind} ledger)…\n`);
 
 const results = await syncCampaignPaymentLinks(
-  collections.campaigns,
+  await fetchCampaignsFresh(),
   getStripe(),
   ledger,
 );

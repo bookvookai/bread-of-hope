@@ -1,5 +1,6 @@
 import { ThemeIcon, type ThemeIconName } from "@/components/icons/theme-icons";
 import { Container } from "@/components/layout/container";
+import { SectionHeading } from "@/components/layout/section-heading";
 import { CountUp } from "@/components/motion/count-up";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Icon } from "@/components/ui/icon";
@@ -12,6 +13,8 @@ const ICONS: Partial<Record<string, ThemeIconName>> = {
   fundsRaised: "mission",
   childrenServed: "crowdfunding",
   volunteers: "thumbsUp",
+  mealsServed: "fruit",
+  hopeTourChildren: "solidarity",
 };
 
 /** The original counters' badge colours, in order (orange, gold, teal, violet). */
@@ -21,6 +24,11 @@ type MilestonesProps = {
   stats: ImpactStat[];
   /** Screen-reader heading for the section (the original has no visible one). */
   label?: string;
+  /** Optional visible heading, centred above the counters (Impact page). */
+  eyebrow?: string;
+  heading?: string;
+  intro?: string;
+  tone?: "white" | "mist";
   className?: string;
 };
 
@@ -38,14 +46,30 @@ type MilestonesProps = {
 export function Milestones({
   stats,
   label = "Our impact in numbers",
+  eyebrow,
+  heading,
+  intro,
+  tone = "white",
   className,
 }: MilestonesProps) {
   return (
     <section
-      aria-label={label}
-      className={cn("bg-white py-16 md:py-24", className)}
+      aria-label={heading ? undefined : label}
+      className={cn(
+        "py-16 md:py-24",
+        tone === "mist" ? "bg-mist" : "bg-white",
+        className,
+      )}
     >
       <Container>
+        {heading && (
+          <SectionHeading
+            align="center"
+            eyebrow={eyebrow}
+            title={heading}
+            intro={intro}
+          />
+        )}
         <Stagger
           as="div"
           stagger={0.12}

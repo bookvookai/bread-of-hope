@@ -157,11 +157,7 @@ export default async function ContactPage() {
               <h2 className="font-display text-xl font-extrabold">
                 {page.map.heading}
               </h2>
-              <MapEmbed
-                query={contact.mapQuery}
-                title={page.map.heading}
-                consentNote={page.map.consentNote}
-              />
+              <MapEmbed query={contact.mapQuery} title={page.map.heading} />
             </div>
           </div>
         </Section>

@@ -21,27 +21,30 @@ export async function SiteFooter() {
 
   return (
     <footer data-tone="pine" className="mt-auto bg-pine-deep text-white/75">
-      {/* Newsletter band (the original's "Subscribe to our newsletter" row) */}
-      <div id="newsletter" className="scroll-mt-24 bg-pine">
-        <Container className="grid gap-6 py-10 md:py-12 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-center lg:gap-12">
-          <div>
-            <Tagline invert className="text-sm text-white/85">
-              Subscribe to our newsletter
-            </Tagline>
-            <h2 className="mt-2 text-2xl leading-tight font-extrabold text-white md:text-[1.75rem]">
-              {newsletter.heading}
-            </h2>
-            <p className="mt-2 max-w-lg text-[0.9375rem] text-white/75">
-              {newsletter.body}
-            </p>
-          </div>
-          <NewsletterForm
-            fallbackEmail={
-              contact.emails[0]?.address ?? "hello@breadhopelife.org"
-            }
-          />
-        </Container>
-      </div>
+      {/* Newsletter band (the original's "Subscribe to our newsletter" row).
+          Switched on in Studio: Site settings. */}
+      {newsletter.show && (
+        <div id="newsletter" className="scroll-mt-24 bg-pine">
+          <Container className="grid gap-6 py-10 md:py-12 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-center lg:gap-12">
+            <div>
+              <Tagline invert className="text-sm text-white/85">
+                Subscribe to our newsletter
+              </Tagline>
+              <h2 className="mt-2 text-2xl leading-tight font-extrabold text-white md:text-[1.75rem]">
+                {newsletter.heading}
+              </h2>
+              <p className="mt-2 max-w-lg text-[0.9375rem] text-white/75">
+                {newsletter.body}
+              </p>
+            </div>
+            <NewsletterForm
+              fallbackEmail={
+                contact.emails[0]?.address ?? "hello@breadhopelife.org"
+              }
+            />
+          </Container>
+        </div>
+      )}
 
       <Container className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 text-[0.9375rem] md:py-14 lg:grid-cols-[1.4fr_repeat(4,1fr)] lg:gap-8">
         <div className="col-span-2 flex flex-col gap-5 lg:col-span-1">

@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { resolveMedia } from "@/content/media";
 import type { MediaRef } from "@/content/schema";
 import { mediaSources } from "@/content/media-sources";
 import { cn } from "@/lib/utils";
+import { ContentImage } from "./content-image";
 import { Placeholder } from "./placeholder";
 
 type MediaImageProps = {
@@ -20,8 +20,9 @@ type MediaImageProps = {
 };
 
 /**
- * The only way to render content images. Uses the real file from
- * `media-sources.ts` when present, else a same-size branded placeholder.
+ * The only way to render content images: the Sanity photo when the content
+ * has one, else the file in `media-sources.ts`, else a same-size branded
+ * placeholder.
  */
 export function MediaImage({
   media: input,
@@ -33,7 +34,8 @@ export function MediaImage({
   imgClassName,
 }: MediaImageProps) {
   const media = resolveMedia(input);
-  const source = mediaSources[media.slot];
+  const source = media.image ?? mediaSources[media.slot];
+  const lqip = media.image?.lqip;
 
   return (
     <div
@@ -45,13 +47,15 @@ export function MediaImage({
       style={fill ? undefined : { aspectRatio: media.aspect }}
     >
       {source ? (
-        <Image
+        <ContentImage
           src={source.src}
           alt={media.alt}
           fill
           sizes={sizes}
           preload={preload}
           loading={preload ? "eager" : "lazy"}
+          placeholder={lqip ? "blur" : undefined}
+          blurDataURL={lqip}
           className={cn(
             media.kind === "logo" ? "object-contain" : "object-cover",
             imgClassName,

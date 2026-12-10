@@ -11,7 +11,12 @@ const isDev = process.env.NODE_ENV !== "production";
  * Stripe.js loads anywhere on the site. Allowed third parties:
  * - frames: BridgePay widget, YouTube (privacy mode), Google Maps, Turnstile
  * - script/connect: Cloudflare Turnstile (donate form only)
+ * - connect: Sanity's live content API (<SanityLive />, Phase 8)
  */
+const sanityProject = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+const sanityLive = sanityProject
+  ? ` https://${sanityProject}.api.sanity.io wss://${sanityProject}.api.sanity.io`
+  : "";
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
@@ -19,7 +24,7 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "media-src 'self' https:",
-  `connect-src 'self' https://challenges.cloudflare.com${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self' https://challenges.cloudflare.com${sanityLive}${isDev ? " ws: wss:" : ""}`,
   "frame-src 'self' https://app.bridgepay.com.ng https://bridgepay.com.ng https://www.youtube-nocookie.com https://www.youtube.com https://maps.google.com https://www.google.com https://challenges.cloudflare.com",
   // Without JS the donate form posts natively and is redirected to Checkout.
   "form-action 'self' https://checkout.stripe.com",
@@ -57,6 +62,8 @@ const nextConfig: NextConfig = {
     // Required since Next 16: allowlist of quality values.
     qualities: [75],
     formats: ["image/avif", "image/webp"],
+    // Photos from the Studio (Phase 8). Next resizes them like local files.
+    remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
   },
   turbopack: {
     rules: {

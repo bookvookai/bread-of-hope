@@ -1,13 +1,10 @@
 /**
  * Legacy-URL resolution used by src/proxy.ts.
  *
- * Imports the raw data files (not the validated content index) so the proxy
- * bundle stays small; `content:check` and the e2e redirect test validate it.
+ * The list lives in src/content/redirects.ts; the e2e redirect test
+ * checks it.
  */
-import { campaigns } from "@/content/data/campaigns";
-import { events } from "@/content/data/events";
-import { posts } from "@/content/data/posts";
-import { redirects } from "@/content/data/redirects";
+import { legacyCampaignSlugs, redirects } from "@/content/redirects";
 
 export type RedirectHit =
   { kind: "redirect"; to: string; permanent: boolean } | { kind: "gone" };
@@ -29,20 +26,9 @@ function buildRules(): Rule[] {
   const add = (from: string, to: string) =>
     rules.push({ from: normalize(from), to, permanent: true, gone: false });
 
-  for (const c of campaigns) {
-    const target = `/campaigns/${c.slug}`;
-    for (const legacy of new Set(
-      [c.legacySlug, c.slug].filter(Boolean) as string[],
-    )) {
-      add(`/donations/${legacy}`, target);
-      add(`/give/${legacy}`, target); // GiveWP iframe form endpoint
-    }
-  }
-  for (const e of events) {
-    if (e.legacySlug) add(`/event/${e.legacySlug}`, `/events/${e.slug}`);
-  }
-  for (const p of posts) {
-    if (p.legacyPath) add(p.legacyPath, `/news/${p.slug}`);
+  for (const [legacy, slug] of Object.entries(legacyCampaignSlugs)) {
+    add(`/donations/${legacy}`, `/campaigns/${slug}`);
+    add(`/give/${legacy}`, `/campaigns/${slug}`); // GiveWP iframe form endpoint
   }
   return rules;
 }

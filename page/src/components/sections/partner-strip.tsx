@@ -1,7 +1,7 @@
 import { Container } from "@/components/layout/container";
 import { MediaImage } from "@/components/media/media-image";
 import { Marquee } from "@/components/motion/marquee";
-import { mediaSources } from "@/content/media-sources";
+import { sourceOf } from "@/lib/media-source";
 import type { Partner } from "@/content/schema";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ export function PartnerStrip({
   const red = tone === "red";
   // Only partners whose logo we actually have (no placeholder tiles).
   const items = partners
-    .filter((p) => mediaSources[p.logo.slot])
+    .filter((p) => sourceOf(p.logo))
     .map((p) => {
       const logo = (
         <MediaImage

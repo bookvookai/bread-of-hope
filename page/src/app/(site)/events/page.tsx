@@ -10,7 +10,7 @@ import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { CtaBand } from "@/components/sections/cta-band";
 import { Button } from "@/components/ui/button";
 import { getEventsByTime } from "@/lib/content/events";
-import { getPage } from "@/lib/content/site";
+import { getPage, getSiteSettings } from "@/lib/content/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPage("events");
@@ -22,9 +22,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function EventsPage() {
-  const [page, { upcoming, past }] = await Promise.all([
+  const [page, { upcoming, past }, settings] = await Promise.all([
     getPage("events"),
     getEventsByTime(),
+    getSiteSettings(),
   ]);
 
   return (
@@ -70,9 +71,11 @@ export default async function EventsPage() {
                 </h3>
                 <p className="text-muted">{page.empty.body}</p>
               </div>
-              <Button href="#newsletter" variant="dark" size="sm">
-                Get updates
-              </Button>
+              {settings.newsletter.show && (
+                <Button href="#newsletter" variant="dark" size="sm">
+                  Get updates
+                </Button>
+              )}
             </div>
           )}
 

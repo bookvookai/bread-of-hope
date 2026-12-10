@@ -8,6 +8,9 @@ import { formatCurrency } from "@/lib/utils";
 
 type HopeGiverProps = {
   content: Pages["home"]["giving"];
+  /** Largest gift the form accepts (campaign and site limits applied). */
+  maxAmount: number;
+  turnstileSiteKey?: string;
   campaign: Campaign;
   stats: { raised: number; goal: number } | null;
 };
@@ -23,7 +26,13 @@ type HopeGiverProps = {
  * scrolls in, the percentage tag rides the end of the bar, and the photo
  * slowly zooms on hover.
  */
-export function HopeGiver({ content, campaign, stats }: HopeGiverProps) {
+export function HopeGiver({
+  content,
+  campaign,
+  stats,
+  maxAmount,
+  turnstileSiteKey,
+}: HopeGiverProps) {
   const pct =
     stats && stats.goal > 0
       ? Math.min(100, Math.max(0, (stats.raised / stats.goal) * 100))
@@ -54,7 +63,9 @@ export function HopeGiver({ content, campaign, stats }: HopeGiverProps) {
               campaignTitle={campaign.title}
               amounts={campaign.suggestedAmounts}
               minAmount={campaign.minAmount}
+              maxAmount={maxAmount}
               allowRecurring={campaign.allowRecurring}
+              turnstileSiteKey={turnstileSiteKey}
               defaultAmount={100}
             />
           </div>

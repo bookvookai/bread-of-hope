@@ -9,6 +9,7 @@ export const toDonateCampaign = (c: Campaign): DonateCampaign => ({
   title: c.title,
   amounts: c.suggestedAmounts,
   minAmount: c.minAmount,
+  maxAmount: Math.min(c.maxAmount, donationsConfig.maxAmount),
   presetAmount: c.presetAmount,
   allowRecurring: c.allowRecurring,
 });

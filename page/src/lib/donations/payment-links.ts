@@ -23,7 +23,8 @@ export type SyncResult = { campaign: string; action: SyncAction; url?: string };
  * gifts go through the website form (up to DONATIONS_MAX_AMOUNT) or a cheque.
  */
 const STRIPE_LINK_MAX = 10_000;
-const linkMax = () => Math.min(donationsConfig.maxAmount, STRIPE_LINK_MAX);
+const linkMax = (c: Campaign) =>
+  Math.min(c.maxAmount, donationsConfig.maxAmount, STRIPE_LINK_MAX);
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -36,7 +37,7 @@ function settingsOf(c: Campaign) {
   const amounts = {
     min: c.minAmount,
     preset: c.presetAmount ?? null,
-    max: linkMax(),
+    max: linkMax(c),
   };
   return createHash("sha256")
     .update(JSON.stringify(amounts))
@@ -65,7 +66,7 @@ async function createLink(
       custom_unit_amount: {
         enabled: true,
         minimum: Math.round(c.minAmount * 100),
-        maximum: Math.round(linkMax() * 100),
+        maximum: Math.round(linkMax(c) * 100),
         ...(c.presetAmount ? { preset: Math.round(c.presetAmount * 100) } : {}),
       },
       metadata: linkMetadata(c.slug),
@@ -237,4 +238,24 @@ export async function syncCampaignPaymentLinks(
     });
   }
   return results;
+}
+
+/**
+ * Switch off a campaign's link when the campaign itself is gone (deleted or
+ * unpublished in the Studio), so a printed QR code stops taking money.
+ */
+export async function deactivateCampaignLink(
+  slug: string,
+  stripe: Stripe,
+  ledger: Ledger,
+): Promise<SyncResult> {
+  const existing = await ledger.getPaymentLink(slug);
+  if (!existing?.active) return { campaign: slug, action: "unchanged" };
+  await stripe.paymentLinks.update(existing.paymentLinkId, { active: false });
+  await ledger.savePaymentLink({
+    ...existing,
+    active: false,
+    syncedAt: new Date().toISOString(),
+  });
+  return { campaign: slug, action: "deactivated" };
 }
