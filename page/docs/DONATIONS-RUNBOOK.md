@@ -80,7 +80,7 @@ sanity.io/manage → project `tsc50jyq` → API → Webhooks → Create:
 - Dataset: `production`; Trigger on: Create, Update, Delete
 - Filter: `!(_id in path("drafts.**")) && !(_id in path("versions.**"))`
 - Projection: `{_id, _type, "slug": slug.current}`
-- HTTP method POST; API version: the site's (`2026-12-01`)
+- HTTP method POST; API version: `v2025-02-19` (the newest Sanity offers for webhooks)
 - Secret: the value of `SANITY_REVALIDATE_SECRET`
 
 It refreshes the pages a publish affects and syncs that campaign's Stripe link.

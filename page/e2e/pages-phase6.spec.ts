@@ -51,9 +51,7 @@ test.describe("Phase 6: Give hub", () => {
 });
 
 test.describe("Phase 6: campaign pages", () => {
-  test("live campaign: progress, give by card, naira, share", async ({
-    page,
-  }) => {
+  test("live campaign: progress, give by card, share", async ({ page }) => {
     await gotoReady(page, "/campaigns/feed-a-child");
     await expect(page).toHaveTitle("Feed a Child | Bread of Hope");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -69,9 +67,8 @@ test.describe("Phase 6: campaign pages", () => {
     await expect(
       page.getByRole("button", { name: /^Donate \$/ }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Give in naira" }),
-    ).toBeVisible();
+    // "Give in naira" depends on whether the campaign has a BridgePay
+    // widget in the Studio, so it isn't checked here.
     await expect(
       page
         .getByRole("link", { name: "Hope Meal Initiative" })

@@ -9,6 +9,7 @@ import { BridgepayWidget } from "@/components/campaign/bridgepay-widget";
 import { CampaignGallery } from "@/components/campaign/campaign-gallery";
 import { CampaignProgress } from "@/components/campaign/campaign-progress";
 import { QrDialog } from "@/components/campaign/qr-dialog";
+import { parseBridgepay } from "@/lib/bridgepay";
 import { RecentDonors } from "@/components/campaign/recent-donors";
 import { CAMPAIGN_ACCENTS } from "@/components/cards/campaign-card";
 import { LiveCampaignCard } from "@/components/cards/live-campaign-card";
@@ -148,6 +149,12 @@ async function CampaignContent({
   if (!stats) notFound();
 
   const others = active.filter((c) => c.slug !== slug).slice(0, 3);
+  // "Give in naira" only when the campaign has a BridgePay widget (in
+  // development an outline marks where it would go).
+  const showNaira =
+    !stats.ended &&
+    (parseBridgepay(campaign.bridgepayEmbed) !== null ||
+      process.env.NODE_ENV !== "production");
   const accent = CAMPAIGN_ACCENTS[campaign.accent];
   const category = campaign.categories[0] ?? "Campaign";
   // Full-size photos for the lightbox.
@@ -268,7 +275,7 @@ async function CampaignContent({
                 )}
               </Reveal>
 
-              {!stats.ended && (
+              {showNaira && (
                 <Reveal
                   delay={0.1}
                   as="section"
