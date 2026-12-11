@@ -50,12 +50,17 @@ function allowedHostnames() {
 
 /**
  * Verify a Turnstile token with Cloudflare (server to server). Accepted only
- * when Cloudflare says it's valid, it was issued for the donate action and
+ * when Cloudflare says it's valid, it was issued for `action` (the donate
+ * action unless given) and
  * on one of our hostnames. Anything else, including a network error or
  * timeout, fails closed. Without a secret configured the check is skipped in
  * development but fails closed in production.
  */
-export async function verifyTurnstile(token: string | null, ip?: string) {
+export async function verifyTurnstile(
+  token: string | null,
+  ip?: string,
+  action: string = TURNSTILE_ACTION,
+) {
   const secret = donationsConfig.turnstileSecret;
   if (!secret) return process.env.NODE_ENV !== "production";
   if (!token || token.length > TURNSTILE_TOKEN_MAX) return false;
@@ -79,7 +84,7 @@ export async function verifyTurnstile(token: string | null, ip?: string) {
     };
     const ok =
       json.success === true &&
-      json.action === TURNSTILE_ACTION &&
+      json.action === action &&
       hostnames.has((json.hostname ?? "").toLowerCase());
     if (!ok)
       console.warn("Turnstile rejected", {

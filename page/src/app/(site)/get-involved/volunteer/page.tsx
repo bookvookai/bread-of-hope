@@ -1,16 +1,17 @@
 import { CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
+import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { Tagline } from "@/components/layout/tagline";
 import { MediaImage } from "@/components/media/media-image";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Reveal } from "@/components/motion/reveal";
-import { FormPlaceholder } from "@/components/sections/form-placeholder";
 import { TeamCards } from "@/components/sections/team-cards";
 import { TestimonialsSection } from "@/components/sections/testimonials-section";
 import { Button } from "@/components/ui/button";
 import { VideoModal } from "@/components/ui/video-modal";
+import { turnstileSiteKey } from "@/lib/donations/form-props";
 import { getPeople } from "@/lib/content/people";
 import { getImpactStats, getPage, getSiteSettings } from "@/lib/content/site";
 import { getTestimonials } from "@/lib/content/stories";
@@ -169,10 +170,10 @@ export default async function VolunteerPage() {
                 ))}
               </ul>
             </div>
-            <FormPlaceholder
-              purpose="volunteer application"
-              email={volunteerEmail}
-              subject="Volunteer application"
+            <EnquiryForm
+              kind="volunteer"
+              fallbackEmail={volunteerEmail}
+              turnstileSiteKey={turnstileSiteKey()}
             />
           </div>
         </Section>

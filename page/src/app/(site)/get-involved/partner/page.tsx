@@ -1,5 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
+import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
@@ -7,10 +8,10 @@ import { MediaImage } from "@/components/media/media-image";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Reveal } from "@/components/motion/reveal";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
-import { FormPlaceholder } from "@/components/sections/form-placeholder";
 import { PartnerStrip } from "@/components/sections/partner-strip";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { turnstileSiteKey } from "@/lib/donations/form-props";
 import { getPartners } from "@/lib/content/people";
 import { getPage, getSiteSettings } from "@/lib/content/site";
 
@@ -127,12 +128,16 @@ export default async function PartnerPage() {
               title={page.form.heading}
               intro={page.form.body}
             />
-            <FormPlaceholder
-              purpose="partnership"
-              email={
-                settings.contact.emails[0]?.address ?? "hello@breadhopelife.org"
+            <EnquiryForm
+              kind="partner"
+              fallbackEmail={
+                settings.contact.emails.find((e) =>
+                  e.address.startsWith("partner"),
+                )?.address ??
+                settings.contact.emails[0]?.address ??
+                "hello@breadhopelife.org"
               }
-              subject="Partnership enquiry"
+              turnstileSiteKey={turnstileSiteKey()}
             />
           </div>
         </Section>

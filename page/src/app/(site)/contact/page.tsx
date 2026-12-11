@@ -1,14 +1,15 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
+import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { PageTransition } from "@/components/motion/page-transition";
 import { Reveal } from "@/components/motion/reveal";
-import { FormPlaceholder } from "@/components/sections/form-placeholder";
 import { MapEmbed } from "@/components/sections/map-embed";
 import { SocialIcon, platformLabel } from "@/components/ui/social-icon";
+import { turnstileSiteKey } from "@/lib/donations/form-props";
 import { getPage, getSiteSettings } from "@/lib/content/site";
 import { cn } from "@/lib/utils";
 
@@ -147,10 +148,12 @@ export default async function ContactPage() {
                 title={page.form.heading}
                 intro={page.form.body}
               />
-              <FormPlaceholder
-                purpose="contact"
-                email={contact.emails[0]?.address ?? "hello@breadhopelife.org"}
-                subject="Enquiry from the website"
+              <EnquiryForm
+                kind="contact"
+                fallbackEmail={
+                  contact.emails[0]?.address ?? "hello@breadhopelife.org"
+                }
+                turnstileSiteKey={turnstileSiteKey()}
               />
             </div>
             <div className="flex flex-col gap-5">
