@@ -7,6 +7,7 @@ import { getCampaign, getCampaignSchedule } from "@/lib/content/campaigns";
 import { donationsConfig, stripeConfigured } from "@/lib/donations/config";
 import { rateLimited, verifyTurnstile } from "@/lib/donations/guard";
 import { getStripe, grossUpForFee } from "@/lib/donations/stripe";
+import { TURNSTILE_TOKEN_MAX } from "@/lib/donations/turnstile";
 import { siteUrl } from "@/lib/site";
 
 export type DonateState = {
@@ -31,7 +32,7 @@ const input = z.object({
   company: z.string().trim().max(100).optional(),
   comment: z.string().trim().max(500).optional(),
   terms: checkbox,
-  "cf-turnstile-response": z.string().optional(),
+  "cf-turnstile-response": z.string().max(TURNSTILE_TOKEN_MAX).optional(),
 });
 
 /** Stripe metadata values are capped at 500 characters. */

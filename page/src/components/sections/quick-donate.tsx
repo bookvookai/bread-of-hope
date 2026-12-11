@@ -2,12 +2,12 @@
 
 import { Heart, Lock } from "lucide-react";
 import Link from "next/link";
-import Script from "next/script";
 import { useActionState, useId, useRef, useState } from "react";
 import {
   createDonationCheckout,
   type DonateState,
 } from "@/app/(site)/donate/actions";
+import { Turnstile } from "@/components/donate/turnstile";
 import { cn, formatCurrency } from "@/lib/utils";
 
 type QuickDonateProps = {
@@ -253,14 +253,11 @@ export function QuickDonate({
       </label>
 
       {turnstileSiteKey && (
-        <>
-          <Script
-            src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-            async
-            defer
-          />
-          <div className="cf-turnstile" data-sitekey={turnstileSiteKey} />
-        </>
+        <Turnstile
+          siteKey={turnstileSiteKey}
+          resetKey={state}
+          theme={light ? "light" : "dark"}
+        />
       )}
 
       {serverError && (

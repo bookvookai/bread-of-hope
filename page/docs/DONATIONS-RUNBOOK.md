@@ -92,6 +92,13 @@ Cloudflare → Turnstile → add site `breadhopelife.org` → `NEXT_PUBLIC_TURNS
 and `TURNSTILE_SECRET_KEY`. In production the form **refuses** to start checkout
 without it (fails closed).
 
+The server accepts a token only if Cloudflare says it's valid, it was issued
+for the `donate` action, and it came from an allowed hostname. By default the
+allowed hostnames are the host of `NEXT_PUBLIC_SITE_URL`, with and without
+`www.`. To serve the site on another address too (for example a temporary host
+URL), list every host in `TURNSTILE_HOSTNAMES` (comma separated), and add the
+same hosts to the widget's domains in Cloudflare.
+
 ### 4. Staff token
 
 `DONATIONS_ADMIN_TOKEN`: a long random string (e.g. `openssl rand -hex 32`).
