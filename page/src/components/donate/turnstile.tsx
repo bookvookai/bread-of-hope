@@ -25,6 +25,8 @@ type TurnstileProps = {
    */
   resetKey: unknown;
   theme?: "light" | "dark" | "auto";
+  /** Must match the action the Server Action verifies. */
+  action?: string;
 };
 
 /**
@@ -37,6 +39,7 @@ export function Turnstile({
   siteKey,
   resetKey,
   theme = "auto",
+  action = TURNSTILE_ACTION,
 }: TurnstileProps) {
   const box = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
@@ -45,10 +48,10 @@ export function Turnstile({
     if (!box.current || !window.turnstile || widgetId.current) return;
     widgetId.current = window.turnstile.render(box.current, {
       sitekey: siteKey,
-      action: TURNSTILE_ACTION,
+      action,
       theme,
     });
-  }, [siteKey, theme]);
+  }, [siteKey, theme, action]);
 
   // The script may already be loaded (another form, earlier page).
   useEffect(() => {
