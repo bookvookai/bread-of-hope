@@ -36,7 +36,7 @@ export function QrDialog({
       title="QR code"
       description={
         kind === "page"
-          ? `Scanning it opens the “${title}” page, where people can give by card, monthly or in naira.`
+          ? `Scanning it opens the “${title}” page, where people can give by card, monthly or in Naira.`
           : `Scanning it opens Stripe’s secure payment page for “${title}”. Fastest at events; one-off card gifts only.`
       }
       trigger={

@@ -44,7 +44,7 @@ export function BridgepayWidget({
       <BridgepayFrame
         src={bridgepayEmbedUrl(link, matchStyle ? bridgepayTheme : undefined)}
         origin={link.origin}
-        title={`Give in naira to ${campaignTitle} through BridgePay`}
+        title={`Give in Naira to ${campaignTitle} through BridgePay`}
       />
     </div>
   );

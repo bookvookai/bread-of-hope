@@ -106,7 +106,7 @@ test.describe("Phase 6: campaign pages", () => {
       page.getByRole("heading", { name: "Give by card" }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("heading", { name: "Give in naira" }),
+      page.getByRole("heading", { name: "Give in Naira" }),
     ).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "See live campaigns" }),

@@ -123,7 +123,7 @@ export default async function DonatePage(props: PageProps<"/donate">) {
                   Other ways to give
                 </p>
                 <p className="text-muted">
-                  Give in naira on any{" "}
+                  Give in Naira on any{" "}
                   <Link
                     href="/give#causes"
                     className="font-semibold text-teal-strong underline underline-offset-4"

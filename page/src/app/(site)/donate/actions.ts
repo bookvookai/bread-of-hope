@@ -102,7 +102,7 @@ export async function createDonationCheckout(
   if (!stripeConfigured())
     return {
       error:
-        "Online card giving is being set up. Please try again soon, or give in naira or by cheque.",
+        "Online card giving is being set up. Please try again soon, or give in Naira or by cheque.",
     };
 
   const base = Math.round(data.amount * 100);

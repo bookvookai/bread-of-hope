@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Manrope } from "next/font/google";
 import localFont from "next/font/local";
 import { HydrationMarker } from "@/components/hydration-marker";
 import { CustomCursor } from "@/components/layout/custom-cursor";
@@ -12,12 +12,6 @@ import "./globals.css";
 
 const manrope = Manrope({
   variable: "--font-manrope",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
 });
@@ -73,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       // The bootstrap script below adds a class before hydration.
       suppressHydrationWarning
-      className={`${manrope.variable} ${inter.variable} ${reey.variable}`}
+      className={`${manrope.variable} ${reey.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: scrollbarBootstrap }} />
