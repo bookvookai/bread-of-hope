@@ -205,7 +205,7 @@ export default async function ComponentsPage() {
           <SectionHeading
             eyebrow="Tokens"
             title="Typography"
-            intro="Manrope for display, Inter for text. Fluid sizes from 360px to 1440px."
+            intro="Manrope for display and text. Fluid sizes from 360px to 1440px."
           />
           <div className="mb-12 border-b border-line pb-12">
             <Tagline>Home-style section heading</Tagline>
@@ -237,7 +237,7 @@ export default async function ComponentsPage() {
               countries.
             </p>
             <p className="max-w-2xl">
-              Body text in Inter. 100% of the dollars you give go directly to
+              Body text in Manrope. 100% of the dollars you give go directly to
               programmes that feed, teach and care for children.{" "}
               <a
                 href="#type"

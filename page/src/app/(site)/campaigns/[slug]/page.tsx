@@ -287,7 +287,7 @@ async function CampaignContent({
                       id="naira-title"
                       className="font-display text-xl font-extrabold text-pine"
                     >
-                      Give in naira
+                      Give in Naira
                     </h2>
                     <p className="mt-1 text-sm text-muted">
                       From Nigeria? Give by bank transfer or USSD through
